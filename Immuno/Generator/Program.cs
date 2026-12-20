@@ -7,7 +7,7 @@ if (args.Length == 0 || args.Contains("--help"))
 
         Immuno plan|protect|verify|unprotect REPOSITORY
         Immuno [generate|check|update] REPOSITORY [--out DIRECTORY]
-        Protect installs a C# build hook and inserts reversible guards in eligible Python and TypeScript files.
+        Protect installs a build hook or inserts reversible checks in supported source files.
         Run plan first to see affected files. Review the diff and run your application tests afterwards.
         Plan and verify are read-only. Keep .immuno-sources.json. Unprotect before editing guarded scripts.
         Generate is the default. Output is a sibling named REPOSITORY.Immuno.

@@ -5,7 +5,7 @@ using static Immuno.Installer;
 
 namespace Immuno;
 
-// Both parsers return insertions in UTF-16 coordinates, never a command or a path to write.
+// Parsers return insertions in UTF-16 coordinates. Only this installer writes source files.
 // The journal stores offsets and hashes, not a copy of anyone's source code.
 internal static class Scripts
 {
@@ -92,15 +92,18 @@ internal static class Scripts
         }
 
         var entries = new List<Entry>();
-        foreach (bool python in new[] {true,false})
+        foreach (var group in inputs.GroupBy(x => Path.GetExtension(x.Key).ToLowerInvariant() switch
         {
-            var files = inputs.Where(x=>x.Key.EndsWith(".py",StringComparison.OrdinalIgnoreCase)==python)
-                .Select(x=>new Input(x.Key,x.Value.Code,Output.Fingerprint(x.Key)[..12])).ToArray();
-            if (files.Length == 0) continue;
-            string language = python ? "Python" : "TypeScript";
+            ".py" => "Python", ".ts" or ".tsx" or ".mts" or ".cts" => "TypeScript",
+            ".java" => "Java", ".rs" => "Rust",
+            _ => throw new IOException($"Unsupported source path {x.Key}")
+        }))
+        {
+            string language = group.Key;
+            var files = group.Select(x=>new Input(x.Key,x.Value.Code,Output.Fingerprint(x.Key)[..12]));
             foreach (var batch in files.Chunk(64))
             {
-                var answers = Parse(batch,python);
+                var answers = Parse(batch,language);
                 if (!batch.Select(x=>x.Path).SequenceEqual(answers.Select(x=>x.Path)))
                     throw new IOException("Unexpected parser response.");
                 foreach (var item in answers)
@@ -148,18 +151,29 @@ internal static class Scripts
         return entries.Count;
     }
 
-    private static Answer[] Parse(Input[] files, bool python)
+    private static Answer[] Parse(Input[] files, string language)
     {
         static Stream Resource(string name) => typeof(Scripts).Assembly.GetManifestResourceStream("Scripts/"+name)
             ?? throw new IOException("Missing parser resource. Run npm ci --prefix Adapters --ignore-scripts, then rebuild Immuno.");
-        using var runtime = new StreamReader(Resource(python ? "runtime.py" : "runtime.ts"));
-        var request = JsonSerializer.Serialize(new { files, runtime = runtime.ReadToEnd().ReplaceLineEndings("\n") },Json);
+        bool python = language == "Python";
+        string[] resources = language switch
+        {
+            "Python" => ["parse.py"],
+            "TypeScript" => ["parse.mts", "compiler.cjs"],
+            _ => ["maps.mts", "tree-sitter.cjs", "tree-sitter.wasm", "tree-sitter-" + language.ToLowerInvariant() + ".wasm"]
+        };
+        string runtime = "";
+        if (language is "Python" or "TypeScript")
+        {
+            using var reader = new StreamReader(Resource(python ? "runtime.py" : "runtime.ts"));
+            runtime = reader.ReadToEnd().ReplaceLineEndings("\n");
+        }
+        var request = JsonSerializer.Serialize(new { files, language, runtime },Json);
         var staging = Directory.CreateTempSubdirectory("immuno-parser-");
-        string entry = python ? "parse.py" : "parse.mts";
         var created = new List<string>();
         try
         {
-            foreach (string name in python ? new[] { entry } : new[] {entry,"compiler.cjs"})
+            foreach (string name in resources)
             {
                 string destination = Path.Combine(staging.FullName,name);
                 using var data = Resource(name);
@@ -177,7 +191,7 @@ internal static class Scripts
             start.Environment.Remove("NODE_OPTIONS");
             start.Environment.Remove("NODE_PATH");
             if (python) foreach (var arg in new[] {"-I","-S","-B","-X","utf8"}) start.ArgumentList.Add(arg);
-            start.ArgumentList.Add(entry);
+            start.ArgumentList.Add(resources[0]);
             using var child = Process.Start(start) ?? throw new IOException("Could not start parser.");
             var result = child.StandardOutput.ReadToEndAsync();
             var errors = child.StandardError.ReadToEndAsync();
@@ -194,7 +208,7 @@ internal static class Scripts
         }
         catch (System.ComponentModel.Win32Exception)
         {
-            throw new IOException(python ? "Python 3.11+ is required for Python files." : "Node 24+ is required for TypeScript files.");
+            throw new IOException(python ? "Python 3.11+ is required for Python files." : $"Node 24+ is required to parse {language} files.");
         }
         finally
         {

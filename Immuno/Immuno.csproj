@@ -7,10 +7,11 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GrammarDir>Adapters/node_modules/@vscode/tree-sitter-wasm/wasm</GrammarDir>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Generator/*.cs" />
-    <EmbeddedResource Include="Adapters/parse.py;Adapters/parse.mts">
+    <EmbeddedResource Include="Adapters/parse.py;Adapters/parse.mts;Adapters/maps.mts">
       <LogicalName>Scripts/%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="Adapters/runtime.py.template;Adapters/runtime.ts.template" WithCulture="false">
@@ -25,6 +26,23 @@
       <LogicalName>Blueprint/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup Condition="Exists('$(GrammarDir)')">
+    <Grammar Include="$(GrammarDir)/tree-sitter.js" Digest="874F4A37C4BEDDEF04D8EB9A8DBD28A65B63111F2D2123A38FD3F5333EE046DD" />
+    <Grammar Include="$(GrammarDir)/tree-sitter.wasm" Digest="3A31AF706FFDF4A7116B064CDD4988DF6791823298615009FC5B6BCCBD42909B" />
+    <Grammar Include="$(GrammarDir)/tree-sitter-java.wasm" Digest="4FDEAC4CA6CA089F06C6F7E562ABCAC1733CD465728CC7031EBB73C2019122C4" />
+    <Grammar Include="$(GrammarDir)/tree-sitter-rust.wasm" Digest="0DAC14947CB04D94466E3DF659F80A4E264C216A60B3EDA175EAE4CF12ED7A8D" />
+    <EmbeddedResource Include="@(Grammar)">
+      <LogicalName>Scripts/%(Filename)%(Extension)</LogicalName>
+      <LogicalName Condition="'%(Extension)' == '.js'">Scripts/tree-sitter.cjs</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <Target Name="CheckGrammarBundle" BeforeTargets="CoreCompile" Condition="'@(Grammar)' != ''">
+    <GetFileHash Files="@(Grammar)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="VerifiedGrammar" />
+    </GetFileHash>
+    <Error Condition="'%(VerifiedGrammar.FileHash)' != '%(VerifiedGrammar.Digest)'"
+           Text="Unexpected parser file %(VerifiedGrammar.Identity). Restore the locked dependencies with npm ci." />
+  </Target>
   <!-- SDK parser for native source builds. For multi-platform release artifacts,
        use the equivalent portable compiler, never the build machine's native image. -->
   <ItemGroup Condition="'$(PublishSingleFile)' != 'true' and '$(PortableCompiler)' != 'true'">

@@ -2,6 +2,9 @@
   "name": "immuno-parser",
   "private": true,
   "version": "1.0.0",
-  "description": "Build-time parser used by Immuno. No dependency is added to protected apps.",
-  "dependencies": { "typescript": "5.9.3" }
+  "description": "Build-time parsers for Immuno. No dependency is added to protected apps.",
+  "dependencies": {
+    "@vscode/tree-sitter-wasm": "0.3.1",
+    "typescript": "5.9.3"
+  }
 }

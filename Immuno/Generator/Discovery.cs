@@ -90,7 +90,7 @@ internal sealed class Discovery
             };
             if (language is null) continue;
             languages[language] = languages.GetValueOrDefault(language) + 1;
-            if (language is "Python" or "TypeScript" &&
+            if (language is "Python" or "TypeScript" or "Java" or "Rust" &&
                 !file.EndsWith(".d.ts", StringComparison.OrdinalIgnoreCase) &&
                 !file.EndsWith(".d.mts", StringComparison.OrdinalIgnoreCase) &&
                 !file.EndsWith(".d.cts", StringComparison.OrdinalIgnoreCase)) scripts.Add(file);

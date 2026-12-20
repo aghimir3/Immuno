@@ -1,5 +1,5 @@
 name: Immuno
-description: Preview, install or verify Immuno checks in C#, TypeScript and Python projects.
+description: Preview, install or verify local checks for wrong-record reads in your project.
 inputs:
   command:
     description: "verify (read-only), plan (read-only), or protect (install and verify)"
