@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="site/immuno.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site/style.css?v=5">
+  <link rel="stylesheet" href="site/style.css?v=6">
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to Content</a>
@@ -131,10 +131,10 @@
         <p>Immuno looks for patterns in existing code, such as a function that takes one ID and reads a dictionary or map. The function keeps its original signature.</p>
         <ol>
           <li><b>Remember the request.</b> Save the ID at function entry, before a worker can change it.</li>
-          <li><b>Check the lookup.</b> Compare the actual key with that ID before reading.</li>
+          <li><b>Check the ID.</b> Compare it before a supported handoff and again at the lookup.</li>
           <li><b>Stop the request.</b> In the examples, the caller handles the mismatch and the next request can proceed.</li>
         </ol>
-        <div class="links"><a href="Immuno/StartHere.html">Explore the Test Cases <span aria-hidden="true">↗</span></a></div>
+        <div class="links"><a href="#handoffs">Try a Handoff <span aria-hidden="true">↓</span></a><a href="Immuno/StartHere.html">Explore the Test Cases <span aria-hidden="true">↗</span></a></div>
       </div>
       <div class="sample" id="examples">
         <div class="sample-head">
@@ -373,11 +373,44 @@ dotnet run --project ../.. -- unprotect .</pre>
       <div>
         <p class="label">03 &nbsp; / &nbsp; The Research</p>
         <h2>I Can Forget About a Cut on My Finger.<br><em>My Body Doesn’t.</em></h2>
-      </div>
-      <div>
         <p>Cells near a wound signal for help while the rest of the body carries on. That inspired a smaller software question. Can one function stop a bad request while the next one succeeds?</p>
-        <p>This prototype trusts the first ID it receives. It can miss indirect calls and block legitimate redirects. Keep your authorization checks and test the supported synchronous patterns in your own application.</p>
+        <p>A worker that receives 99 and reads 99 sees nothing wrong. Immuno can now look one call earlier. When a supported caller starts with 42, the generated check can catch the change before the worker runs.</p>
+        <p>Immuno infers this rule from existing code. It can miss indirect calls and block legitimate redirects. Keep your authorization checks.</p>
         <div class="links"><a href="Research/software-immune-system.html">Read the Research ↗</a><a href="https://github.com/aghimir3/Immuno/issues">Share Feedback ↗</a></div>
+      </div>
+      <div class="handoffs" id="handoffs">
+        <p class="label">Recorded Experiment</p>
+        <h3>Where Did the ID Change?</h3>
+        <p>You picked ticket 42. Choose a case to see what the check can observe.</p>
+        <fieldset class="choices" aria-label="Handoff scenario">
+          <label><input type="radio" name="scenario" id="dispatch" checked><span>At Handoff</span></label>
+          <label><input type="radio" name="scenario" id="lookup"><span>At Lookup</span></label>
+          <label><input type="radio" name="scenario" id="upstream"><span>Before Entry</span></label>
+          <label><input type="radio" name="scenario" id="merge"><span>Valid Merge</span></label>
+        </fieldset>
+        <div class="results" aria-live="polite" aria-atomic="true">
+          <div class="dispatch">
+            <code>Caller 42 → Delivery 99</code>
+            <strong>Stopped Before Dispatch</strong>
+            <p>The caller tried to send 99. The new check raised IMMUNO107. The worker ran zero times.</p>
+          </div>
+          <div class="lookup">
+            <code>Caller 42 → Worker 42 → Key 99</code>
+            <strong>Stopped Before the Read</strong>
+            <p>The worker received 42, then tried to read 99. The lookup check raised IMMUNO101.</p>
+          </div>
+          <div class="upstream">
+            <code>Caller 99 → Worker 99 → Key 99</code>
+            <strong>Wrong Record Returned</strong>
+            <p>The first observed ID was already wrong. Every check agreed on 99. Immuno never saw your choice of 42.</p>
+          </div>
+          <div class="merge">
+            <code>Caller 42 → Delivery 99</code>
+            <strong>Valid Request Blocked</strong>
+            <p>Suppose ticket 42 merged into 99. The code looks exactly like the first case. Immuno blocked a valid change.</p>
+          </div>
+        </div>
+        <div class="links"><a href="https://github.com/aghimir3/Immuno/blob/main/Research/Operation-Handoffs.md" target="_blank" rel="noopener noreferrer">Read the Experiment ↗</a><a href="Immuno/Evidence/handoffs.txt">See Test Output ↗</a></div>
       </div>
     </div>
   </section>

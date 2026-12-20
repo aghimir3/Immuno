@@ -133,7 +133,25 @@ th, td {padding: 10px 4px; border-bottom: 1px solid var(--line); font-weight: no
 thead th {font-weight: 600}
 td b {font: bold 14px var(--mono); color: #9e3d23}
 .research {background: #e3f1e8}
-.research h2 {margin-bottom: 0; max-width: 20ch}
+.research h2 {max-width: 20ch}
+.handoffs {background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: clamp(14px, 2vw, 28px)}
+.handoffs h3 {font: 400 clamp(27px, 2.6vw, 36px)/1.14 var(--serif); letter-spacing: -.04em; color: var(--ink); margin: 8px 0 12px}
+.handoffs .choices {display: grid; grid-template-columns: 1fr 1fr; border-color: transparent; background: #e5eee5; margin: 17px 0 12px}
+.handoffs .choices label {color: var(--quiet)}
+.handoffs .choices label:hover {background: #d8e4d9}
+.handoffs .choices span {min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 6px}
+.handoffs .choices input:checked + span {background: var(--teal); color: white}
+.results {display: grid; color: #e1f1ea; background: #102e2c; padding: 19px; border-radius: 11px; font-size: 16px; line-height: 1.46}
+.results code {color: #a5f3c7; font: 14px/1.45 var(--mono)}
+.results strong {display: block; color: white; font-size: 18px; margin: 10px 0 5px}
+.handoffs .links {margin-top: 16px; gap: 4px 20px; font-size: 14px}
+@supports selector(:has(input)) {
+  .results > div {grid-area: 1 / 1; visibility: hidden}
+  .handoffs:has(#dispatch:checked) .dispatch,
+  .handoffs:has(#lookup:checked) .lookup,
+  .handoffs:has(#upstream:checked) .upstream,
+  .handoffs:has(#merge:checked) .merge {visibility: visible}
+}
 footer {padding: 26px 0; color: var(--quiet); font-size: 14px; gap: 16px}
 footer a {white-space: nowrap}
 .terminal pre span {white-space: nowrap}
@@ -221,8 +239,13 @@ footer a {white-space: nowrap}
   .demo-head {font-size: 16px}
   .sample pre, pre {padding: 10px; font-size: 12px}
   .outcome {min-height: 140px}
+  .results {padding: 14px; font-size: 15px}
+  .results code {font-size: 13px}
+  .handoffs .choices span {font-size: 13px}
 }
 @supports not selector(:has(input)) {
+  .handoffs .choices {display: none}
+  .results {gap: 22px}
   .choices, .picker, .switch, .off, .same, .pass, .flow, .bypass, #run .sample-head a {display: none}
   .sample pre::before, .terminal pre::before {content: attr(aria-label); display: block; color: #96f3be; margin-bottom: 10px}
   .demo {--accent: #ffb89b}
