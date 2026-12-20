@@ -3,6 +3,29 @@ using System.Text;
 
 internal static class ScriptChecks
 {
+    internal static string Execute(string tool, string working, params string[] args)
+    {
+        var p = new ProcessStartInfo(tool) {
+            WorkingDirectory = working, UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true
+        };
+        foreach (var arg in args) p.ArgumentList.Add(arg);
+        using var task = Process.Start(p)!;
+        var output = task.StandardOutput.ReadToEndAsync();
+        var errors = task.StandardError.ReadToEndAsync();
+        if (!task.WaitForExit(60000)) { task.Kill(); throw new TimeoutException(tool); }
+        if (task.ExitCode != 0) throw new Exception($"{tool} failed. {output.Result} {errors.Result}");
+        return output.Result.ReplaceLineEndings("\n").Trim();
+    }
+
+    internal static string Java(string source)
+    {
+        var jdk = Environment.GetEnvironmentVariable("JAVA_HOME");
+        var binary = string.IsNullOrEmpty(jdk) ? "java" :
+            Path.Combine(jdk, "bin", OperatingSystem.IsWindows() ? "java.exe" : "java");
+        return Execute(binary,Path.GetDirectoryName(source)!,Path.GetFileName(source));
+    }
+
     public static void Run(string run, string generator, Automatic.Invoke dotnet, Action<bool,string> check)
     {
         string home = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../.."));
@@ -17,21 +40,6 @@ internal static class ScriptChecks
         if (!File.Exists(tsc)) throw new Exception("Run npm ci --prefix Adapters --ignore-scripts before testing.");
         string Tool(string verb, int expected = 0) => dotnet(expected,null,generator,verb,root);
 
-        string Execute(string tool, string working, params string[] args)
-        {
-            var p = new ProcessStartInfo(tool) {
-                WorkingDirectory = working, UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true
-            };
-            foreach (var arg in args) p.ArgumentList.Add(arg);
-            using var task = Process.Start(p)!;
-            var output = task.StandardOutput.ReadToEndAsync();
-            var errors = task.StandardError.ReadToEndAsync();
-            if (!task.WaitForExit(60000)) { task.Kill(); throw new TimeoutException(tool); }
-            if (task.ExitCode != 0) throw new Exception($"{tool} failed. {output.Result} {errors.Result}");
-            return output.Result.ReplaceLineEndings("\n").Trim();
-        }
-
         string Python() => Execute(OperatingSystem.IsWindows() ? "python" : "python3",
             Path.GetDirectoryName(py)!, "-I","-B","tickets.py");
         string TypeScript()
@@ -39,14 +47,6 @@ internal static class ScriptChecks
             string app = Path.GetDirectoryName(ts)!;
             Execute("node",app,tsc,"-p",".");
             return Execute("node",app,"dist/tickets.js");
-        }
-        string Java(string? source = null)
-        {
-            source ??= java;
-            var jdk = Environment.GetEnvironmentVariable("JAVA_HOME");
-            var binary = string.IsNullOrEmpty(jdk) ? "java" :
-                Path.Combine(jdk, "bin", OperatingSystem.IsWindows() ? "java.exe" : "java");
-            return Execute(binary,Path.GetDirectoryName(source)!,Path.GetFileName(source));
         }
         string Rust(string? source = null)
         {
@@ -90,7 +90,7 @@ internal static class ScriptChecks
             .Replace(" | cancelled"," | IMMUNO106").Trim();
         check(Python() == baseline, "Python reproduces the ten original outcomes");
         check(TypeScript() == baseline, "Strict TypeScript reproduces the ten original outcomes");
-        check(Java() == Saved("java-before"), "Java reproduces the six original outcomes");
+        check(Java(java) == Saved("java-before"), "Java reproduces the six original outcomes");
         check(Rust() == Saved("rust-before"), "Rust reproduces the six original outcomes");
         string plan = Tool("plan");
         check(plan.Contains("Java/TicketDesk.java") && plan.Contains("Rust/tickets.rs"), "Plan reports the new map lookups");
@@ -124,7 +124,7 @@ internal static class ScriptChecks
             "Re-protection is idempotent across five languages");
         check(Python() == expected, "All ten guarded Python outcomes match");
         check(TypeScript() == expected, "All ten guarded TypeScript outcomes match after strict compilation");
-        check(Java() == Saved("java-after"), "Java blocks the substituted key and a caught violation");
+        check(Java(java) == Saved("java-after"), "Java blocks the substituted key and a caught violation");
         check(Rust() == Saved("rust-after"), "Rust returns Err or None before the wrong lookup and permits a fresh call");
         if (!OperatingSystem.IsWindows())
             check(File.GetUnixFileMode(py).HasFlag(UnixFileMode.UserExecute), "Preserve the executable bit");
@@ -142,7 +142,7 @@ internal static class ScriptChecks
         check(!File.Exists(journal) && cleanPy.SequenceEqual(File.ReadAllBytes(py)) &&
             cleanTs.SequenceEqual(File.ReadAllBytes(ts)) && cleanJava.SequenceEqual(File.ReadAllBytes(java)) &&
             cleanRust.SequenceEqual(File.ReadAllBytes(rust)), "Byte-exact rollback including BOM, shebang and emoji");
-        check(Python() == baseline && TypeScript() == baseline && Java() == Saved("java-before") && Rust() == Saved("rust-before"),
+        check(Python() == baseline && TypeScript() == baseline && Java(java) == Saved("java-before") && Rust() == Saved("rust-before"),
             "Original behavior returns after unprotect");
 
         // A second selector or a nested lookup cannot reliably be tied to the caller's choice.
@@ -152,6 +152,11 @@ internal static class ScriptChecks
         File.WriteAllText(j,"""
             import java.util.Map;
             class Lookup {
+                final Map<Long, String> records = Map.of(42L, "Mira", 99L, "Leo");
+                final Long delivery = 99L;
+                String forward(long id) { return this.direct(delivery == null ? id : delivery); }
+                String direct(long id) { return records.get(id); }
+                String direct(String key) { return key; }
                 static String read(Map<Long, String> records, long id) {
                     return records.get(id == 42 ? 99L : id);
                 }
@@ -163,11 +168,18 @@ internal static class ScriptChecks
                     try { System.out.print(read(records, 42)); }
                     catch (SecurityException ex) { System.out.print(ex.getMessage()); }
                     System.out.print(" " + read(records, 99) + " " + redirect(records, 42, 99));
+                    System.out.print(" " + new Lookup().forward(42));
                 }
             }
             """);
         File.WriteAllText(r,"""
             use std::collections::BTreeMap;
+            struct Desk { records: BTreeMap<i64, String>, delivery: Option<i64> }
+            impl Desk {
+                fn direct(&self, id: i64) -> Option<&String> { self.records.get(&id) }
+                fn forward(&self, id: i64) -> Option<&String> { self.direct(self.delivery.unwrap_or(id)) }
+                fn different(&self, user: i64) -> Option<&String> { self.direct(self.delivery.unwrap_or(user)) }
+            }
             fn read(records: &BTreeMap<i64, String>, id: i64) -> Option<&String> {
                 records.get(&(if id == 42 { 99 } else { id }))
             }
@@ -180,14 +192,18 @@ internal static class ScriptChecks
                 assert!(read(&records, 42).is_none());
                 assert_eq!(read(&records, 99).unwrap(), "Leo");
                 assert_eq!(delayed(&records, 42).unwrap(), "Leo");
+                let desk = Desk { records, delivery: Some(99) };
+                assert!(desk.forward(42).is_none());
+                assert_eq!(desk.forward(99).unwrap(), "Leo");
+                assert_eq!(desk.different(42).unwrap(), "Leo");
             }
             """);
         var report = dotnet(0,null,generator,"protect",maps);
         check(report.Contains("redirect at line") && report.Contains("no unique numeric selector") &&
             report.Contains("delayed at line") && report.Contains("lookup inside closure"),
             "Ambiguous selectors and lookups inside closures are reported and skipped");
-        check(Java(j) == "IMMUNO101 Leo Leo", "Java guards a long key in a map parameter and leaves a redirect alone");
-        check(Rust(r) == "", "Rust guards a borrowed BTreeMap value without changing a closure");
+        check(Java(j) == "IMMUNO101 Leo Leo Leo", "Java guards a long key and skips redirects to overloaded workers");
+        check(Rust(r) == "", "Rust guards a borrowed value and an Option handoff, skipping a closure and different IDs");
         dotnet(0,null,generator,"unprotect",maps);
     }
 }

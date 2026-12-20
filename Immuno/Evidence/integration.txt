@@ -35,6 +35,7 @@ PASS  Change input array | IMMUNO104
 PASS  Normal delegate | READY
 PASS  Real build covered seven methods without source edits
 PASS  Next build includes new methods and reports an ambiguous boundary
+PASS  A write-only worker does not imply a read handoff
 PASS  Edited support files stop verify and rollback without destructive changes
 PASS  Removal restores original bytes and original executable behavior
 PASS  Unsupported repository is left untouched
@@ -61,6 +62,20 @@ PASS  Local edits to tickets.rs stop the entire rollback
 PASS  Byte-exact rollback including BOM, shebang and emoji
 PASS  Original behavior returns after unprotect
 PASS  Ambiguous selectors and lookups inside closures are reported and skipped
-PASS  Java guards a long key in a map parameter and leaves a redirect alone
-PASS  Rust guards a borrowed BTreeMap value without changing a closure
-65 integration checks passed.
+PASS  Java guards a long key and skips redirects to overloaded workers
+PASS  Rust guards a borrowed value and an Option handoff, skipping a closure and different IDs
+PASS  C# original handoffs match all 13 outcomes and worker counts
+PASS  Python original handoffs match all 13 outcomes and worker counts
+PASS  TypeScript original handoffs match all 13 outcomes and worker counts
+PASS  Java original handoffs match all 13 outcomes and worker counts
+PASS  Rust original handoffs match all 13 outcomes and worker counts
+PASS  Preview explains ten possible handoffs and warns about redirects without writing
+PASS  Handoff checks verify and reinstall without drift
+PASS  C# guarded handoffs match all 13 outcomes and worker counts
+PASS  Python guarded handoffs match all 13 outcomes and worker counts
+PASS  TypeScript guarded handoffs match all 13 outcomes and worker counts
+PASS  Java guarded handoffs match all 13 outcomes and worker counts
+PASS  Rust guarded handoffs match all 13 outcomes and worker counts
+PASS  Build confirms both handoffs and leaves an arithmetic redirect alone
+PASS  All handoff sources and project files restored byte for byte
+80 integration checks passed.

@@ -42,6 +42,12 @@ string Dotnet(int expected, string? input, params string[] parts)
     return stdout.Result;
 }
 
+if (args is ["--handoffs"])
+{
+    HandoffChecks.Run(run, generator, Dotnet, Require, printResults: true);
+    return;
+}
+
 const string feature = """
     namespace Lab;
     public static class Headings
@@ -176,4 +182,5 @@ Dotnet(2, null, generator, "update", repo);
 Require(Read("Actions.g.cs") == "local changes", "User edits preserved");
 Automatic.Run(run, generator, Dotnet, Require);
 ScriptChecks.Run(run, generator, Dotnet, Require);
+HandoffChecks.Run(run, generator, Dotnet, Require);
 Console.WriteLine($"{checks} integration checks passed.");

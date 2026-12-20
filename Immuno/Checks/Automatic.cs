@@ -64,11 +64,21 @@ internal static class Automatic
                 public static string More(string x) => File.ReadAllText(x);
                 public static string Unclear(int a, int b) => a.ToString();
             }
+            public class Writer
+            {
+                private readonly System.Collections.Generic.Dictionary<int, string> items = new();
+                public int? Delivery { get; set; }
+                public string Forward(int id) => Save(Delivery ?? id);
+                public string Save(int id) { items[id] = "updated"; return "ok"; }
+            }
             """);
         dotnet(0,null,"build",project,"-c","Release","-v:q");
         var coverage = File.ReadAllText(report);
         check(coverage.Contains("Extra.More") && coverage.Contains("SKIPPED") && coverage.Contains("Extra.Unclear"),
             "Next build includes new methods and reports an ambiguous boundary");
+        check(coverage.Contains("Writer.Save | selector") &&
+            coverage.Contains("Writer.Forward | no direct read or supported handoff"),
+            "A write-only worker does not imply a read handoff");
 
         var rule = Path.Combine(support,"Guard.source");
         var old = File.ReadAllBytes(rule);

@@ -1,0 +1,71 @@
+PASS  C# original handoffs match all 13 outcomes and worker counts
+Input, delivery, lookup or control | Result | Worker calls
+42 42 42 | Mira | 1
+42 42 99 | Leo | 1
+42 99 42 | Mira | 1
+42 99 99 | Leo | 1
+99 42 42 | Mira | 1
+99 42 99 | Leo | 1
+99 99 42 | Mira | 1
+99 99 99 | Leo | 1
+reassigned | Leo | 1
+redirect | Leo | 1
+merged | Leo | 1
+upstream | Leo | 1
+fresh | Mira | 1
+PASS  Python original handoffs match all 13 outcomes and worker counts
+PASS  TypeScript original handoffs match all 13 outcomes and worker counts
+PASS  Java original handoffs match all 13 outcomes and worker counts
+PASS  Rust original handoffs match all 13 outcomes and worker counts
+Eligible Desk.csproj
+         Program.cs:34  Desk.Open  [possible handoff ticket -> Read(ticket), IMMUNO107, confirm in build coverage]
+         Program.cs:36  Desk.Forward  [possible handoff ticket -> Read(ticket), IMMUNO107, confirm in build coverage]
+         Program.cs:44  Desk.Read  [possible keyed lookup]
+Skipped  Desk.java  redirect at line 18 (unsupported handoff)
+Java  Desk.java
+          read at line 22 [selector, 1 map lookup(s)]
+          open at line 9 [handoff ticket -> read(ticket), IMMUNO107]
+          forward at line 13 [handoff ticket -> read(ticket), IMMUNO107]
+Skipped  desk.py  run at line 25 (unsupported or missing return annotation)
+Skipped  desk.py  redirect at line 14 (no direct read or supported handoff)
+Python  desk.py
+          read at line 17 [selector, 1 store, 0 file, cancellation False]
+          open at line 7 [handoff ticket -> read(ticket), IMMUNO107]
+          forward at line 10 [handoff ticket -> read(ticket), IMMUNO107]
+Skipped  desk.rs  redirect at line 20 (unsupported handoff)
+Rust  desk.rs
+          read at line 24 [selector, 1 map lookup(s)]
+          open at line 11 [handoff ticket -> read(ticket), IMMUNO107]
+          forward at line 15 [handoff ticket -> read(ticket), IMMUNO107]
+Skipped  desk.ts  run at line 27 (ambiguous or unsupported typed signature)
+Skipped  desk.ts  redirect at line 16 (no direct read or supported handoff)
+TypeScript  desk.ts
+          read at line 20 [selector, 1 store, 0 file, cancellation false]
+          open at line 7 [handoff ticket -> read(ticket), IMMUNO107]
+          forward at line 11 [handoff ticket -> read(ticket), IMMUNO107]
+Review   Handoffs assume the caller and worker must use the same ID.
+         A legitimate merge or redirect can also stop. Check the listed methods and test both paths.
+2 selected projects, 9 pending file changes. No writes.
+PASS  Preview explains ten possible handoffs and warns about redirects without writing
+PASS  Handoff checks verify and reinstall without drift
+PASS  C# guarded handoffs match all 13 outcomes and worker counts
+Input, delivery, lookup or control | Result | Worker calls
+42 42 42 | Mira | 1
+42 42 99 | IMMUNO101 | 1
+42 99 42 | IMMUNO107 | 0
+42 99 99 | IMMUNO107 | 0
+99 42 42 | IMMUNO107 | 0
+99 42 99 | IMMUNO107 | 0
+99 99 42 | IMMUNO101 | 1
+99 99 99 | Leo | 1
+reassigned | IMMUNO107 | 0
+redirect | Leo | 1
+merged | IMMUNO107 | 0
+upstream | Leo | 1
+fresh | Mira | 1
+PASS  Python guarded handoffs match all 13 outcomes and worker counts
+PASS  TypeScript guarded handoffs match all 13 outcomes and worker counts
+PASS  Java guarded handoffs match all 13 outcomes and worker counts
+PASS  Rust guarded handoffs match all 13 outcomes and worker counts
+PASS  Build confirms both handoffs and leaves an arithmetic redirect alone
+PASS  All handoff sources and project files restored byte for byte
