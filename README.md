@@ -10,13 +10,13 @@ We’d love your help. Has an app ever done something you allowed but never aske
 
 ## What Immuno Can Do Today
 
-Immuno adds local checks to C#, TypeScript, and Python to catch a request reading the wrong record, even when both records are allowed.
-
 Mira can open tickets **42** and **99**. She picks **42**. A worker accidentally fetches **99**.
 
 Both tickets pass the permission check. **How do you catch the switch?**
 
-In supported functions, Immuno remembers the ID the function received and checks it before the lookup. Only the mismatched request stops in this demo. The code runs locally without a model, API key or background service.
+Immuno automatically adds a local check to supported functions. Each function remembers the ID it received and compares it with the key just before the lookup. In the demo, only the mismatched request stops. No model, API key or background service is needed.
+
+**Supported Languages** · [C#](Immuno/AutoDemo/Program.cs) · [TypeScript](Immuno/Examples/TypeScript/tickets.ts) · [Python](Immuno/Examples/Python/tickets.py) · [Java](Immuno/Examples/Java/TicketDesk.java) · [Rust](Immuno/Examples/Rust/tickets.rs)
 
 ## See It Happen
 
@@ -34,13 +34,13 @@ dotnet run --project AppliedDemo
 | Receives 42 and tries 99 | Leo | **IMMUNO101** |
 | Opens 99 for a separate request | Leo | Leo |
 
-Both builds use the same [application code](Immuno/AutoDemo/Program.cs). Compare it with [the generated C#](Immuno/Evidence/ProtectedSource.cs.txt) or see the [Python](Immuno/Examples/Python/tickets.py) and [TypeScript](Immuno/Examples/TypeScript/tickets.ts) versions.
+Both builds use the same [application code](Immuno/AutoDemo/Program.cs). Compare it with [the generated code](Immuno/Evidence/ProtectedSource.cs.txt) or [choose another example](https://aghimir3.github.io/Immuno/#examples).
 
-What if the worker receives the wrong ID from the start? [Immuno and the Wrong-Record Problem](Research/Paper/) explores that limit across all three languages. The accompanying data and script let you repeat the experiments.
+What if the worker receives the wrong ID from the start? [Immuno and the Wrong-Record Problem](Research/Paper/) explores that limit in the original prototype. The accompanying data and script let you repeat the experiments.
 
 ## Add Immuno to Your Repository
 
-Start in **your app's root** on Windows or macOS. Clone Immuno alongside it and build the CLI once with the .NET 8 SDK. For TypeScript, use Node 24 and run the npm step. For Python, have Python 3.13 or 3.14 on your path.
+Start in **your app's root** on Windows or macOS. Clone Immuno alongside it and build the CLI once with the .NET 8 SDK and Node 24. Check the [requirements for your project](Immuno/Integration/README.md#local-installation) before scanning.
 
 ```sh
 git clone https://github.com/aghimir3/Immuno.git ../Immuno
@@ -63,11 +63,10 @@ dotnet "../Immuno/release/Immuno.dll" verify .
 git status --short
 ```
 
-- **C#** uses a build hook. Your original C# files stay unchanged.
-- **Python and TypeScript** get reversible source edits. Keep `.immuno-sources.json` and run `dotnet "../Immuno/release/Immuno.dll" unprotect .` before editing guarded files.
+Depending on the project, Immuno installs a build hook or makes reversible source edits. If it creates `.immuno-sources.json`, keep that file with the changes. Before editing guarded source files, run `dotnet "../Immuno/release/Immuno.dll" unprotect .`.
 
 **Using GitHub Actions?** [Copy the workflow](Immuno/Integration/verify.yml) and [choose which folder to check](Immuno/Integration/README.md#github-actions). You can verify committed protections or apply them just for the current build.
 
-This is a research prototype. The first ID must already be trusted. Keep your access checks. Coverage is limited to recognized synchronous patterns, and legitimate key changes can be blocked. Review the diff and test your app.
+**Limits** · Immuno is a research prototype. It trusts the first ID, recognizes only certain synchronous patterns and can block legitimate redirects. Keep your existing access checks. [Review coverage and limitations](Immuno/BUILD.md#what-the-checks-cover).
 
 [Setup, Tests and Limits](Immuno/BUILD.md) · [Offline Guide](Immuno/StartHere.html) · [Research](Research/README.md)

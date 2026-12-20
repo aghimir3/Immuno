@@ -52,14 +52,16 @@ details pre{max-height:420px}
 .picker{margin:0;min-width:0;padding:0;border:0}.pills{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}.pills label{position:relative;cursor:pointer}
 .pills label input{position:absolute;opacity:0}.pills label span{display:block;border:1px solid #c7d7d0;padding:7px 17px;border-radius:8px;font-size:15px;font-weight:600;background:white;color:var(--muted)}
 .pills label input:checked+span{background:var(--pine);border-color:var(--pine);color:white}.pills label input:focus-visible+span{outline:3px solid #307cc9}
-.os,.lang{display:none}.picker:has(#win:checked) .windows,.picker:has(#mac:checked) .macos,.picker:has(#py:checked) .python,.picker:has(#ts:checked) .typescript,.picker:has(#cs:checked) .csharp{display:block}
+.os,.lang{display:none}.picker:has(#win:checked) .windows,.picker:has(#mac:checked) .macos,.picker:has(#py:checked) .python,.picker:has(#ts:checked) .typescript,.picker:has(#cs:checked) .csharp,.picker:has(#java:checked) .java,.picker:has(#rust:checked) .rust{display:block}
 .hero h1{font-size:clamp(42px,5vw,66px)}.intro{max-width:54ch}.start{font-size:16px}.stamp{font:600 13px Consolas;color:var(--pine);letter-spacing:.05em}.two p{margin:10px 0}.card h3{margin:12px 0}
 @media(max-width:500px){.pills label span{font-size:14px;padding:7px 13px}.hero h1{font-size:39px}.hero .intro{font-size:17px}}
 .tagline{font:500 15px system-ui,sans-serif;color:var(--muted);vertical-align:middle}.picker .lang{margin-top:20px}.lang .two{margin-top:16px}.lang pre{font-size:14px;overflow:auto}.lang .card{padding:18px}.lang .tag{font-size:12px}.ledger td{overflow-wrap:anywhere}.ledger th:first-child{width:34%}
 @media(max-width:930px){.tagline{display:none}}@media(max-width:620px){.ledger{table-layout:fixed}.ledger th:first-child{width:32%}.ledger th,.ledger td{padding:10px 7px}.row{gap:6px}.ledger td:last-child{font-size:13px}.cap{font-size:12px}}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:all}.pills label span{min-height:44px;text-align:center}.compare label span{min-height:44px}
+@media(max-width:540px){.card,details{padding:12px}pre{padding:10px;font-size:13px}.ledger td,.ledger th{padding:7px}.pills label{flex:1 1 auto}.pills label span{padding:10px 6px}.link,nav a{display:inline-flex;align-items:center;min-height:44px}.cap{letter-spacing:.07em}footer{flex-wrap:wrap}}
 @supports not selector(:has(*)){.os,.lang{display:block}.pills,.compare fieldset{display:none}.compare .old{display:none}}
 </style></head><body id="top"><header><div class="brand"><svg viewBox="0 0 40 40" class="sign" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#006956"/><path d="M20 6 32 11v7c0 7-5 12-12 16C13 30 8 25 8 18v-7Z" fill="none" stroke="#c8ffe0" stroke-width="2.1" stroke-linejoin="round"/><circle cx="18" cy="19" r="4.8" fill="#cdffde"/><circle cx="24.5" cy="14" r="2.1" fill="#f6cf78"/><circle cx="24.5" cy="23" r="1.6" fill="#f6cf78"/></svg><span>Immuno <span class="tagline">| Build-In Defenses for Your Code</span></span></div><nav><a href="#install">Run It</a><a href="#adapters">Languages</a><a href="#proof">Evidence</a><a href="#scope">Limits</a></nav></header>
-<main><div class="hero"><div><div class="cap">C# &nbsp; / &nbsp; TypeScript &nbsp; / &nbsp; Python</div>
+<main><div class="hero"><div><div class="cap">Application Security Experiment</div>
 <h1>Ticket 42 Went In.<br><em>Why Did 99 Come&nbsp;Out?</em></h1>
 <p class="intro">Mira has permission to read both tickets. She chose 42. A worker tries to fetch 99. Immuno adds a check inside the function that catches the switch before the read.</p>
 <p><a class="start" href="#install">Run the Experiment ↓</a><a class="link" href="#proof">Inspect the Results</a></p></div>
@@ -70,13 +72,13 @@ details pre{max-height:420px}
 <div class="row">Title changes mid-call<b class="old fail">Mira</b><b class="new stop">IMMUNO105</b></div>
 <div class="row">Fresh request<b>Updated</b></div>
 <div class="footnote old">The original job releases a different person’s title. An ordinary permission check could still pass.</div>
-<div class="footnote new">The guarded job stops. Leo’s independent job still works. These are recorded results from the three demos.</div></div></div></div>
+<div class="footnote new">The guarded job stops. Leo’s independent job still works. These results come from the original ticket demo.</div></div></div></div>
 <section id="install"><div class="cap">01 &nbsp; / &nbsp; Get Started</div><h2>Try It on the Included Examples.</h2>
 <p>Open a terminal in the <code>Immuno</code> directory. With the .NET 8 SDK, you can compare two builds of the same C# code immediately.</p>
 <pre tabindex="0">dotnet run --project AutoDemo -c Release
 dotnet run --project AppliedDemo -c Release</pre>
 <p>Find <b>Changed delivery</b> in each run. The first prints <b>Leo</b>. The second prints <b>IMMUNO101</b>. Both runs let Leo open ticket 99 in a separate request.</p>
-<details><summary>Install and Remove the Python and TypeScript Checks</summary><p>Use the extracted release with .NET 8, Node 24 and Python 3.13 or 3.14. The release includes the TypeScript parser. If you cloned the repository, the <a href="BUILD.md">build notes</a> show how to create the portable tool.</p>
+<details><summary>Install and Remove the Checks</summary><p>Open a terminal in the extracted release with .NET 8, Node 24 and Python 3.13 or 3.14. The release includes the parsers. The <a href="BUILD.md">build notes</a> explain how to build from source and run each example.</p>
 <fieldset class="picker"><legend class="stamp">Choose Your Operating System</legend><div class="pills"><label><input type="radio" name="os" id="win" checked><span>Windows x64</span></label><label><input type="radio" name="os" id="mac"><span>macOS · Apple Silicon or Intel</span></label></div>
 <div class="os windows"><pre tabindex="0">.\Immuno.exe plan Examples
 .\Immuno.exe protect Examples
@@ -86,19 +88,25 @@ python Examples/Python/tickets.py</pre><p>On Windows the Python command must be 
 dotnet Immuno.dll protect Examples
 dotnet Immuno.dll verify Examples
 python3 Examples/Python/tickets.py</pre>
-<p>Use the .NET 8 installation for your processor. Python must be available as <code>python3</code>. The <a href="https://github.com/aghimir3/Immuno/actions/runs/50664107759">cross-platform checks</a> passed on Windows, Apple Silicon and Intel Mac runners.</p></div>
+<p>Use the .NET 8 installation for your processor. Python must be available as <code>python3</code>. See the latest <a href="https://github.com/aghimir3/Immuno/actions/workflows/immuno.yml">cross-platform checks</a>.</p></div>
 <p>For a quick TypeScript run, enter the example directory so it can find its fixture. Node 24 runs the example directly. An existing TypeScript project should use its normal build and tests.</p>
 <pre tabindex="0">cd Examples/TypeScript
 node --experimental-strip-types tickets.ts
 cd ../..</pre>
+<p>To run the map examples, use JDK 11 or later and a stable Rust compiler that supports edition 2024. Use PowerShell on Windows or Terminal on macOS.</p>
+<pre tabindex="0">java Examples/Java/TicketDesk.java
+cd Examples/Rust
+rustc --edition=2024 tickets.rs
+./tickets
+cd ../..</pre>
 <p>Undo the example before editing or running the source integration suite.</p>
 <div class="os windows"><pre tabindex="0">.\Immuno.exe unprotect Examples</pre></div><div class="os macos"><pre tabindex="0">dotnet Immuno.dll unprotect Examples</pre></div></fieldset></details>
 <p class="small">Click a block to select it, then press Ctrl+C on Windows or Command+C on a Mac.</p>
-<p class="callout"><b>Before Using Your Own Repository</b>, start in a clean branch or copy. Run <code>plan</code> against its root first. Python and TypeScript integration edits eligible files directly. C# uses a build hook. Never run a project’s own tests or build unless you trust it.</p></section>
+<p class="callout"><b>Before Using Your Own Repository</b>, start in a clean branch or copy. Run <code>plan</code> against its root first. Depending on the project, Immuno installs a build hook or edits eligible files directly. Never run a project’s own tests or build unless you trust it.</p></section>
 <section id="adapters"><div class="cap">02 &nbsp; / &nbsp; Under the Hood</div><h2>Where the Check Goes</h2>
-<p>The same idea works in three languages. Keep the first ID, compare it before reading, then check the result before returning it. The caller keeps using the original method.</p>
+<p>Each example saves the ID at function entry and checks the key just before reading. The caller keeps using the original method.</p>
 <fieldset class="picker"><legend class="stamp">Compare the Ticket Method</legend>
-<div class="pills"><label><input type="radio" id="py" name="language" checked><span>Python</span></label><label><input type="radio" id="ts" name="language"><span>TypeScript</span></label><label><input type="radio" id="cs" name="language"><span>C#</span></label></div>
+<div class="pills"><label><input type="radio" id="py" name="language" checked><span>Python</span></label><label><input type="radio" id="ts" name="language"><span>TypeScript</span></label><label><input type="radio" id="cs" name="language"><span>C#</span></label><label><input type="radio" id="java" name="language"><span>Java</span></label><label><input type="radio" id="rust" name="language"><span>Rust</span></label></div>
 <div class="lang python"><p>Immuno finds an annotated dictionary and a method taking one integer. It adds a decorator that saves the original ticket and checks the lookup through a small helper.</p>
 <div class="two"><div class="card"><span class="tag">Python &nbsp; / &nbsp; Before</span>
 <pre tabindex="0">def show(self, ticket: int) -&gt; str:
@@ -144,9 +152,55 @@ def show(self, ticket: int) -&gt; str:
     }
     return g.Release(Body());
 }</pre><a href="Evidence/ProtectedSource.cs.txt">Full Generated Code ↗</a></div></div></div>
+<div class="lang java"><p>The generated helper remembers the original key. A different key throws <code>IMMUNO101</code>. A catch block that tries to return a fallback triggers <code>IMMUNO102</code>. The helper is shortened here.</p>
+<div class="two"><div class="card"><span class="tag">Java &nbsp; / &nbsp; Before</span>
+<pre tabindex="0">String show(int ticket) {
+    ticket = nextId == null
+        ? ticket : nextId;
+    return titles.get(ticket);
+}</pre><a href="Examples/Java/TicketDesk.java">Original Source ↗</a></div>
+<div class="card"><span class="tag">Java &nbsp; / &nbsp; Protected</span>
+<pre tabindex="0">String show(int ticket) {
+    final var g = new Guard(ticket);
+    ticket = nextId == null
+        ? ticket : nextId;
+    return g.release(
+        titles.get(g.key(ticket))
+    );
+}</pre><a href="Evidence/ProtectedSource.java.txt">Full Generated Code ↗</a></div></div></div>
+<div class="lang rust"><p>A mismatch returns an error from the function before the lookup. In a function returning an option, it returns <code>None</code>. Names and error construction are shortened here.</p>
+<div class="two"><div class="card"><span class="tag">Rust &nbsp; / &nbsp; Before</span>
+<pre tabindex="0">fn show(&amp;self, mut ticket: u32)
+    -&gt; Result&lt;String, String&gt;
+{
+    ticket = self.next_id
+        .unwrap_or(ticket);
+    self.titles.get(&amp;ticket)
+        .cloned()
+        .ok_or_else(|| {
+            "absent".into()
+        })
+}</pre><a href="Examples/Rust/tickets.rs">Original Source ↗</a></div>
+<div class="card"><span class="tag">Rust &nbsp; / &nbsp; Protected</span>
+<pre tabindex="0">fn show(&amp;self, mut ticket: u32)
+    -&gt; Result&lt;String, String&gt;
+{
+    let selected = ticket;
+    ticket = self.next_id
+        .unwrap_or(ticket);
+    self.titles.get(match &amp;ticket {
+        k if *k == selected =&gt; k,
+        _ =&gt; return Err(
+            "IMMUNO101".into()
+        ),
+    }).cloned()
+        .ok_or_else(|| {
+            "absent".into()
+        })
+}</pre><a href="Evidence/ProtectedSource.rs.txt">Full Generated Code ↗</a></div></div></div>
 </fieldset><p class="small">For the file-by-file explanation, open the <a href="CSharp.html">C# walkthrough</a>. The optional <a href="Sidecar.html">standalone host</a> demonstrates explicit permissions, cancellation and retry.</p></section>
-<section id="proof"><div class="cap">03 &nbsp; / &nbsp; Recorded Results</div><h2>Ten Cases, Three Languages</h2>
-<p>The example keeps the second request alive. Even if the first method catches the error and tries to return a fallback, the guard remembers the failed lookup and stops that result.</p>
+<section id="proof"><div class="cap">03 &nbsp; / &nbsp; Recorded Results</div><h2>What the Checks Caught</h2>
+<p>The original suite covers the ten cases below. The two map examples each cover six cases, including a changed key, a missing ticket and a fresh request. They only check the key. See the recorded outputs below for the differences.</p>
 <table class="ledger"><thead><tr><th scope="col">Test Case</th><th scope="col">Before</th><th scope="col">Protected</th></tr></thead><tbody>
 <tr><td>Original selection</td><td>Mira</td><td>Mira</td></tr>
 <tr><td>Changed delivery</td><td>Leo</td><td>IMMUNO101</td></tr>
@@ -159,20 +213,20 @@ def show(self, ticket: int) -&gt; str:
 <tr><td>Change input array</td><td>Changed</td><td>IMMUNO104</td></tr>
 <tr><td>Normal delegate</td><td>READY</td><td>READY</td></tr>
 </tbody></table>
-<p><a href="Evidence/integration.txt">53 Windows integration checks</a> &nbsp; · &nbsp; <a href="Evidence/runtime.txt">12 standalone host checks</a></p>
-<details><summary>View the Raw Output and Coverage</summary><ul><li>Python &nbsp; <a href="Evidence/python-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/python-after.txt">Protected</a></li><li>TypeScript &nbsp; <a href="Evidence/typescript-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/typescript-after.txt">Protected</a></li><li>C# &nbsp; <a href="Evidence/before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/after.txt">Protected</a></li></ul>
-<p><a href="Evidence/scripts-coverage.txt">Python and TypeScript coverage</a> &nbsp; · &nbsp; <a href="Evidence/coverage.txt">C# coverage</a></p></details></section>
+<p><a href="Evidence/integration.txt">Integration Checks</a> &nbsp; · &nbsp; <a href="Evidence/runtime.txt">12 standalone host checks</a></p>
+<details><summary>View the Raw Output and Coverage</summary><ul><li>Python &nbsp; <a href="Evidence/python-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/python-after.txt">Protected</a></li><li>TypeScript &nbsp; <a href="Evidence/typescript-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/typescript-after.txt">Protected</a></li><li>C# &nbsp; <a href="Evidence/before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/after.txt">Protected</a></li><li>Java &nbsp; <a href="Evidence/java-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/java-after.txt">Protected</a></li><li>Rust &nbsp; <a href="Evidence/rust-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/rust-after.txt">Protected</a></li></ul>
+<p><a href="Evidence/scripts-coverage.txt">Source Edit Coverage</a> &nbsp; · &nbsp; <a href="Evidence/coverage.txt">Build Hook Coverage</a></p></details></section>
 <section id="scope"><div class="cap">04 &nbsp; / &nbsp; Limits</div><h2>What Has to Be True?</h2>
 <p><b>The first ID has to be trustworthy.</b> If the caller sends 99 to begin with, the check has no way to infer 42. Keep authentication and authorization in the application.</p>
 <p><b>The parser has to recognize the code.</b> This prototype handles selected synchronous patterns. Untyped methods, aliases, callbacks, database queries and indirect calls can escape coverage. A legitimate change of key can also trigger a stop.</p>
-<p><b>The application needs an error handler.</b> These checks can throw exceptions. They cannot contain arbitrary malicious code, undo writes or guarantee an atomic read. A new request can try again with fresh data.</p>
+<p><b>The caller needs to handle failure.</b> A check can throw an exception or return early. They cannot contain arbitrary malicious code, undo writes or guarantee an atomic read. A new request can try again with fresh data.</p>
 <details><summary>Protect a Repository and Undo the Changes</summary>
 <p>Follow the <a href="Integration/README.md">integration guide</a> to run Immuno from your own checkout or use the <a href="Integration/verify.yml">GitHub Actions workflow</a> in a pull request.</p>
 <p>From the extracted release, replace the example path with a clean working copy. Use the same root for every command. Run the first command separately and read its report before applying changes.</p>
 <pre tabindex="0">dotnet Immuno.dll plan "../my-app"</pre>
 <pre tabindex="0">dotnet Immuno.dll protect "../my-app"
 dotnet Immuno.dll verify "../my-app"</pre>
-<p>C# projects get a managed import and a <code>.immuno</code> folder. Build normally to scan new methods. For Python and TypeScript, keep <code>.immuno-sources.json</code> with the edited sources. It records hashes and insertion positions so the tool can remove its own changes. Rebuild TypeScript and restart the app. Run your tests.</p>
+<p>C# projects get a managed import and a <code>.immuno</code> folder. Build normally to scan new methods. For direct source edits, keep <code>.immuno-sources.json</code> with the edited sources. It records hashes and insertion positions so the tool can remove its own changes. Rebuild or restart the app. Run your tests.</p>
 <pre tabindex="0">dotnet Immuno.dll unprotect "../my-app"</pre>
-<p>Unprotect before editing guarded scripts, then run protection again to include new code. If guarded files were edited, removal stops to preserve your work. Save those edits separately and restore the exact guarded files before retrying. Rebuild compiled applications after removal.</p></details>
+<p>Unprotect before editing guarded source files, then run protection again to include new code. If guarded files were edited, removal stops to preserve your work. Save those edits separately and restore the exact guarded files before retrying. Rebuild compiled applications after removal.</p></details>
 </section></main><footer><span>Immuno | Build-In Defenses for Your Code</span><a href="#top">Back to Top ↑</a></footer></body></html>

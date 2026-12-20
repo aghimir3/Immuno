@@ -89,7 +89,7 @@ dotnet bin/Release/net8.0/Immuno.Host.dll --stdio --external Preview 1</pre>
 <pre tabindex="0">npm ci --prefix Adapters --ignore-scripts --no-audit --no-fund
 dotnet run --project Checks -c Release
 dotnet run --project Example -c Release -- --self-test</pre>
-<p><a href="Evidence/integration.txt">53 integration checks</a> &nbsp; · &nbsp; <a href="Evidence/runtime.txt">12 runtime checks</a></p>
+<p><a href="Evidence/integration.txt">Integration Checks</a> &nbsp; · &nbsp; <a href="Evidence/runtime.txt">12 runtime checks</a></p>
 <details><summary>Exactly What Is Deterministic?</summary><p>With the same generator build, output uses sorted relative paths, normalized C# line endings and no timestamps. Tests compare all generated files from two separate locations. The tool reads supported C# files and records source fingerprints. For other languages it counts recognized extensions. A change to a non-C# function body will not trigger drift.</p><p>Discovery uses C# syntax. It skips conditional compilation, unparseable or oversized files, common dependency folders, hidden entries, links and ambiguous signatures. It does not evaluate project files. Verify real build membership and approve the actual class before binding.</p></details>
 <details><summary>Where to Read the Implementation</summary>
 <ul><li><a href="Generator/Discovery.cs">Discovery.cs</a> scans the folder and checks method signatures.</li>
