@@ -134,6 +134,31 @@ def analyze(item, runtime):
                 if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and not fn.name.startswith("__"):
                     visit(fn, fields, entry)
 
+    # Use the caller's existing ID lookup once. A different key or default
+    # cannot justify changing the ID, even if the returned value happens to fit.
+    def resolution(owner, stmt, selector):
+        local, lookup = stmt.targets[0], stmt.value
+        if (not isinstance(local, ast.Name) or local.id in {"self", selector} or
+                not isinstance(lookup, ast.Call) or lookup.keywords or len(lookup.args) != 2 or
+                not isinstance(lookup.func, ast.Attribute) or lookup.func.attr != "get"):
+            return
+        source = target(lookup.func.value)
+        if not source.startswith("self."):
+            return
+        types = [annotation(n.annotation) for n in owner.body if isinstance(n, ast.AnnAssign)
+                 and "self." + target(n.target) == source]
+        for init in owner.body:
+            if isinstance(init, ast.FunctionDef) and init.name == "__init__":
+                types.extend(annotation(n.annotation) for n in init.body if isinstance(n, ast.AnnAssign)
+                             and target(n.target) == source)
+        if len(types) != 1 or types[0] not in {"dict[int,int]", "Dict[int,int]"}:
+            return
+        if all(target(arg) == selector for arg in lookup.args):
+            return local.id, local.id, ", resolved via " + source
+        if all(target(arg) == selector or isinstance(arg, ast.Constant) and type(arg.value) is int
+               for arg in lookup.args):
+            return local.id, selector, ", strict original"
+
     # Resolve only direct, same-class calls to an independently guarded reader.
     # Inspect callers after readers so source order never determines coverage.
     def handoff(owner, fn, selector):
@@ -153,26 +178,38 @@ def analyze(item, runtime):
         if (worker.args.posonlyargs + worker.args.args)[1].arg != selector:
             return
         value = call.args[0]
+        choice = expected = selector
+        detail = ""
         if len(body) == 2:
             stmt = body[0]
-            if (not isinstance(stmt, ast.Assign) or len(stmt.targets) != 1 or
-                    target(stmt.targets[0]) != selector or target(value) != selector):
+            if not isinstance(stmt, ast.Assign) or len(stmt.targets) != 1:
                 return
-            value = stmt.value
+            if target(stmt.targets[0]) == selector and target(value) == selector:
+                value = stmt.value
+            else:
+                resolved = resolution(owner, stmt, selector)
+                if not resolved:
+                    return
+                choice, expected, detail = resolved
         if not isinstance(value, ast.IfExp):
             return
         choices = [target(value.body), target(value.orelse)]
-        if selector not in choices or not any(c.startswith("self.") for c in choices):
+        if choice not in choices or not any(c.startswith("self.") for c in choices):
             return
-        wrap(value, f"_immuno_handoff({selector}, ", ")")
-        return worker.name
+        if detail and not (isinstance(value.test, ast.Compare) and len(value.test.ops) == 1 and
+                           isinstance(value.test.ops[0], ast.IsNot) and target(value.test.left) == choices[0]
+                           and choices[1] == choice and isinstance(value.test.comparators[0], ast.Constant)
+                           and value.test.comparators[0].value is None):
+            return
+        wrap(value, f"_immuno_handoff({expected}, ", ")")
+        return f"{worker.name}({selector}), IMMUNO107{detail}"
 
     used = False
     for owner, fn, selector, loc in handoffs:
         worker = handoff(owner, fn, selector)
         if worker:
             used = True
-            features.append(f"{loc} [handoff {selector} -> {worker}({selector}), IMMUNO107]")
+            features.append(f"{loc} [handoff {selector} -> {worker}]")
         else:
             notes.append(loc + " (no direct read or supported handoff)")
     if used:

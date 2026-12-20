@@ -10,11 +10,12 @@ internal static class Installer
     private static readonly UTF8Encoding Utf8 = new(false, true);
     private static readonly string[] Assets = ["Weave.source", "Guard.source", "Immuno.targets"];
 
-    // Only exact, unedited hook assets shipped at 78c1b10 can be upgraded in place.
+    // Only exact, unedited hook assets from earlier releases can be upgraded in place.
     private static bool PreviousAsset(string name, string content) => name switch
     {
         "Guard.source" => Output.Fingerprint(content) == "CA8F69ABB2E0558D53F132466E4FE575B4FCBC27E462C829668B4E59A9C79ADB",
-        "Weave.source" => Output.Fingerprint(content) == "4C1A4CDC34B04CAE1565B4A21CB6BB6D00B32665C953A1453D82CC0950B11587",
+        "Weave.source" => Output.Fingerprint(content) is "4C1A4CDC34B04CAE1565B4A21CB6BB6D00B32665C953A1453D82CC0950B11587"
+            or "E2F4B9AC7C77DFA4B03AD9126468A9E062FB4C0135E76A524BF378286FF00854",
         _ => false
     };
 
@@ -154,7 +155,7 @@ internal static class Installer
         if (scripted > 0) chosen++;
         if (!remove && (handoffs || scan.Boundaries.Values.SelectMany(x => x).Any(x => x.Contains("[possible handoff "))))
         {
-            Console.WriteLine("Review   Handoffs assume the caller and worker must use the same ID.");
+            Console.WriteLine("Review   Handoffs expect the original ID unless a listed lookup resolves it. Check that map's authority.");
             Console.WriteLine("         A legitimate merge or redirect can also stop. Check the listed methods and test both paths.");
         }
         if (chosen == 0)

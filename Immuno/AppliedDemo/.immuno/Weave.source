@@ -131,24 +131,57 @@ internal sealed class Protection : CSharpSyntaxRewriter
             caller.ContainingType.GetMembers(worker.Name).Length != 1 ||
             worker.Parameters[0].Name != input.Name ||
             !SymbolEqualityComparer.Default.Equals(input.Type, worker.Parameters[0].Type)) return null;
-        bool IsInput(ExpressionSyntax e) => SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(e).Symbol, input);
+        var same = SymbolEqualityComparer.Default;
+        bool IsInput(ExpressionSyntax e) => same.Equals(model.GetSymbolInfo(e).Symbol, input);
         var value = call.ArgumentList.Arguments[0].Expression;
-        if (statements.Count == 2)
+        var expected = method.ParameterList.Parameters[0].Identifier.Text;
+        ISymbol choice = input;
+        string detail = "";
+        if (statements.Count == 2 && statements[0] is LocalDeclarationStatementSyntax local)
+        {
+            // Only use an already computed local from the standard ID-to-ID lookup.
+            // Do not re-read the map or turn the result into a reusable permission.
+            if (local.Declaration.Variables.Count != 1) return null;
+            var variable = local.Declaration.Variables[0];
+            if (model.GetDeclaredSymbol(variable) is not ILocalSymbol target ||
+                !same.Equals(target.Type, input.Type) ||
+                variable.Initializer?.Value is not InvocationExpressionSyntax lookup ||
+                lookup.Expression is not MemberAccessExpressionSyntax get ||
+                get.Expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax }) ||
+                model.GetSymbolInfo(get.Expression).Symbol is not IFieldSymbol { IsStatic: false } field ||
+                !same.Equals(field.ContainingType, caller.ContainingType) ||
+                field.Type is not INamedTypeSymbol map ||
+                map.OriginalDefinition.ToDisplayString() != "System.Collections.Generic.Dictionary<TKey, TValue>" ||
+                !map.TypeArguments.All(t => same.Equals(t, input.Type)) ||
+                model.GetSymbolInfo(lookup).Symbol is not IMethodSymbol { Name: "GetValueOrDefault" } getter ||
+                getter.ContainingType.ToDisplayString() != "System.Collections.Generic.CollectionExtensions") return null;
+            var args = lookup.ArgumentList.Arguments;
+            if (args.Count != 2 || args.Any(a => a.NameColon != null ||
+                !IsInput(a.Expression) && !a.Expression.IsKind(SyntaxKind.NumericLiteralExpression))) return null;
+            choice = target;
+            if (args.All(a => IsInput(a.Expression)))
+            {
+                expected = variable.Identifier.Text;
+                detail = ", resolved via " + field.Name;
+            }
+            else detail = ", strict original";
+        }
+        else if (statements.Count == 2)
         {
             if (statements[0] is not ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax set } ||
                 !set.IsKind(SyntaxKind.SimpleAssignmentExpression) || !IsInput(set.Left) || !IsInput(value)) return null;
             value = set.Right;
         }
         if (value is not BinaryExpressionSyntax fallback || !fallback.IsKind(SyntaxKind.CoalesceExpression) ||
-            !IsInput(fallback.Right) || fallback.Left is not (IdentifierNameSyntax or
+            !same.Equals(model.GetSymbolInfo(fallback.Right).Symbol, choice) ||
+            fallback.Left is not (IdentifierNameSyntax or
                 MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax }) ||
             model.GetSymbolInfo(fallback.Left).Symbol is not (IFieldSymbol or IPropertySymbol) ||
             !SymbolEqualityComparer.Default.Equals(model.GetTypeInfo(value).Type, input.Type)) return null;
-        var parameter = method.ParameterList.Parameters[0].Identifier.Text;
         var guarded = SyntaxFactory.ParseExpression(
-            $"global::ImmunoInjected.Scope.Handoff({parameter}, {value.WithoutTrivia()})").WithTriviaFrom(value);
+            $"global::ImmunoInjected.Scope.Handoff({expected}, {value.WithoutTrivia()})").WithTriviaFrom(value);
         Count++;
-        report.Add($"PROTECTED {site} | handoff {input.Name} -> {worker.Name}({input.Name}), IMMUNO107");
+        report.Add($"PROTECTED {site} | handoff {input.Name} -> {worker.Name}({input.Name}), IMMUNO107{detail}");
         return method.ReplaceNode(value, guarded);
     }
 

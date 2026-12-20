@@ -182,21 +182,38 @@ internal sealed class Discovery
         };
         if (name == null) return null;
         var value = call.ArgumentList.Arguments[0].Expression;
-        if (statements.Count == 2)
+        string fallback = id, detail = "";
+        if (statements.Count == 2 && statements[0] is LocalDeclarationStatementSyntax local)
+        {
+            if (local.Declaration.Variables.Count != 1) return null;
+            var variable = local.Declaration.Variables[0];
+            if (variable.Initializer?.Value is not InvocationExpressionSyntax lookup ||
+                lookup.Expression is not MemberAccessExpressionSyntax get ||
+                get.Name.Identifier.ValueText != "GetValueOrDefault" ||
+                get.Expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax }))
+                return null;
+            var args = lookup.ArgumentList.Arguments;
+            if (args.Count != 2 || args.Any(a => a.NameColon != null ||
+                a.Expression.ToString() != id && !a.Expression.IsKind(NumericLiteralExpression))) return null;
+            fallback = variable.Identifier.Text;
+            detail = args.All(a => a.Expression.ToString() == id)
+                ? ", resolved via " + get.Expression : ", strict original";
+        }
+        else if (statements.Count == 2)
         {
             if (statements[0] is not ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax set } ||
                 !set.IsKind(SimpleAssignmentExpression) || set.Left.ToString() != id || value.ToString() != id) return null;
             value = set.Right;
         }
         if (value is not BinaryExpressionSyntax choice || !choice.IsKind(CoalesceExpression) ||
-            choice.Right.ToString() != id || choice.Left is not (IdentifierNameSyntax or
+            choice.Right.ToString() != fallback || choice.Left is not (IdentifierNameSyntax or
                 MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax })) return null;
         var targets = owner.Members.OfType<MethodDeclarationSyntax>().Where(m => m.Identifier.ValueText == name).ToArray();
         if (targets.Length != 1 || targets[0].ParameterList.Parameters.Count != 1 ||
             targets[0].Modifiers.Any(StaticKeyword) || Boundary(targets[0]) != "possible keyed lookup") return null;
         var other = targets[0].ParameterList.Parameters[0];
         return other.Identifier.ValueText == id && other.Type?.ToString() == input.Type?.ToString()
-            ? $"possible handoff {id} -> {name}({id}), IMMUNO107, confirm in build coverage" : null;
+            ? $"possible handoff {id} -> {name}({id}), IMMUNO107{detail}, confirm in build coverage" : null;
     }
 
     // A conservative installation preview. The build uses symbols and the real source list.

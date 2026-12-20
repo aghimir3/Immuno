@@ -37,11 +37,12 @@ function analyze(item: Input, runtime: string) {
     insert(node.getStart(tree),left);
     insert(node.getEnd(),right,true);
   }
-  function mapType(n: TS.VariableDeclaration | TS.PropertyDeclaration) {
+  function mapType(n: TS.VariableDeclaration | TS.PropertyDeclaration, valueType = "string") {
     const init = n.initializer;
-    if (["Map<number,string>", "ReadonlyMap<number,string>"].includes(text(n.type))) return true;
+    const pair = "number," + valueType;
+    if (["Map<" + pair + ">", "ReadonlyMap<" + pair + ">"].includes(text(n.type))) return true;
     return init && ts.isNewExpression(init) && text(init.expression) === "Map" &&
-      init.typeArguments?.map(text).join(",") === "number,string";
+      init.typeArguments?.map(text).join(",") === pair;
   }
   for (const n of tree.statements) {
     if (ts.isVariableStatement(n))
@@ -131,7 +132,30 @@ function analyze(item: Input, runtime: string) {
         if (ts.isMethodDeclaration(member)) visit(member,text(member.name),fields);
     }
   }
-  // A supported handoff has one alternative to the entry ID, on this same object.
+  // Use a local ID already computed by this invocation. Never emit a second get().
+  function resolution(owner: TS.ClassDeclaration, stmt: TS.VariableStatement, id: string) {
+    const list = stmt.declarationList;
+    if (!(list.flags & ts.NodeFlags.Const) || list.declarations.length !== 1) return;
+    const decl = list.declarations[0], expr = decl.initializer;
+    if (!ts.isIdentifier(decl.name) || text(decl.name) === id || !expr || !ts.isBinaryExpression(expr) ||
+        expr.operatorToken.kind !== kind.QuestionQuestionToken || !ts.isCallExpression(expr.left)) return;
+    const get = expr.left.expression;
+    if (!ts.isPropertyAccessExpression(get) || get.name.text !== "get" ||
+        !ts.isPropertyAccessExpression(get.expression) || get.expression.expression.kind !== kind.ThisKeyword ||
+        get.expression.questionDotToken || get.questionDotToken || expr.left.questionDotToken ||
+        expr.left.arguments.length !== 1) return;
+    const source = get.expression;
+    const fields = owner.members.filter(m => text(m.name) === text(source.name));
+    if (fields.length !== 1 || !ts.isPropertyDeclaration(fields[0]) || !mapType(fields[0], "number")) return;
+    const args = [expr.left.arguments[0], expr.right];
+    if (!args.every(n => text(n) === id || ts.isNumericLiteral(n))) return;
+    const choice = text(decl.name);
+    return args.every(n => text(n) === id)
+      ? {choice, expected: choice, detail: ", resolved via " + text(source)}
+      : {choice, expected: id, detail: ", strict original"};
+  }
+
+  // A supported handoff has one alternative to the expected ID, on this same object.
   function handoff(fn: TS.MethodDeclaration, id: string) {
     if (!ts.isClassDeclaration(fn.parent)) return;
     const body = fn.body!.statements;
@@ -146,17 +170,22 @@ function analyze(item: Input, runtime: string) {
     if (matches.length !== 1 || !ts.isMethodDeclaration(matches[0]) || !readers.has(matches[0]) ||
         text(matches[0].parameters[0].name) !== id) return;
     let value = call.arguments[0];
-    if (body.length === 2) {
+    let choice = id, expected = id, detail = "";
+    if (body.length === 2 && ts.isVariableStatement(body[0])) {
+      const resolved = resolution(fn.parent, body[0], id);
+      if (!resolved) return;
+      ({choice, expected, detail} = resolved);
+    } else if (body.length === 2) {
       if (!ts.isExpressionStatement(body[0]) || text(value) !== id) return;
       const set = body[0].expression;
       if (!ts.isBinaryExpression(set) || set.operatorToken.kind !== kind.EqualsToken || text(set.left) !== id) return;
       value = set.right;
     }
     if (!ts.isBinaryExpression(value) || value.operatorToken.kind !== kind.QuestionQuestionToken ||
-        text(value.right) !== id || !ts.isPropertyAccessExpression(value.left) ||
+        text(value.right) !== choice || !ts.isPropertyAccessExpression(value.left) ||
         value.left.expression.kind !== kind.ThisKeyword) return;
-    wrap(value, prefix + "Handoff(" + id + ", ", ")");
-    return name;
+    wrap(value, prefix + "Handoff(" + expected + ", ", ")");
+    return name + "(" + id + "), IMMUNO107" + detail;
   }
 
   let used = false;
@@ -166,7 +195,7 @@ function analyze(item: Input, runtime: string) {
     const site = text(fn.name) + " at line " + (tree.getLineAndCharacterOfPosition(fn.getStart(tree)).line + 1);
     if (name) {
       used = true;
-      features.push(site + " [handoff " + id + " -> " + name + "(" + id + "), IMMUNO107]");
+      features.push(site + " [handoff " + id + " -> " + name + "]");
     } else notes.push(site + " (no direct read or supported handoff)");
   }
   if (used) runtime += `

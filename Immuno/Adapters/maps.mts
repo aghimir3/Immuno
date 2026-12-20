@@ -22,19 +22,21 @@ const typeOf = (n: Node) => text(field(n, "type"));
 const javaIds = new Map([["int", "Integer"], ["Integer", "Integer"], ["long", "Long"], ["Long", "Long"]]);
 const rustId = /^(u|i)(8|16|32|64|128|size)$/;
 
-function mapKey(type: string): string | undefined {
-  if (java) return /^(?:java\.util\.)?(?:Map|HashMap|LinkedHashMap|TreeMap)<(Integer|Long),String>$/.exec(type)?.[1];
-  return /^(?:&)?(?:std::collections::)?(?:HashMap|BTreeMap)<([ui](?:8|16|32|64|128|size)),String>$/.exec(type)?.[1];
+function mapKey(type: string, ids = false): string | undefined {
+  const match = java
+    ? /^(?:java\.util\.)?(?:Map|HashMap|LinkedHashMap|TreeMap)<(Integer|Long),(\w+)>$/.exec(type)
+    : /^(?:&)?(?:std::collections::)?(?:HashMap|BTreeMap)<([ui](?:8|16|32|64|128|size)),(\w+)>$/.exec(type);
+  return match && match[2] === (ids ? match[1] : "String") ? match[1] : undefined;
 }
 
 // Bind fields only to their own class or a unique same-module Rust struct.
-function fieldsOf(fn: Node): MapTypes {
+function fieldsOf(fn: Node, ids = false): MapTypes {
   const maps: MapTypes = new Map();
   const owner = fn.parent?.parent;
   if (!owner) return maps;
   if (java && owner.type === "class_declaration") {
     for (const decl of children(fn.parent!).filter(n => n.type === "field_declaration")) {
-      const key = mapKey(typeOf(decl));
+      const key = mapKey(typeOf(decl), ids);
       if (!key) continue;
       for (const v of children(decl).filter(n => n.type === "variable_declarator")) {
         maps.set(nameOf(v), key);
@@ -46,11 +48,43 @@ function fieldsOf(fn: Node): MapTypes {
     if (matches.length !== 1) return maps;
     const body = field(matches[0], "body");
     if (body) for (const f of children(body).filter(n => n.type === "field_declaration")) {
-      const key = mapKey(typeOf(f));
+      const key = mapKey(typeOf(f), ids);
       if (key) maps.set("self." + nameOf(f), key);
     }
   }
   return maps;
+}
+
+// The first statement must compute one ID from a typed field on this object.
+// A literal key or default never authorizes a switch away from the input.
+function resolution(fn: Node, get: Node, id: string, keyType: string) {
+  const statements = children(field(fn, "body")!);
+  const first = statements[0];
+  if (statements.length !== 2 ||
+      first.type !== (java ? "local_variable_declaration" : "let_declaration")) return;
+  const decls = java ? children(first).filter(n => n.type === "variable_declarator") : [first];
+  if (decls.length !== 1) return;
+  const local = field(decls[0], java ? "name" : "pattern");
+  const init = field(decls[0], "value");
+  if (local?.type !== "identifier" || local.text === id || !init) return;
+  const receiver = text(java ? field(get, "object") : field(field(get, "function")!, "value"));
+  if (fieldsOf(fn, true).get(receiver) !== keyType) return;
+  let args = children(field(get, "arguments")!);
+  if (java) {
+    if (get.id !== init.id || nameOf(get) !== "getOrDefault" || args.length !== 2) return;
+  } else {
+    if (args.length !== 1 || args[0].type !== "reference_expression" || init.type !== "call_expression") return;
+    const key = field(args[0], "value");
+    const defaults = children(field(init, "arguments")!);
+    if (!key || defaults.length !== 1 ||
+        text(init) !== receiver + ".get(&" + text(key) + ").copied().unwrap_or(" + text(defaults[0]) + ")") return;
+    args = [key, defaults[0]];
+  }
+  if (!args.every(n => text(n) === id || /^(?:decimal_integer_literal|integer_literal)$/.test(n.type))) return;
+  const choice = local.text;
+  return args.every(n => text(n) === id)
+    ? {choice, expected: choice, detail: ", resolved via " + receiver}
+    : {choice, expected: id, detail: ", strict original"};
 }
 
 function analyze({code, path, key}: Input) {
@@ -65,7 +99,7 @@ function analyze({code, path, key}: Input) {
   if (!tree || tree.rootNode.hasError || tree.rootNode.endIndex !== code.length)
     throw new Error("invalid or unsupported syntax");
   const readers = new Set<number>();
-  const callers: Node[] = [];
+  const callers: { fn: Node; resolved?: ReturnType<typeof resolution> }[] = [];
 
   function visit(fn: Node) {
     const body = field(fn, "body");
@@ -77,7 +111,7 @@ function analyze({code, path, key}: Input) {
       const op = field(call, "function");
       return op?.type === "field_expression" && text(field(op, "field")) === "get";
     });
-    if (!calls.length) { callers.push(fn); return; }
+    if (!calls.length) { callers.push({fn}); return; }
     const result = text(field(fn, java ? "type" : "return_type"));
     const option = /^Option<(?:&?String|&str)>$/.test(result);
     if (java ? result !== "String" || fn.parent?.type !== "class_body"
@@ -107,6 +141,13 @@ function analyze({code, path, key}: Input) {
       else return skip("no unique numeric selector");
     }
     if (!selector) return skip("no numeric selector");
+    if (calls.length === 1) {
+      const resolved = resolution(fn, calls[0], selector, keyType);
+      if (resolved) {
+        callers.push({fn, resolved});
+        return;
+      }
+    }
     for (const decl of find(body, java ? ["variable_declarator","catch_formal_parameter","enhanced_for_statement"]
                                        : ["let_declaration","for_expression","match_pattern"])) {
       const binding = field(decl, java ? "name" : "pattern") ?? decl;
@@ -175,7 +216,7 @@ function analyze({code, path, key}: Input) {
 
   // A same-object fallback immediately forwarded to a known, guarded lookup.
   // Wrap just the expression that chooses the ID. Evaluate it exactly once.
-  function handoff(fn: Node) {
+  function handoff(fn: Node, resolved: ReturnType<typeof resolution>) {
     const owner = fn.parent?.parent;
     if (!owner || owner.type !== (java ? "class_declaration" : "impl_item") ||
         field(fn, "type_parameters") || field(owner, "trait") ||
@@ -204,11 +245,14 @@ function analyze({code, path, key}: Input) {
     }
     const a = input(fn), b = input(worker);
     if (!a || !b || a.name !== b.name || a.type !== b.type) return;
-    const skip = () => notes.push(nameOf(fn) + " at line " + (fn.startPosition.row + 1) + " (unsupported handoff)");
+    const skip = () => {
+      if (!resolved) notes.push(nameOf(fn) + " at line " + (fn.startPosition.row + 1) + " (unsupported handoff)");
+    };
     const args = children(field(call, "arguments")!);
     if (args.length !== 1) return skip();
     let value = args[0];
-    if (statements.length === 2) {
+    const choice = resolved?.choice ?? a.name, expected = resolved?.expected ?? a.name;
+    if (statements.length === 2 && !resolved) {
       const set = children(statements[0])[0];
       if (statements[0].type !== "expression_statement" || set?.type !== "assignment_expression" ||
           !set.children.some(n => n?.type === "=") || text(field(set, "left")) !== a.name ||
@@ -219,9 +263,11 @@ function analyze({code, path, key}: Input) {
     if (java) {
       if (value.type !== "ternary_expression") return skip();
       const choices = [field(value, "consequence")!, field(value, "alternative")!];
-      if (!choices.some(n => text(n) === a.name) || !choices.some(n =>
-          text(n) !== a.name && (n.type === "identifier" ||
+      if (!choices.some(n => text(n) === choice) || !choices.some(n =>
+          text(n) !== choice && (n.type === "identifier" ||
             n.type === "field_access" && text(field(n, "object")) === "this"))) return skip();
+      if (resolved && (text(choices[0]) !== choice || text(choices[1]) === a.name ||
+          text(field(value, "condition")) !== text(choices[1]) + "==null")) return skip();
       const helper = prefix + "Handoff" + fn.startIndex;
       const differs = ["int","long"].includes(a.type) ? "selected != delivered" :
         "selected == null || !selected.equals(delivered)";
@@ -229,28 +275,33 @@ function analyze({code, path, key}: Input) {
         "(" + a.type + " selected, " + a.type + " delivered) {\n" +
         indent + '    if (' + differs + ') throw new java.lang.SecurityException("IMMUNO107");\n' +
         indent + "    return delivered;\n" + indent + "}");
-      surround(value, helper + "(" + a.name + ", ", ")");
+      surround(value, helper + "(" + expected + ", ", ")");
     } else {
       if (value.type !== "call_expression") return skip();
       const fallback = field(value, "function")!;
       const source = field(fallback, "value");
       if (fallback.type !== "field_expression" || text(field(fallback, "field")) !== "unwrap_or" ||
           source?.type !== "field_expression" || text(field(source, "value")) !== "self" ||
-          text(field(value, "arguments")) !== "(" + a.name + ")") return skip();
+          text(field(value, "arguments")) !== "(" + choice + ")") return skip();
       const actual = prefix + "_delivered";
       const failure = result.startsWith("Option<") ? "::core::option::Option::None" :
         '::core::result::Result::Err(::std::string::String::from("IMMUNO107"))';
       surround(value, "match ", " {\n" + indent + "        " + actual + " if " + actual + " == " +
-        a.name + " => " + actual + ",\n" + indent + "        _ => return " + failure + ",\n" + indent + "    }");
+        expected + " => " + actual + ",\n" + indent + "        _ => return " + failure + ",\n" + indent + "    }");
     }
     features.push(nameOf(fn) + " at line " + (fn.startPosition.row + 1) +
       " [handoff " + a.name + " -> " + name + "(" + a.name + "), " +
-      (result.startsWith("Option<") ? "None" : "IMMUNO107") + "]");
+      (result.startsWith("Option<") ? "None" : "IMMUNO107") + (resolved?.detail ?? "") + "]");
+    return true;
   }
 
   try {
     for (const fn of find(tree.rootNode, [java ? "method_declaration" : "function_item"])) visit(fn);
-    if (readers.size) for (const fn of callers) handoff(fn);
+    for (const {fn, resolved} of callers) {
+      if (readers.size && handoff(fn, resolved)) continue;
+      if (resolved) notes.push(nameOf(fn) + " at line " + (fn.startPosition.row + 1) +
+        " (ID lookup without a supported handoff)");
+    }
     inserts.sort((a,b) => a.at - b.at);
     if (inserts.length) {
       const parts: string[] = [];
