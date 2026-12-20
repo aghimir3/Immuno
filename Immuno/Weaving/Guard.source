@@ -58,6 +58,13 @@ namespace ImmunoInjected
             return requested;
         }
 
+        internal static T Handoff<T>(T selected, T delivered)
+        {
+            if (!EqualityComparer<T>.Default.Equals(selected, delivered))
+                throw Reject("IMMUNO107");
+            return delivered;
+        }
+
         internal string NoFile(string path)
         {
             throw Reject("IMMUNO103");

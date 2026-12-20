@@ -45,8 +45,9 @@ internal static class Scripts
         return original.ToString();
     }
 
-    public static int Prepare(string mode, string root, string[] paths, List<Change> changes)
+    public static int Prepare(string mode, string root, string[] paths, List<Change> changes, out bool handoffs)
     {
+        handoffs = false;
         string journal = Path.Combine(root,Ledger);
         var info = new FileInfo(journal);
         if (info.LinkTarget != null || (info.Exists && Paths.Linked(info)) || Directory.Exists(journal))
@@ -133,6 +134,7 @@ internal static class Scripts
                         cuts.ToArray(),item.Features);
                     if (Restore(final,entry) != state.Code) throw new IOException("Insertion round-trip failed.");
                     entries.Add(entry);
+                    handoffs |= item.Features.Any(f => f.Contains("[handoff ", StringComparison.Ordinal));
                     Console.WriteLine($"{language}  {item.Path}");
                     foreach (string feature in item.Features) Console.WriteLine("          " + feature);
                     var bytes = state.Render(final);

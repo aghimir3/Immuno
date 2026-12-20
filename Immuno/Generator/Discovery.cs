@@ -128,7 +128,7 @@ internal sealed class Discovery
         {
             foreach (var method in type.Members.OfType<MethodDeclarationSyntax>())
             {
-                var policy = Boundary(method);
+                var policy = Boundary(method) ?? PossibleHandoff(type, method);
                 if (policy == null || type.TypeParameterList != null) continue;
                 if (!boundaries.TryGetValue(project, out var list)) boundaries[project] = list = [];
                 list.Add($"{file}:{method.Identifier.GetLocation().GetLineSpan().StartLinePosition.Line + 1}  {type.Identifier.ValueText}.{method.Identifier.ValueText}  [{policy}]");
@@ -160,6 +160,44 @@ internal sealed class Discovery
         (t is NullableTypeSyntax n ? n.ElementType : t) is PredefinedTypeSyntax p && p.Keyword.IsKind(StringKeyword);
     private static bool IsVector(TypeSyntax? t) =>
         t is ArrayTypeSyntax a && a.RankSpecifiers.Count == 1 && a.RankSpecifiers[0].Rank == 1 && IsText(a.ElementType);
+
+    // Only show a possible handoff beside a reader that already qualifies for preview.
+    // The build hook resolves both symbols and records the final decision in coverage.txt.
+    private static string? PossibleHandoff(ClassDeclarationSyntax owner, MethodDeclarationSyntax method)
+    {
+        if (!method.Modifiers.Any(PublicKeyword) || method.Modifiers.Any(StaticKeyword) ||
+            !IsText(method.ReturnType) || method.ParameterList.Parameters.Count != 1) return null;
+        var input = method.ParameterList.Parameters[0];
+        var id = input.Identifier.ValueText;
+        var statements = method.Body?.Statements ?? default;
+        var result = method.ExpressionBody?.Expression;
+        if (statements.Count is 1 or 2 && statements.Last() is ReturnStatementSyntax ret)
+            result = ret.Expression;
+        if (result is not InvocationExpressionSyntax call || call.ArgumentList.Arguments.Count != 1) return null;
+        string? name = call.Expression switch
+        {
+            IdentifierNameSyntax target => target.Identifier.ValueText,
+            MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } target => target.Name.Identifier.ValueText,
+            _ => null
+        };
+        if (name == null) return null;
+        var value = call.ArgumentList.Arguments[0].Expression;
+        if (statements.Count == 2)
+        {
+            if (statements[0] is not ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax set } ||
+                !set.IsKind(SimpleAssignmentExpression) || set.Left.ToString() != id || value.ToString() != id) return null;
+            value = set.Right;
+        }
+        if (value is not BinaryExpressionSyntax choice || !choice.IsKind(CoalesceExpression) ||
+            choice.Right.ToString() != id || choice.Left is not (IdentifierNameSyntax or
+                MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax })) return null;
+        var targets = owner.Members.OfType<MethodDeclarationSyntax>().Where(m => m.Identifier.ValueText == name).ToArray();
+        if (targets.Length != 1 || targets[0].ParameterList.Parameters.Count != 1 ||
+            targets[0].Modifiers.Any(StaticKeyword) || Boundary(targets[0]) != "possible keyed lookup") return null;
+        var other = targets[0].ParameterList.Parameters[0];
+        return other.Identifier.ValueText == id && other.Type?.ToString() == input.Type?.ToString()
+            ? $"possible handoff {id} -> {name}({id}), IMMUNO107, confirm in build coverage" : null;
+    }
 
     // A conservative installation preview. The build uses symbols and the real source list.
     private static string? Boundary(MethodDeclarationSyntax m)

@@ -9,7 +9,9 @@ type FunctionNode = TS.MethodDeclaration | TS.FunctionDeclaration | TS.ArrowFunc
 function analyze(item: Input, runtime: string) {
   const { code, path, key } = item;
   const parse = (source: string) => {
-    const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
+    // The pinned compiler exposes parse diagnostics outside the public SourceFile type.
+    const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true) as
+      TS.SourceFile & { readonly parseDiagnostics: readonly TS.Diagnostic[] };
     if (file.parseDiagnostics.length) throw new Error("TypeScript syntax cannot be parsed");
     return file as TS.SourceFile;
   };
@@ -17,6 +19,8 @@ function analyze(item: Input, runtime: string) {
   const changes = new Map<number,string>();
   const notes: string[] = [];
   const features: string[] = [];
+  const readers = new Set<TS.MethodDeclaration>();
+  const callers: TS.MethodDeclaration[] = [];
   const globalMaps = new Set<string>();
   const fileCalls = new Set<string>();
   const fsObjects = new Set<string>();
@@ -91,6 +95,11 @@ function analyze(item: Input, runtime: string) {
     }
     find(fn.body);
     if (nested) return skip("nested function scope");
+    if (keyed && !signal && ts.isMethodDeclaration(fn) && ts.isClassDeclaration(fn.parent) &&
+        !fn.modifiers?.some(m => m.kind === kind.StaticKeyword)) {
+      if (stores.length) readers.add(fn);
+      else if (!files.length) { callers.push(fn); return; }
+    }
     if (keyed && !stores.length) return skip("no direct typed Map read");
     const first = text(args[0].name);
     const selected = keyed ? first : "undefined";
@@ -122,13 +131,60 @@ function analyze(item: Input, runtime: string) {
         if (ts.isMethodDeclaration(member)) visit(member,text(member.name),fields);
     }
   }
+  // A supported handoff has one alternative to the entry ID, on this same object.
+  function handoff(fn: TS.MethodDeclaration, id: string) {
+    if (!ts.isClassDeclaration(fn.parent)) return;
+    const body = fn.body!.statements;
+    const last = body.at(-1);
+    if (!last || body.length > 2 || !ts.isReturnStatement(last)) return;
+    const call = last.expression;
+    if (!call || !ts.isCallExpression(call) || call.questionDotToken || call.arguments.length !== 1 ||
+        !ts.isPropertyAccessExpression(call.expression) || call.expression.questionDotToken ||
+        call.expression.expression.kind !== kind.ThisKeyword) return;
+    const name = text(call.expression.name);
+    const matches = fn.parent.members.filter(m => text(m.name) === name);
+    if (matches.length !== 1 || !ts.isMethodDeclaration(matches[0]) || !readers.has(matches[0]) ||
+        text(matches[0].parameters[0].name) !== id) return;
+    let value = call.arguments[0];
+    if (body.length === 2) {
+      if (!ts.isExpressionStatement(body[0]) || text(value) !== id) return;
+      const set = body[0].expression;
+      if (!ts.isBinaryExpression(set) || set.operatorToken.kind !== kind.EqualsToken || text(set.left) !== id) return;
+      value = set.right;
+    }
+    if (!ts.isBinaryExpression(value) || value.operatorToken.kind !== kind.QuestionQuestionToken ||
+        text(value.right) !== id || !ts.isPropertyAccessExpression(value.left) ||
+        value.left.expression.kind !== kind.ThisKeyword) return;
+    wrap(value, prefix + "Handoff(" + id + ", ", ")");
+    return name;
+  }
+
+  let used = false;
+  for (const fn of callers) {
+    const id = text(fn.parameters[0].name);
+    const name = handoff(fn, id);
+    const site = text(fn.name) + " at line " + (tree.getLineAndCharacterOfPosition(fn.getStart(tree)).line + 1);
+    if (name) {
+      used = true;
+      features.push(site + " [handoff " + id + " -> " + name + "(" + id + "), IMMUNO107]");
+    } else notes.push(site + " (no direct read or supported handoff)");
+  }
+  if (used) runtime += `
+function _immunoHandoff(selected: number, delivered: number): number {
+  if (typeof selected !== "number" || selected !== delivered) {
+    for (let frame = _immunoCurrent; frame; frame = frame.parent) frame.stopped = true;
+    throw new Error("IMMUNO107: ID changed before dispatch.");
+  }
+  return delivered;
+}
+`;
   if (features.length) {
     if (code.includes(prefix)) throw new Error("helper collision");
     const first = tree.statements.find(n => !ts.isImportDeclaration(n) &&
       !(ts.isExpressionStatement(n) && ts.isStringLiteral(n.expression)));
     if (!first) throw new Error("no safe insertion point");
     const header = runtime.replaceAll("_ImmunoState",prefix+"State").replaceAll("_immunoCurrent",prefix+"Current")
-      .replaceAll("_immunoBegin",prefix+"Begin").trimEnd();
+      .replaceAll("_immunoBegin",prefix+"Begin").replaceAll("_immunoHandoff",prefix+"Handoff").trimEnd();
     const position = first.getFullStart();
     const firstChar = code.startsWith("#!") ? code.indexOf("\n")+1 : 0;
     insert(Math.max(firstChar,position),"\n"+header+"\n\n",true);

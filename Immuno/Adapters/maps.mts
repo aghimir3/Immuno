@@ -64,6 +64,8 @@ function analyze({code, path, key}: Input) {
   const tree = parser.parse(code);
   if (!tree || tree.rootNode.hasError || tree.rootNode.endIndex !== code.length)
     throw new Error("invalid or unsupported syntax");
+  const readers = new Set<number>();
+  const callers: Node[] = [];
 
   function visit(fn: Node) {
     const body = field(fn, "body");
@@ -75,7 +77,7 @@ function analyze({code, path, key}: Input) {
       const op = field(call, "function");
       return op?.type === "field_expression" && text(field(op, "field")) === "get";
     });
-    if (!calls.length) return;
+    if (!calls.length) { callers.push(fn); return; }
     const result = text(field(fn, java ? "type" : "return_type"));
     const option = /^Option<(?:&?String|&str)>$/.test(result);
     if (java ? result !== "String" || fn.parent?.type !== "class_body"
@@ -85,7 +87,7 @@ function analyze({code, path, key}: Input) {
                         : ["async_block","function_item","try_block","unsafe_block","macro_invocation","attribute_item"];
     if (field(fn, "type_parameters") || find(body, nested).length ||
         (!java && (children(fn).some(n => n.type === "function_modifiers") ||
-          !["source_file","declaration_list"].includes(fn.parent?.type) || code.includes("#![no_std]"))))
+          !["source_file","declaration_list"].includes(fn.parent?.type ?? "") || code.includes("#![no_std]"))))
       return skip("nested or complex control flow");
 
     const maps = fieldsOf(fn);
@@ -168,10 +170,87 @@ function analyze({code, path, key}: Input) {
           " => " + actual + ",\n" + indent + "    _ => return " + failure + ",\n" + indent + "}");
     }
     features.push(site + " [selector, " + lookups.length + " map lookup(s)]");
+    readers.add(fn.id);
+  }
+
+  // A same-object fallback immediately forwarded to a known, guarded lookup.
+  // Wrap just the expression that chooses the ID. Evaluate it exactly once.
+  function handoff(fn: Node) {
+    const owner = fn.parent?.parent;
+    if (!owner || owner.type !== (java ? "class_declaration" : "impl_item") ||
+        field(fn, "type_parameters") || field(owner, "trait") ||
+        children(fn).some(n => n.type === "function_modifiers")) return;
+    const statements = children(field(fn, "body")!);
+    if (statements.length < 1 || statements.length > 2) return;
+    const last = statements.at(-1)!;
+    const call = java && last.type === "return_statement" ? children(last)[0] : last;
+    if (call?.type !== (java ? "method_invocation" : "call_expression")) return;
+    const op = field(call, "function");
+    if (java ? !["", "this"].includes(text(field(call, "object"))) :
+        op?.type !== "field_expression" || text(field(op, "value")) !== "self") return;
+    const name = java ? nameOf(call) : text(field(op!, "field"));
+    const matches = children(fn.parent!).filter(n => n.type === fn.type && nameOf(n) === name);
+    if (matches.length !== 1 || !readers.has(matches[0].id)) return;
+    const worker = matches[0];
+    const result = text(field(fn, java ? "type" : "return_type"));
+    if (text(field(worker, java ? "type" : "return_type")) !== result) return;
+    function input(method: Node) {
+      const args = children(field(method, "parameters")!);
+      if (java && children(method).some(n => n.type === "modifiers" && /\bstatic\b/.test(n.text))) return;
+      if (!java && args.shift()?.type !== "self_parameter") return;
+      if (args.length !== 1 || args[0].type !== (java ? "formal_parameter" : "parameter")) return;
+      const param = field(args[0], java ? "name" : "pattern");
+      if (param?.type === "identifier") return { name: param.text, type: typeOf(args[0]) };
+    }
+    const a = input(fn), b = input(worker);
+    if (!a || !b || a.name !== b.name || a.type !== b.type) return;
+    const skip = () => notes.push(nameOf(fn) + " at line " + (fn.startPosition.row + 1) + " (unsupported handoff)");
+    const args = children(field(call, "arguments")!);
+    if (args.length !== 1) return skip();
+    let value = args[0];
+    if (statements.length === 2) {
+      const set = children(statements[0])[0];
+      if (statements[0].type !== "expression_statement" || set?.type !== "assignment_expression" ||
+          !set.children.some(n => n?.type === "=") || text(field(set, "left")) !== a.name ||
+          text(value) !== a.name) return skip();
+      value = field(set, "right")!;
+    }
+    const indent = " ".repeat(Math.min(fn.startPosition.column, 64));
+    if (java) {
+      if (value.type !== "ternary_expression") return skip();
+      const choices = [field(value, "consequence")!, field(value, "alternative")!];
+      if (!choices.some(n => text(n) === a.name) || !choices.some(n =>
+          text(n) !== a.name && (n.type === "identifier" ||
+            n.type === "field_access" && text(field(n, "object")) === "this"))) return skip();
+      const helper = prefix + "Handoff" + fn.startIndex;
+      const differs = ["int","long"].includes(a.type) ? "selected != delivered" :
+        "selected == null || !selected.equals(delivered)";
+      insert(fn.endIndex, "\n\n" + indent + "private " + a.type + " " + helper +
+        "(" + a.type + " selected, " + a.type + " delivered) {\n" +
+        indent + '    if (' + differs + ') throw new java.lang.SecurityException("IMMUNO107");\n' +
+        indent + "    return delivered;\n" + indent + "}");
+      surround(value, helper + "(" + a.name + ", ", ")");
+    } else {
+      if (value.type !== "call_expression") return skip();
+      const fallback = field(value, "function")!;
+      const source = field(fallback, "value");
+      if (fallback.type !== "field_expression" || text(field(fallback, "field")) !== "unwrap_or" ||
+          source?.type !== "field_expression" || text(field(source, "value")) !== "self" ||
+          text(field(value, "arguments")) !== "(" + a.name + ")") return skip();
+      const actual = prefix + "_delivered";
+      const failure = result.startsWith("Option<") ? "::core::option::Option::None" :
+        '::core::result::Result::Err(::std::string::String::from("IMMUNO107"))';
+      surround(value, "match ", " {\n" + indent + "        " + actual + " if " + actual + " == " +
+        a.name + " => " + actual + ",\n" + indent + "        _ => return " + failure + ",\n" + indent + "    }");
+    }
+    features.push(nameOf(fn) + " at line " + (fn.startPosition.row + 1) +
+      " [handoff " + a.name + " -> " + name + "(" + a.name + "), " +
+      (result.startsWith("Option<") ? "None" : "IMMUNO107") + "]");
   }
 
   try {
     for (const fn of find(tree.rootNode, [java ? "method_declaration" : "function_item"])) visit(fn);
+    if (readers.size) for (const fn of callers) handoff(fn);
     inserts.sort((a,b) => a.at - b.at);
     if (inserts.length) {
       const parts: string[] = [];

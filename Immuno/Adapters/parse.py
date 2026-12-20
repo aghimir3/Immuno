@@ -38,6 +38,8 @@ def analyze(item, runtime):
         starts.append(starts[-1] + len(line) + 1)
     edits = {}
     notes, features = [], []
+    handoffs = []
+    readers = set()
 
     def offset(row, column):
         return starts[row - 1] + len(lines[row - 1].encode("utf8")[:column].decode("utf8"))
@@ -100,8 +102,13 @@ def analyze(item, runtime):
                             isinstance(value, ast.Name) and value.id in {"io", "builtins"}):
                         files.append(n)
         if keyed and not lookups:
-            notes.append(loc + " (no direct annotated dictionary read)")
+            if methods and not event and not files:
+                handoffs.append((methods, fn, args[0].arg, loc))
+            else:
+                notes.append(loc + " (no direct annotated dictionary read)")
             return
+        if keyed and methods and not event:
+            readers.add(fn)
         for receiver in lookups:
             wrap(receiver, "_immuno_scope().store(", ")")
         for call in files:
@@ -125,7 +132,60 @@ def analyze(item, runtime):
                     fields.update({k:v for k,v in tables(ast.walk(init)).items() if k.startswith("self.")})
             for fn in entry.body:
                 if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and not fn.name.startswith("__"):
-                    visit(fn, fields, True)
+                    visit(fn, fields, entry)
+
+    # Resolve only direct, same-class calls to an independently guarded reader.
+    # Inspect callers after readers so source order never determines coverage.
+    def handoff(owner, fn, selector):
+        body = fn.body
+        if len(body) not in (1, 2) or not isinstance(body[-1], ast.Return):
+            return
+        call = body[-1].value
+        if not isinstance(call, ast.Call) or len(call.args) != 1 or call.keywords:
+            return
+        name = target(call.func)
+        if not name.startswith("self."):
+            return
+        candidates = [n for n in owner.body if getattr(n, "name", None) == call.func.attr]
+        if len(candidates) != 1 or candidates[0] not in readers:
+            return
+        worker = candidates[0]
+        if (worker.args.posonlyargs + worker.args.args)[1].arg != selector:
+            return
+        value = call.args[0]
+        if len(body) == 2:
+            stmt = body[0]
+            if (not isinstance(stmt, ast.Assign) or len(stmt.targets) != 1 or
+                    target(stmt.targets[0]) != selector or target(value) != selector):
+                return
+            value = stmt.value
+        if not isinstance(value, ast.IfExp):
+            return
+        choices = [target(value.body), target(value.orelse)]
+        if selector not in choices or not any(c.startswith("self.") for c in choices):
+            return
+        wrap(value, f"_immuno_handoff({selector}, ", ")")
+        return worker.name
+
+    used = False
+    for owner, fn, selector, loc in handoffs:
+        worker = handoff(owner, fn, selector)
+        if worker:
+            used = True
+            features.append(f"{loc} [handoff {selector} -> {worker}({selector}), IMMUNO107]")
+        else:
+            notes.append(loc + " (no direct read or supported handoff)")
+    if used:
+        runtime += """
+
+def _immuno_handoff(selected, delivered):
+    if type(selected) is not int or type(delivered) is not int or selected != delivered:
+        current = _immuno_current.get()
+        if current is not None:
+            current.stop("IMMUNO107")
+        raise PermissionError("IMMUNO107: ID changed before dispatch.")
+    return delivered
+"""
     if features:
         if "_immuno_" in code or "_ImmunoScope" in code or "_ImmunoStore" in code:
             raise ValueError("reserved helper name collision")

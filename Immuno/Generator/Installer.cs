@@ -10,6 +10,14 @@ internal static class Installer
     private static readonly UTF8Encoding Utf8 = new(false, true);
     private static readonly string[] Assets = ["Weave.source", "Guard.source", "Immuno.targets"];
 
+    // Only exact, unedited hook assets shipped at 78c1b10 can be upgraded in place.
+    private static bool PreviousAsset(string name, string content) => name switch
+    {
+        "Guard.source" => Output.Fingerprint(content) == "CA8F69ABB2E0558D53F132466E4FE575B4FCBC27E462C829668B4E59A9C79ADB",
+        "Weave.source" => Output.Fingerprint(content) == "4C1A4CDC34B04CAE1565B4A21CB6BB6D00B32665C953A1453D82CC0950B11587",
+        _ => false
+    };
+
     internal sealed record Change(string Path, byte[]? Before, byte[]? After);
 
     private static string Asset(string name)
@@ -100,8 +108,17 @@ internal static class Installer
                 if (info.Exists)
                 {
                     var current = File.ReadAllBytes(path);
-                    if (Utf8.GetString(current).ReplaceLineEndings("\n") != expected)
-                        throw new IOException($"Local edits or version mismatch. Keeping {path}.");
+                    var content = Utf8.GetString(current).ReplaceLineEndings("\n");
+                    if (content != expected)
+                    {
+                        if (!installed || !PreviousAsset(asset,content))
+                            throw new IOException($"Local edits or version mismatch. Keeping {path}.");
+                        if (!remove)
+                        {
+                            Console.WriteLine($"Upgrade  {name} (.immuno/{asset})");
+                            writes.Add(new Change(path,current,Utf8.GetBytes(expected)));
+                        }
+                    }
                     if (remove) writes.Add(new Change(path,current,null));
                 }
                 else if (!remove) writes.Add(new Change(path,null,Utf8.GetBytes(expected)));
@@ -133,8 +150,13 @@ internal static class Installer
         }
 
         if (scan.Boundaries.ContainsKey("(sources)")) Console.WriteLine("Skipped  loose sources with no .csproj.");
-        int scripted = Scripts.Prepare(mode, root, scan.Scripts, writes);
+        int scripted = Scripts.Prepare(mode, root, scan.Scripts, writes, out bool handoffs);
         if (scripted > 0) chosen++;
+        if (!remove && (handoffs || scan.Boundaries.Values.SelectMany(x => x).Any(x => x.Contains("[possible handoff "))))
+        {
+            Console.WriteLine("Review   Handoffs assume the caller and worker must use the same ID.");
+            Console.WriteLine("         A legitimate merge or redirect can also stop. Check the listed methods and test both paths.");
+        }
         if (chosen == 0)
         {
             Console.WriteLine(remove ? "No managed hooks found." : "No supported projects. No protection installed.");
@@ -142,6 +164,8 @@ internal static class Installer
         }
         if (mode == "plan" || mode == "verify")
         {
+            if (mode == "verify" && writes.Count == 0)
+                Console.WriteLine("Installation matches. Rebuild and run your tests to check behavior.");
             Console.WriteLine($"{chosen} selected {(chosen == 1 ? "project" : "projects")}, {writes.Count} pending file changes. No writes.");
             return mode == "verify" && writes.Count != 0 ? 3 : 0;
         }

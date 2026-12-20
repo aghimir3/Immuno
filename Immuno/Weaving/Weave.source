@@ -57,7 +57,7 @@ internal static class Program
             if (!root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any()) continue;
             string name = Path.GetRelativePath(Environment.CurrentDirectory,tree.FilePath).Replace('\\','/');
             var rules = new Protection(compilation.GetSemanticModel(tree),name,report);
-            var result = rules.Visit(root)!;
+            var result = rules.Apply(root);
             if (rules.Count == 0) continue;
             removed.Add(tree.FilePath);
             added.Add(Save($"Source{added.Count:D4}.immuno.cs", result.ToFullString()));
@@ -80,6 +80,9 @@ internal sealed class Protection : CSharpSyntaxRewriter
     private readonly SemanticModel model;
     private readonly string path;
     private readonly List<string> report;
+    private readonly HashSet<IMethodSymbol> readers = new(SymbolEqualityComparer.Default);
+    private readonly List<(MethodDeclarationSyntax Method, IMethodSymbol Symbol, string Site)> callers = new();
+    private readonly Dictionary<MethodDeclarationSyntax, SyntaxNode> replacements = new();
     internal int Count { get; private set; }
     internal Protection(SemanticModel model, string path, List<string> report)
     {
@@ -95,7 +98,61 @@ internal sealed class Protection : CSharpSyntaxRewriter
         t.SpecialType is SpecialType.System_Int32 or SpecialType.System_Int64 ||
         t.ToDisplayString() == "System.Guid";
 
-    public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax method)
+    internal SyntaxNode Apply(SyntaxNode root)
+    {
+        foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
+        {
+            var rewritten = Inspect(method);
+            if (rewritten != method) replacements.Add(method, rewritten);
+        }
+        // Only original, independently guarded readers qualify. No transitive inference.
+        foreach (var (method, symbol, site) in callers)
+        {
+            if (Handoff(method, symbol, site) is { } guarded) replacements.Add(method, guarded);
+            else report.Add($"SKIPPED {site} | no direct read or supported handoff");
+        }
+        return Visit(root)!;
+    }
+
+    public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax method) =>
+        replacements.TryGetValue(method, out var replacement) ? replacement : method;
+
+    private SyntaxNode? Handoff(MethodDeclarationSyntax method, IMethodSymbol caller, string site)
+    {
+        var input = caller.Parameters[0];
+        var statements = method.Body?.Statements ?? default;
+        ExpressionSyntax? result = method.ExpressionBody?.Expression;
+        if (statements.Count is 1 or 2 && statements.Last() is ReturnStatementSyntax ret)
+            result = ret.Expression;
+        if (result is not InvocationExpressionSyntax call || call.ArgumentList.Arguments.Count != 1 ||
+            call.Expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax }) ||
+            model.GetSymbolInfo(call).Symbol is not IMethodSymbol worker || !readers.Contains(worker) ||
+            !SymbolEqualityComparer.Default.Equals(caller.ContainingType, worker.ContainingType) ||
+            caller.ContainingType.GetMembers(worker.Name).Length != 1 ||
+            worker.Parameters[0].Name != input.Name ||
+            !SymbolEqualityComparer.Default.Equals(input.Type, worker.Parameters[0].Type)) return null;
+        bool IsInput(ExpressionSyntax e) => SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(e).Symbol, input);
+        var value = call.ArgumentList.Arguments[0].Expression;
+        if (statements.Count == 2)
+        {
+            if (statements[0] is not ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax set } ||
+                !set.IsKind(SyntaxKind.SimpleAssignmentExpression) || !IsInput(set.Left) || !IsInput(value)) return null;
+            value = set.Right;
+        }
+        if (value is not BinaryExpressionSyntax fallback || !fallback.IsKind(SyntaxKind.CoalesceExpression) ||
+            !IsInput(fallback.Right) || fallback.Left is not (IdentifierNameSyntax or
+                MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax }) ||
+            model.GetSymbolInfo(fallback.Left).Symbol is not (IFieldSymbol or IPropertySymbol) ||
+            !SymbolEqualityComparer.Default.Equals(model.GetTypeInfo(value).Type, input.Type)) return null;
+        var parameter = method.ParameterList.Parameters[0].Identifier.Text;
+        var guarded = SyntaxFactory.ParseExpression(
+            $"global::ImmunoInjected.Scope.Handoff({parameter}, {value.WithoutTrivia()})").WithTriviaFrom(value);
+        Count++;
+        report.Add($"PROTECTED {site} | handoff {input.Name} -> {worker.Name}({input.Name}), IMMUNO107");
+        return method.ReplaceNode(value, guarded);
+    }
+
+    private SyntaxNode Inspect(MethodDeclarationSyntax method)
     {
         if (method.Parent is not ClassDeclarationSyntax || method.Body == null && method.ExpressionBody == null ||
             model.GetDeclaredSymbol(method) is not IMethodSymbol symbol ||
@@ -130,6 +187,16 @@ internal sealed class Protection : CSharpSyntaxRewriter
         SyntaxNode original = (SyntaxNode?)method.Body ?? method.ExpressionBody!.Expression;
         var inner = inspector.Visit(original)!;
         if (inspector.Unsupported) return Skip("indirect or incompatible access in scope");
+        if (keyed && !hasToken && !symbol.IsStatic && !symbol.IsVirtual && !symbol.IsOverride &&
+            !symbol.IsAbstract && inspector.Files == 0)
+        {
+            if (inspector.Keys > inspector.Writes) readers.Add(symbol);
+            if (inspector.Keys == 0)
+            {
+                callers.Add((method, symbol, site));
+                return method;
+            }
+        }
         if (keyed && inspector.Keys == 0) return Skip("no matching dictionary read");
         string body = inner.ToFullString();
         if (method.ExpressionBody != null)
@@ -159,7 +226,7 @@ internal sealed class Reads : CSharpSyntaxRewriter
     private readonly SemanticModel model;
     private readonly string scope;
     private readonly ITypeSymbol? selector;
-    internal int Keys, Files, Rechecks;
+    internal int Keys, Writes, Files, Rechecks;
     internal bool Unsupported;
 
     public Reads(SemanticModel model, string scope, ITypeSymbol? selector)
@@ -205,6 +272,7 @@ internal sealed class Reads : CSharpSyntaxRewriter
             var arg = result.ArgumentList.Arguments[0];
             // Only plain reads from these concrete BCL stores are re-read.
             bool writing = node.Parent is AssignmentExpressionSyntax assignment && assignment.Left == node;
+            if (writing) Writes++;
             if (!writing && selector != null && SymbolEqualityComparer.Default.Equals(selector,p.Parameters[0].Type)
                 && p.ContainingType.OriginalDefinition.ToDisplayString() is
                     "System.Collections.Generic.Dictionary<TKey, TValue>" or
