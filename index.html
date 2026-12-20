@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="site/immuno.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site/style.css?v=6">
+  <link rel="stylesheet" href="site/style.css?v=7">
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to Content</a>
@@ -374,25 +374,30 @@ dotnet run --project ../.. -- unprotect .</pre>
         <p class="label">03 &nbsp; / &nbsp; The Research</p>
         <h2>I Can Forget About a Cut on My Finger.<br><em>My Body Doesn’t.</em></h2>
         <p>Cells near a wound signal for help while the rest of the body carries on. That inspired a smaller software question. Can one function stop a bad request while the next one succeeds?</p>
-        <p>A worker that receives 99 and reads 99 sees nothing wrong. Immuno can now look one call earlier. When a supported caller starts with 42, the generated check can catch the change before the worker runs.</p>
-        <p>Immuno infers this rule from existing code. It can miss indirect calls and block legitimate redirects. Keep your authorization checks.</p>
+        <p>Imagine ticket 42 merges into 99. Yesterday, sending 99 was a mistake. Today, sending 42 is the mistake. How could the same check catch both?</p>
+        <p>Sometimes the app already looks up where 42 belongs. Immuno can reuse that answer to check what reaches the worker. Each request gets its own answer. No developer has to write a rule for the merge.</p>
+        <p>The check depends on that record being right. Try <b>Bad Record</b> to see why authorization still matters.</p>
         <div class="links"><a href="Research/software-immune-system.html">Read the Research ↗</a><a href="https://github.com/aghimir3/Immuno/issues">Share Feedback ↗</a></div>
       </div>
       <div class="handoffs" id="handoffs">
         <p class="label">Recorded Experiment</p>
-        <h3>Where Did the ID Change?</h3>
-        <p>You picked ticket 42. Choose a case to see what the check can observe.</p>
+        <h3>When Is 99 Right?</h3>
+        <p>You picked ticket 42. Compare the same request before and after a merge.</p>
         <fieldset class="choices" aria-label="Handoff scenario">
           <label><input type="radio" name="scenario" id="dispatch" checked><span>At Handoff</span></label>
           <label><input type="radio" name="scenario" id="lookup"><span>At Lookup</span></label>
           <label><input type="radio" name="scenario" id="upstream"><span>Before Entry</span></label>
-          <label><input type="radio" name="scenario" id="merge"><span>Valid Merge</span></label>
+          <label><input type="radio" name="scenario" id="merge"><span>No Evidence</span></label>
+          <label><input type="radio" name="scenario" id="recorded"><span>Recorded Merge</span></label>
+          <label><input type="radio" name="scenario" id="stale"><span>Stale ID</span></label>
+          <label><input type="radio" name="scenario" id="revoked"><span>Merge Removed</span></label>
+          <label><input type="radio" name="scenario" id="corrupt"><span>Bad Record</span></label>
         </fieldset>
         <div class="results" aria-live="polite" aria-atomic="true">
           <div class="dispatch">
             <code>Caller 42 → Delivery 99</code>
             <strong>Stopped Before Dispatch</strong>
-            <p>The caller tried to send 99. The new check raised IMMUNO107. The worker ran zero times.</p>
+            <p>The caller tried to send 99 with no reason to change the ID. IMMUNO107 stopped the call before the worker ran.</p>
           </div>
           <div class="lookup">
             <code>Caller 42 → Worker 42 → Key 99</code>
@@ -407,10 +412,30 @@ dotnet run --project ../.. -- unprotect .</pre>
           <div class="merge">
             <code>Caller 42 → Delivery 99</code>
             <strong>Valid Request Blocked</strong>
-            <p>Suppose ticket 42 merged into 99. The code looks exactly like the first case. Immuno blocked a valid change.</p>
+            <p>The tickets really did merge, but this caller performs no lookup. Immuno sees the same switch as in the first case and blocks it.</p>
+          </div>
+          <div class="recorded">
+            <code>42 → Expected 99 → Sent 99</code>
+            <strong>Merge Accepted</strong>
+            <p>The app looked up 42 and found 99. Delivery matched that result. The worker ran once and read 99.</p>
+          </div>
+          <div class="stale">
+            <code>42 → Expected 99 → Sent 42</code>
+            <strong>Original ID Stopped</strong>
+            <p>The merge is active. Even though you picked 42, the app resolved it to 99. IMMUNO107 caught the stale 42 before dispatch.</p>
+          </div>
+          <div class="revoked">
+            <code>42 → Expected 42 → Sent 99</code>
+            <strong>Old Destination Stopped</strong>
+            <p>The merge was removed. The next lookup fell back to 42. No exception carried over from the last request, so 99 was blocked.</p>
+          </div>
+          <div class="corrupt">
+            <code>42 → Expected 77 → Sent 77</code>
+            <strong>Wrong Record Accepted</strong>
+            <p>The map itself was wrong. Delivery and lookup both agreed on 77. Immuno could see no contradiction and the worker read 77.</p>
           </div>
         </div>
-        <div class="links"><a href="https://github.com/aghimir3/Immuno/blob/main/Research/Operation-Handoffs.md" target="_blank" rel="noopener noreferrer">Read the Experiment ↗</a><a href="Immuno/Evidence/handoffs.txt">See Test Output ↗</a></div>
+        <div class="links"><a href="https://github.com/aghimir3/Immuno/blob/main/Research/Redirect-Evidence.md" target="_blank" rel="noopener noreferrer">Read the Experiment ↗</a><a href="Immuno/Evidence/resolutions.txt">Merge Results ↗</a><a href="Immuno/Evidence/handoffs.txt">Handoff Results ↗</a></div>
       </div>
     </div>
   </section>

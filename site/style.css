@@ -150,7 +150,11 @@ td b {font: bold 14px var(--mono); color: #9e3d23}
   .handoffs:has(#dispatch:checked) .dispatch,
   .handoffs:has(#lookup:checked) .lookup,
   .handoffs:has(#upstream:checked) .upstream,
-  .handoffs:has(#merge:checked) .merge {visibility: visible}
+  .handoffs:has(#merge:checked) .merge,
+  .handoffs:has(#recorded:checked) .recorded,
+  .handoffs:has(#stale:checked) .stale,
+  .handoffs:has(#revoked:checked) .revoked,
+  .handoffs:has(#corrupt:checked) .corrupt {visibility: visible}
 }
 footer {padding: 26px 0; color: var(--quiet); font-size: 14px; gap: 16px}
 footer a {white-space: nowrap}
