@@ -10,6 +10,8 @@ What if each part of an application could recognize a problem locally, stop the 
 
 The [operation handoff experiment](Operation-Handoffs.md) follows up on the paper with a test of the installer. It measures whether the worker actually ran when a caller passed the wrong ID, and shows where an inferred rule can be wrong.
 
+The [redirect experiment](Redirect-Evidence.md) asks when a different ID is correct. It tests an existing merge lookup, a stale delivery after revocation and the case where the merge record itself is wrong.
+
 Start with the [interactive demo](https://aghimir3.github.io/Immuno/) or read the guides below. Each guide also works offline from its HTML file in this directory. The following experiments are independent of the installer.
 
 - [Software Immune System](https://aghimir3.github.io/Immuno/Research/software-immune-system.html) explores the biological analogy, related research and limits of the idea.

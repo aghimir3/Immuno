@@ -215,10 +215,12 @@ def show(self, ticket: int) -&gt; str:
 </tbody></table>
 <details><summary>What If the ID Changes Before the Worker Runs?</summary>
 <p>A worker handed 99 might faithfully read 99. Immuno now recognizes a caller that chooses between its incoming ID and a replacement before a direct call to a supported lookup. A switch from 42 to 99 stops before the worker body with <code>IMMUNO107</code> or an empty option.</p>
-<p>A legitimate merge can look identical. If the first observed ID is already wrong, the checks can also miss it. Compare the <a href="Evidence/handoffs-78c1b10.txt">previous results</a> with the <a href="Evidence/handoffs.txt">new results and worker counts</a>.</p>
+<p>A legitimate merge can look identical. If the first observed ID is already wrong, the checks can also miss it. Compare the <a href="Evidence/handoffs-78c1b10.txt">previous results</a> with the <a href="Evidence/handoffs.txt">handoff results and worker counts</a>.</p>
+<p><strong>What if 42 really did merge into 99?</strong> In the <a href="Resolutions/Program.cs">second example</a>, the app already looks up where 42 belongs. Immuno uses that answer for one call. Sending 99 works while the merge exists. Remove the merge and sending 99 stops. A bad record in the map can still fool the check. Compare the <a href="Evidence/resolutions-89f095a.txt">earlier installer</a> and the <a href="Evidence/resolutions.txt">redirect results</a>.</p>
 <p>With the <a href="Integration/README.md">test prerequisites</a> installed, run the experiment in this folder. It uses temporary copies of the sample applications.</p>
 <pre tabindex="0">npm ci --prefix Adapters --ignore-scripts --no-audit --no-fund
-dotnet run -c Release --project Checks -- --handoffs</pre></details>
+dotnet run -c Release --project Checks -- --handoffs
+dotnet run -c Release --project Checks -- --resolutions</pre></details>
 <p><a href="Evidence/integration.txt">Integration Checks</a> &nbsp; · &nbsp; <a href="Evidence/runtime.txt">12 standalone host checks</a></p>
 <details><summary>View the Raw Output and Coverage</summary><ul><li>Python &nbsp; <a href="Evidence/python-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/python-after.txt">Protected</a></li><li>TypeScript &nbsp; <a href="Evidence/typescript-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/typescript-after.txt">Protected</a></li><li>C# &nbsp; <a href="Evidence/before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/after.txt">Protected</a></li><li>Java &nbsp; <a href="Evidence/java-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/java-after.txt">Protected</a></li><li>Rust &nbsp; <a href="Evidence/rust-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/rust-after.txt">Protected</a></li></ul>
 <p><a href="Evidence/scripts-coverage.txt">Source Edit Coverage</a> &nbsp; · &nbsp; <a href="Evidence/coverage.txt">Build Hook Coverage</a></p></details></section>

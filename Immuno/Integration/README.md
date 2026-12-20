@@ -45,7 +45,15 @@ dotnet "../Immuno/release/Immuno.dll" plan .
 
 Read the matches and skips. For example, a function that takes one integer ID and reads a typed dictionary of titles can be eligible. If your app deliberately follows a different ID, such as a merged ticket, the generated rule could break that behavior.
 
-A line such as `open at line 7 [handoff ticket -> read(ticket), IMMUNO107]` means Immuno inferred that the ID entering `open` should reach `read` unchanged. Check whether the two methods really serve the same request. If redirection is intentional, leave that code outside the protected directory. Build-hook matches are preliminary until the build writes its coverage report.
+For each `handoff ticket -> read(ticket)`, check whether the two methods serve the same request. Build-hook matches are preliminary until the build writes its coverage report.
+
+| Preview Detail | What the Worker Must Receive |
+| --- | --- |
+| `IMMUNO107` alone | The ID entering the caller. |
+| `resolved via` followed by a field | The local ID the app already looked up for this request. Confirm that the map is authoritative and that access to the destination is checked. |
+| `strict original` | The original ID. A literal key or default cannot justify a change. |
+
+For a [supported redirect](../../Research/Redirect-Evidence.md), test the merge and its removal. If the inference conflicts with intended behavior, limit installation to a different directory. A skipped caller has no handoff check.
 
 ### 2. Apply and Check
 
@@ -60,9 +68,9 @@ Look for `0 pending file changes`. Check new files listed by Git as well as the 
 
 Rebuild compiled applications, restart running processes and run your tests. For projects with a build hook, inspect `obj/<configuration>/<target-framework>/Immuno/<project>/coverage.txt` after a successful build. The installer never runs your app's build or tests for you.
 
-**Check behavior too.** Test that 42 can read 42 and that a separate request for 99 succeeds. A change before a supported worker call stops with `IMMUNO107`. A change at the lookup stops with `IMMUNO101`. An option-returning function can return `None` for either. Handle the exception or early return. A successful `verify` checks the installation. It cannot establish that every path is protected.
+**Check behavior too.** Test that 42 can read 42 and that a separate request for 99 succeeds. A mismatch before a supported worker call stops with `IMMUNO107`. A change at the lookup stops with `IMMUNO101`. An option-returning function can return `None` for either. Handle the exception or early return. A successful `verify` checks the installation. It cannot establish that every path is protected.
 
-**Upgrading from [78c1b10](https://github.com/aghimir3/Immuno/commit/78c1b10ef788f1592aa2e1586cef536bc9784ed8)?** Use the same target directory. Run `plan`, review the new checks and run `protect` again. Immuno recognizes unchanged build hooks from that revision and refreshes them in place. Unknown or edited hooks still stop installation.
+**Upgrading from [89f095a](https://github.com/aghimir3/Immuno/commit/89f095a3e8be3df3e6a49a8cc290388419b5d972) or [78c1b10](https://github.com/aghimir3/Immuno/commit/78c1b10ef788f1592aa2e1586cef536bc9784ed8)?** Use the same target directory. Run `plan`, review the new checks and run `protect` again. Immuno refreshes unchanged build hooks from those revisions in place. Unknown or edited hooks still stop installation.
 
 ### 3. Edit or Remove
 
@@ -83,7 +91,7 @@ For pull requests against an app with committed protections, copy [verify.yml](v
 If you already have a job with checkout, PowerShell 7, the .NET 8 SDK, Node 24 and Python for Python targets, add just this step. The action builds Immuno with its own lockfile.
 
 ```yaml
-- uses: aghimir3/Immuno@44554a8d5129145b49cd45d158708e6a98377562
+- uses: aghimir3/Immuno@d1f3b6d0d5d8dfc7f1d11a99a9050a271825fa42
   with:
     command: verify
     path: .

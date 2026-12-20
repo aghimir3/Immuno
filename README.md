@@ -38,11 +38,13 @@ Both builds use the same [application code](Immuno/AutoDemo/Program.cs). Compare
 
 ## What If the Worker Already Received the Wrong ID?
 
-Our [first study](Research/Paper/) found a blind spot. A worker that receives 99 and reads 99 sees nothing wrong. In a supported handoff, Immuno now checks the caller’s selection before the worker runs. If 42 becomes 99, the operation stops with **IMMUNO107**.
+Our [first study](Research/Paper/) found a blind spot. A worker that receives 99 and reads 99 sees nothing wrong. Immuno now checks supported calls before the worker runs. An unexplained switch from 42 to 99 stops with **IMMUNO107**.
 
-[Rattle](https://github.com/anthropics/rattle) asks whether software can be mathematically proven to behave according to its specification. **Immuno asks whether software can recognize when its own execution contradicts the purpose of a particular operation.** To reduce developer work, Immuno infers a narrow rule from existing code and checks it at runtime. That inference can be wrong. A legitimate ticket merge can look exactly like an accidental switch.
+**What if ticket 42 merged into 99?** If the app already looks up where 42 belongs, Immuno can reuse that answer for this call. While the lookup returns 99, sending 99 works and sending 42 stops. Remove the merge and the next request expects 42 again. A wrong record in the map can still fool the check.
 
-[Try the Four Cases](https://aghimir3.github.io/Immuno/#handoffs) · [Read the Experiment and Reproduce It](Research/Operation-Handoffs.md)
+[Try the Cases](https://aghimir3.github.io/Immuno/#handoffs) · [Handoff Experiment](Research/Operation-Handoffs.md) · [Redirect Experiment](Research/Redirect-Evidence.md)
+
+[Rattle](https://github.com/anthropics/rattle) asks whether software can be mathematically proven to behave according to its specification. **Immuno asks whether software can recognize when its own execution contradicts the purpose of a particular operation.** It infers a narrow check from code developers already wrote.
 
 ## Add Immuno to Your Repository
 
@@ -73,6 +75,6 @@ Depending on the project, Immuno installs a build hook or makes reversible sourc
 
 **Using GitHub Actions?** [Copy the workflow](Immuno/Integration/verify.yml) and [choose which folder to check](Immuno/Integration/README.md#github-actions). You can verify committed protections or apply them just for the current build.
 
-**Limits** · Immuno is a research prototype. It trusts the first ID, recognizes only certain synchronous patterns and can block legitimate redirects. Keep your existing access checks. [Review coverage and limitations](Immuno/BUILD.md#what-the-checks-cover).
+**Limits** · Immuno is a research prototype. It trusts the first ID and any recognized mapping, covers only certain synchronous patterns and can block legitimate redirects. Keep your existing access checks. [Review coverage and limitations](Immuno/BUILD.md#what-the-checks-cover).
 
 [Setup, Tests and Limits](Immuno/BUILD.md) · [Offline Guide](Immuno/StartHere.html) · [Research](Research/README.md)

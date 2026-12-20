@@ -96,3 +96,5 @@ To repeat the historical comparison, build the [previous revision](https://githu
 ## The Next Question
 
 Could a trusted, existing record of a merge justify a redirect for this request alone? A useful next test would require that evidence to be specific to the original ID, the replacement and the active operation. Learning that a redirect happened often would be insufficient.
+
+The [follow-up experiment](Redirect-Evidence.md) tests this idea on a caller that already computes the destination. The original label-only merge above still stops.

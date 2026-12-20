@@ -80,10 +80,21 @@ Immuno can check one synchronous call on the same object within one class or imp
 
 The caller must return the worker call directly. It can choose between a field and the incoming ID in the argument, or assign that choice to the ID immediately before returning the call. The examples use `??`, a conditional expression or `unwrap_or` as appropriate. The generated comparison evaluates the choice once. A mismatch stops before the worker body with `IMMUNO107` or `None` for an option. Existing lookup checks still apply inside the worker.
 
-The prototype skips calls through other objects, chains of inferred handoffs, arithmetic redirects and ambiguous overloads. Matching names alone cannot establish user intent. Dynamic dispatch, custom types and code outside the observed methods remain assumptions. Intentional merges that use the same fallback pattern can be blocked. Run the [focused experiment](../Research/Operation-Handoffs.md) with the full test toolchain from this directory.
+There is one more supported form. A local holds the result of a typed ID-to-ID field lookup. The caller uses that local as the fallback to a delivery override in the next statement. The key and the missing-entry default must both be the original input for the lookup to change the expected ID. The following links show the exact forms in context.
+
+| Existing Lookup | Preview and Behavior |
+| --- | --- |
+| [Dictionary extension](Resolutions/Program.cs), [typed dictionary](Resolutions/desk.py), [map with a default](Resolutions/Desk.java), [nullish fallback](Resolutions/desk.ts) or [copied value](Resolutions/desk.rs) | `resolved via` names the field. Compare delivery with the local result for this call only. |
+| Same supported pattern with a literal numeric key or default | `strict original` keeps the input ID as the expectation. |
+| No lookup in a supported direct handoff | Compare delivery with the input ID. A valid merge can still be blocked. |
+
+The prototype skips calls through other objects, chains of inferred handoffs, arithmetic redirects and ambiguous overloads. Matching names alone cannot establish user intent. Dynamic dispatch, custom types and code outside the observed methods remain assumptions. An incorrect map can produce an incorrect read. The check does not establish the authority of a map, validate write paths or detect later changes to its contents.
+
+Run the [handoff](../Research/Operation-Handoffs.md) and [redirect](../Research/Redirect-Evidence.md) experiments with the full test toolchain from this directory.
 
 ```sh
 dotnet run -c Release --project Checks -- --handoffs
+dotnet run -c Release --project Checks -- --resolutions
 ```
 
 ### Limits
