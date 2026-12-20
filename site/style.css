@@ -36,15 +36,14 @@ h1, h2 {font-family: var(--serif); font-weight: 400; letter-spacing: -.054em; te
 h1 {font-size: clamp(44px,4.8vw,64px); line-height: 1.045; margin: 21px 0 27px}
 h2 {font-size: clamp(37px,3.65vw,53px); line-height: 1.09; margin: 18px 0 23px}
 em {color: var(--teal)}
-.label, .languages, caption {font: 600 12px/1.6 var(--mono); color: var(--teal); letter-spacing: .11em}
+.label, caption {font: 600 12px/1.6 var(--mono); color: var(--teal); letter-spacing: .11em}
 .label i {display: inline-block; width: 8px; height: 8px; background: #00836a; border-radius: 50%; margin-right: 6px}
 .intro, .answer {max-width: 49ch; font-size: clamp(17px,1.44vw,20px); line-height: 1.52}
 .intro {color: var(--quiet)}
 .links {gap: 25px; font-size: 16px; margin-top: 27px; flex-wrap: wrap}
 .button {background: var(--teal); color: white; padding: 12px 21px; gap: 17px; border-radius: 9px}
 .button:hover {background: var(--ink)}
-.languages {font-size: 14px; margin-top: 24px; color: var(--quiet); letter-spacing: .01em}
-.languages span {padding-inline: 6px; color: #81a392}
+.run-note {font-size: 15px; margin-top: 18px; color: var(--quiet)}
 
 /* Request illustration */
 .demo {padding: 27px 29px 19px; border-radius: 23px; background: #0d2c2b; color: #f3fff6; box-shadow: 0 17px 33px -25px #00322873; --accent: #a5f3c7}
@@ -101,15 +100,17 @@ li {padding-left: 7px; margin-top: 12px}
 .sample-head {display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px}
 .sample-head h3 {margin: 0}
 .sample fieldset {margin: 0}
-.picker {display: flex; border-bottom: 1px solid var(--line)}
-.picker label {flex: 1; text-align: center; font-size: 16px; font-weight: 600}
-.picker span {display: block; padding: 13px 2px 9px; border-bottom: 3px solid transparent}
+.picker {display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line)}
+.picker label {flex: 1 0 auto; min-width: 44px; text-align: center; font-size: 16px; font-weight: 600}
+.picker span {display: block; padding: 13px 3px 9px; border-bottom: 3px solid transparent; min-height: 44px}
 .picker label:hover {color: var(--teal); background: #edf4ef}
 .picker input:checked + span {color: var(--teal); border-color: currentColor}
 /* The language choice also controls the quickstart. The code version is independent. */
-main:has(#csharp:checked) :is(.ts, .py),
-main:has(#typescript:checked) :is(.cs, .py),
-main:has(#python:checked) :is(.cs, .ts),
+main:has(#csharp:checked) :is(.ts, .py, .jvm, .rs),
+main:has(#typescript:checked) :is(.cs, .py, .jvm, .rs),
+main:has(#python:checked) :is(.cs, .ts, .jvm, .rs),
+main:has(#java:checked) :is(.cs, .ts, .py, .rs),
+main:has(#rust:checked) :is(.cs, .ts, .py, .jvm),
 .sample:has(#original:checked) .after,
 .sample:has(#protected:checked) .before {display: none}
 #run > div:first-child > p {margin-top: 15px}
@@ -120,6 +121,8 @@ main:has(#python:checked) :is(.cs, .ts),
 pre {white-space: pre-wrap; overflow-wrap: anywhere; padding: 21px; border-radius: 10px; background: #102e2c; color: #edfff4; font: 14px/1.7 var(--mono); cursor: copy; -webkit-user-select: all; user-select: all; tab-size: 2}
 .sample pre {margin: 15px 0; min-height: 11lh; box-sizing: content-box}
 .sample .py pre {min-height: 13lh}
+.sample .jvm pre {min-height: 8lh}
+.sample .rs pre {min-height: 14lh}
 .sample p, .hint {font-size: 14px}
 .sample p a {display: inline-block}
 mark {background: none; color: #96f3be}
@@ -133,6 +136,7 @@ td b {font: bold 14px var(--mono); color: #9e3d23}
 .research h2 {margin-bottom: 0; max-width: 20ch}
 footer {padding: 26px 0; color: var(--quiet); font-size: 14px; gap: 16px}
 footer a {white-space: nowrap}
+.terminal pre span {white-space: nowrap}
 @media (max-width: 1100px) {
   .demo {padding: 22px}
   .outcome {min-height: 114px}
@@ -156,24 +160,37 @@ footer a {white-space: nowrap}
   .sample pre {font-size: 14px}
 }
 @media (max-width: 670px) {
-  header {min-height: 69px}
+  header {position: relative; align-items: stretch; flex-direction: column; padding-top: 10px}
   .brand {font-size: 25px; gap: 7px}
   .brand img {width: 32px; height: 32px}
-  nav a:first-child, nav a:nth-child(3) {display: none}
-  nav {font-size: 14px; gap: 15px}
-  .repo {padding: 5px 11px}
-  .hero, .columns {padding-block: 38px; row-gap: 27px}
-  .hero h1 {font-size: clamp(30px,9.65vw,60px); margin: 16px 0 20px}
+  nav {font-size: 14px; gap: 8px; justify-content: space-between}
+  .brand {width: fit-content}
+  .repo {position: absolute; top: 10px; right: 0; padding: 5px 13px}
+  .hero, .columns {padding-block: 32px; row-gap: 24px}
+  .hero {padding-top: 25px}
+  .hero h1 {font-size: clamp(30px,9.65vw,60px); margin: 13px 0 17px}
   .intro, .answer, .columns {font-size: 16px}
+  .intro, .answer {line-height: 1.45}
+  .answer {margin-top: 10px}
   .label, .caption {font-size: 11px}
-  .links {font-size: 14px; margin-top: 20px; gap: 16px}
+  .links {font-size: 14px; margin-top: 15px; gap: 6px 18px}
+  .brand, nav a, .links a, .sample-head a, .sample p a, footer a, .switch, .choices span, .aspiration a {
+    display: inline-flex; align-items: center; min-height: 44px
+  }
+  .links a:not(.button), nav .repo, .aspiration a {gap: 5px}
+  .choices span {display: flex; justify-content: center}
+  .switch {padding-inline: 4px}
+  .switch span {white-space: nowrap}
+  .demo-head {padding-bottom: 6px}
+  .aspiration {font-size: 16px; padding-block: 36px}
+  .aspiration a {margin-top: 10px}
   .button {padding: 11px 14px; gap: 8px}
-  .languages {font-size: 13px; margin-top: 17px}
-  .demo {padding: 18px 15px 14px; border-radius: 16px}
-  .demo-head {font-size: 17px; padding-bottom: 14px}
+  .run-note {font-size: 14px; margin-top: 10px}
+  .demo {padding: 10px 15px 14px; border-radius: 16px}
+  .demo-head {font-size: 17px}
   .switch {font-size: 13px; gap: 6px}
   .choices span {font-size: 14px}
-  fieldset {margin-top: 14px}
+  fieldset {margin-top: 12px}
   legend {font-size: 14px; line-height: 1.45}
   .path {margin: 7px 0; width: 100%}
   .path .ids {font-size: 28px}
@@ -184,16 +201,25 @@ footer a {white-space: nowrap}
   .outcome code {font-size: 12px}
   .caption {margin-top: 9px}
   .sample pre, pre {font-size: 13px; padding: 14px}
-  .sample {padding: 14px}
+  .sample {padding: 6px 12px 12px}
   .picker label {font-size: 14px}
+  .picker span {padding-block: 10px 7px}
   .sample-head {font-size: 13px}
-  table, td b {font-size: 13px}
+  .sample p a {width: 100%}
+  table, td b {font-size: 14px}
   footer {font-size: 13px}
+  .sample pre {margin-block: 12px}
+  .sample-head + div h2 {margin-top: 10px}
 }
 @media (max-width: 365px) {
-  nav a:nth-child(2) {display: none}
-  .links {font-size: 13px; gap: 12px}
+  .wrap {width: 94%}
+  .links {font-size: 14px; gap: 4px 12px}
   .button {padding-inline: 11px}
+  .picker {margin-inline: -5px}
+  .picker label {font-size: 13px}
+  .picker span {padding-inline: 2px}
+  .demo-head {font-size: 16px}
+  .sample pre, pre {padding: 10px; font-size: 12px}
   .outcome {min-height: 140px}
 }
 @supports not selector(:has(input)) {

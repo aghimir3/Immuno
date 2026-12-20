@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Immuno | Build-In Defenses for Your Code</title>
-  <meta name="description" content="A software immune system experiment for C#, TypeScript and Python. Explore how a function can catch the wrong record before it reads it.">
+  <meta name="description" content="An experiment in built-in software defenses. See how a function can catch the wrong record before it reads it.">
   <meta name="theme-color" content="#f8faf5">
   <link rel="canonical" href="https://aghimir3.github.io/Immuno/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Immuno | What If Code Had an Immune System?">
-  <meta property="og:description" content="Two valid tickets. One wrong request. Try the example and explore the code in C#, TypeScript and Python.">
+  <meta property="og:description" content="Two valid tickets. One wrong request. Try the demo and compare the code before and after protection.">
   <meta property="og:url" content="https://aghimir3.github.io/Immuno/">
   <meta property="og:image" content="https://aghimir3.github.io/Immuno/site/share.png">
   <meta property="og:image:alt" content="Immuno stops a switch from ticket 42 to ticket 99 before the read.">
@@ -17,14 +17,14 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="site/immuno.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site/style.css?v=4">
+  <link rel="stylesheet" href="site/style.css?v=5">
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to Content</a>
 <header class="wrap">
   <a class="brand" href="#top"><img src="site/immuno.svg" alt="" width="38" height="38">Immuno</a>
   <nav aria-label="Main">
-    <a href="#inside">How It Works</a>
+    <a href="#examples">Code Examples</a>
     <a href="#run">Quickstart</a>
     <a href="#research">Research</a>
     <a class="repo" href="https://github.com/aghimir3/Immuno" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a>
@@ -35,13 +35,13 @@
     <div class="opening">
       <p class="label"><i></i> Application Security Experiment</p>
       <h1>What If Code Had<br><em>an Immune System?</em></h1>
-      <p class="intro">You can open tickets 42 and 99. You choose 42. A worker tries to fetch 99. Both tickets pass the permission check. Who catches the switch?</p>
-      <p class="answer">Immuno adds a check inside the function, before it reads the wrong record.</p>
+      <p class="intro">You choose ticket 42. A worker tries to fetch 99. You can open both, so the permission check passes. Who catches the switch?</p>
+      <p class="answer">Immuno adds a check before the function reads the wrong record.</p>
       <div class="links">
         <a class="button" href="https://github.com/aghimir3/Immuno" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub (opens in a new tab)">View on GitHub <span aria-hidden="true">↗</span></a>
         <a href="#run">Try It Locally <span aria-hidden="true">↓</span></a>
       </div>
-      <p class="languages">C# <span>/</span> TypeScript <span>/</span> Python</p>
+      <p class="run-note">Runs locally without a model or API key.</p>
     </div>
     <div class="demo" role="group" aria-label="Interactive ticket example">
       <div class="demo-head">
@@ -49,7 +49,7 @@
         <label class="switch"><input type="checkbox" id="guard" checked><span>Immuno <b class="on">On</b><b class="off">Off</b></span><i></i></label>
       </div>
       <fieldset>
-        <legend>You Picked 42. What Should the Worker Try?</legend>
+        <legend>You picked 42. What should the worker read?</legend>
         <div class="choices">
           <label><input type="radio" name="lookup" id="requested"><span>Read 42</span></label>
           <label><input type="radio" name="lookup" id="changed" checked><span>Read 99</span></label>
@@ -132,9 +132,9 @@
         <ol>
           <li><b>Remember the request.</b> Save the ID at function entry, before a worker can change it.</li>
           <li><b>Check the lookup.</b> Compare the actual key with that ID before reading.</li>
-          <li><b>Check the return.</b> If the function catches the error and offers a fallback, stop that result too.</li>
+          <li><b>Stop the request.</b> In the examples, the caller handles the mismatch and the next request can proceed.</li>
         </ol>
-        <div class="links"><a href="Immuno/StartHere.html">Explore All Ten Test Cases <span aria-hidden="true">↗</span></a></div>
+        <div class="links"><a href="Immuno/StartHere.html">Explore the Test Cases <span aria-hidden="true">↗</span></a></div>
       </div>
       <div class="sample" id="examples">
         <div class="sample-head">
@@ -145,6 +145,8 @@
           <label><input type="radio" name="language" id="csharp" checked><span>C#</span></label>
           <label><input type="radio" name="language" id="typescript"><span>TypeScript</span></label>
           <label><input type="radio" name="language" id="python"><span>Python</span></label>
+          <label><input type="radio" name="language" id="java"><span>Java</span></label>
+          <label><input type="radio" name="language" id="rust"><span>Rust</span></label>
         </fieldset>
         <fieldset aria-label="Code version">
           <div class="choices">
@@ -173,7 +175,7 @@
     }
     return <mark>g.Release(Body())</mark>;
 }</pre>
-            <p>Generated C# with shorter helper names. <a href="Immuno/Evidence/ProtectedSource.cs.txt">See the Full Build Copy ↗</a></p>
+            <p>Helper names are shortened here. <a href="Immuno/Evidence/ProtectedSource.cs.txt">See the Full Build Copy ↗</a></p>
           </div>
         </div>
         <div class="ts">
@@ -196,7 +198,7 @@
     <mark>return g.release(body());</mark>
   <mark>} finally { g.close(); }</mark>
 }</pre>
-            <p>Generated TypeScript with shorter helper names. <a href="Immuno/Evidence/ProtectedSource.ts.txt">See the Full File ↗</a></p>
+            <p>Helper names are shortened here. <a href="Immuno/Evidence/ProtectedSource.ts.txt">See the Full File ↗</a></p>
           </div>
         </div>
         <div class="py">
@@ -227,6 +229,62 @@ def show(self, ticket: int) -&gt; str:
             <p>The decorator remembers the original ticket. <a href="Immuno/Evidence/ProtectedSource.py.txt">See the Full File ↗</a></p>
           </div>
         </div>
+        <div class="jvm">
+          <div class="before">
+            <pre tabindex="0" aria-label="Original Java">String show(int ticket) {
+    ticket = nextId == null
+        ? ticket : nextId;
+    return titles.get(ticket);
+}</pre>
+            <p>The map accepts either valid ID. <a href="https://github.com/aghimir3/Immuno/blob/main/Immuno/Examples/Java/TicketDesk.java" target="_blank" rel="noopener noreferrer">See Original Source ↗</a></p>
+          </div>
+          <div class="after">
+            <pre tabindex="0" aria-label="Java with Immuno">String show(int ticket) {
+    <mark>final var g = new Guard(ticket);</mark>
+    ticket = nextId == null
+        ? ticket : nextId;
+    return <mark>g.release(</mark>
+        titles.get(<mark>g.key(ticket)</mark>)
+    <mark>)</mark>;
+}</pre>
+            <p>The generated guard checks the key and stops a fallback after a mismatch. Helper omitted for clarity. <a href="Immuno/Evidence/ProtectedSource.java.txt">See the Full File ↗</a></p>
+          </div>
+        </div>
+        <div class="rs">
+          <div class="before">
+            <pre tabindex="0" aria-label="Original Rust">fn show(&amp;self, mut ticket: u32)
+    -&gt; Result&lt;String, String&gt;
+{
+    ticket = self.next_id
+        .unwrap_or(ticket);
+    self.titles.get(&amp;ticket)
+        .cloned()
+        .ok_or_else(|| {
+            "absent".into()
+        })
+}</pre>
+            <p>The lookup uses the delivered ID. <a href="https://github.com/aghimir3/Immuno/blob/main/Immuno/Examples/Rust/tickets.rs" target="_blank" rel="noopener noreferrer">See Original Source ↗</a></p>
+          </div>
+          <div class="after">
+            <pre tabindex="0" aria-label="Rust with Immuno">fn show(&amp;self, mut ticket: u32)
+    -&gt; Result&lt;String, String&gt;
+{
+    <mark>let selected = ticket;</mark>
+    ticket = self.next_id
+        .unwrap_or(ticket);
+    self.titles.get(<mark>match &amp;ticket {
+        k if *k == selected =&gt; k,
+        _ =&gt; return Err(
+            "IMMUNO101".into()
+        ),
+    }</mark>).cloned()
+        .ok_or_else(|| {
+            "absent".into()
+        })
+}</pre>
+            <p>A mismatch returns an error before the lookup. Names and error construction are shortened here. <a href="Immuno/Evidence/ProtectedSource.rs.txt">See the Full File ↗</a></p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -239,17 +297,25 @@ def show(self, ticket: int) -&gt; str:
       </div>
       <div class="cs">
         <h2>Run the C# Demo.</h2>
-        <p>Use Git and the .NET 8 SDK on Windows or macOS. Both projects run the same C# code. The second project installs the build hook.</p>
+        <p>Use Git and the .NET 8 SDK on Windows or macOS. Both projects run the same code. The second installs the build hook.</p>
       </div>
       <div class="ts">
         <h2>Run the TypeScript Demo.</h2>
-        <p>Use Git, the .NET 8 SDK and Node 24 on Windows or macOS. These commands install the TypeScript parser, run the demo before and after protection, then restore the original script.</p>
+        <p>Use Git, the .NET 8 SDK and Node 24 on Windows or macOS. Run the demo before and after protection, then restore the source.</p>
       </div>
       <div class="py">
         <h2>Run the Python Demo.</h2>
         <p>Use Git, the .NET 8 SDK and Python 3.13 or 3.14. On macOS, replace <code>python</code> with <code>python3</code>. Run the demo before and after protection, then restore the original script.</p>
       </div>
-      <p>For your own app, start in a clean working copy and preview the changes. C# uses build copies. Python and TypeScript get reversible edits directly in the source files.</p>
+      <div class="jvm">
+        <h2>Run the Java Demo.</h2>
+        <p>Use Git, the .NET 8 SDK, Node 24 and JDK 11 or later. The source launcher compiles the example on each run. A caught mismatch still stops the fallback.</p>
+      </div>
+      <div class="rs">
+        <h2>Run the Rust Demo.</h2>
+        <p>Use Git, the .NET 8 SDK, Node 24 and stable Rust. Recompile after protection to compare results. Use PowerShell on Windows or Terminal on macOS.</p>
+      </div>
+      <p>Start in an empty folder. For your own app, preview changes in a clean working copy first.</p>
       <div class="links"><a href="https://github.com/aghimir3/Immuno/tree/main/Immuno/Integration">Add to Your Repository ↗</a><a href="https://github.com/aghimir3/Immuno/blob/main/Immuno/Integration/verify.yml">GitHub Actions ↗</a></div>
     </div>
     <div class="terminal">
@@ -259,7 +325,7 @@ dotnet run --project AutoDemo
 dotnet run --project AppliedDemo</pre>
       <pre class="ts" tabindex="0" aria-label="TypeScript demo commands">git clone https://github.com/aghimir3/Immuno.git
 cd Immuno/Immuno
-npm ci --prefix Adapters --ignore-scripts --no-audit --no-fund
+npm ci --prefix Adapters <span>--ignore-scripts</span> <span>--no-audit</span> <span>--no-fund</span>
 cd Examples/TypeScript
 node --experimental-strip-types tickets.ts
 dotnet run --project ../.. -- protect .
@@ -271,7 +337,25 @@ python tickets.py
 dotnet run --project ../.. -- protect .
 python tickets.py
 dotnet run --project ../.. -- unprotect .</pre>
-      <p class="hint">Click to select, then press Ctrl+C or Command+C.</p>
+      <pre class="jvm" tabindex="0" aria-label="Java demo commands">git clone https://github.com/aghimir3/Immuno.git
+cd Immuno/Immuno
+npm ci --prefix Adapters <span>--ignore-scripts</span> <span>--no-audit</span> <span>--no-fund</span>
+cd Examples/Java
+java TicketDesk.java
+dotnet run --project ../.. -- protect .
+java TicketDesk.java
+dotnet run --project ../.. -- unprotect .</pre>
+      <pre class="rs" tabindex="0" aria-label="Rust demo commands">git clone https://github.com/aghimir3/Immuno.git
+cd Immuno/Immuno
+npm ci --prefix Adapters <span>--ignore-scripts</span> <span>--no-audit</span> <span>--no-fund</span>
+cd Examples/Rust
+rustc --edition=2024 tickets.rs
+./tickets
+dotnet run --project ../.. -- protect .
+rustc --edition=2024 tickets.rs
+./tickets
+dotnet run --project ../.. -- unprotect .</pre>
+      <p class="hint">Press and hold to copy on mobile. On desktop, click the block and press Ctrl+C or Command+C.</p>
       <table>
         <caption>Expected Output</caption>
         <thead><tr><th>Request</th><th>Original</th><th>Protected</th></tr></thead>
