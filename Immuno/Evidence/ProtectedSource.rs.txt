@@ -1,0 +1,47 @@
+use std::collections::HashMap;
+
+struct TicketDesk {
+    titles: HashMap<u32, String>,
+    next_id: Option<u32>,
+}
+
+impl TicketDesk {
+    fn show(&self, mut ticket: u32) -> Result<String, String> {
+        // Immuno:managed:v1
+        let __immuno_7f9fbbca026c = ticket;
+        ticket = self.next_id.unwrap_or(ticket);
+        self.titles.get(match &ticket {
+            __immuno_7f9fbbca026c_key if *__immuno_7f9fbbca026c_key == __immuno_7f9fbbca026c => __immuno_7f9fbbca026c_key,
+            _ => return ::core::result::Result::Err(::std::string::String::from("IMMUNO101")),
+        }).cloned().ok_or_else(|| "absent".into())
+    }
+
+    fn fallback(&self, ticket: u32) -> Option<String> {
+        // Immuno:managed:v1
+        let __immuno_7f9fbbca026c = ticket;
+        let key = self.next_id.unwrap_or(ticket);
+        self.titles.get(match &key {
+            __immuno_7f9fbbca026c_key if *__immuno_7f9fbbca026c_key == __immuno_7f9fbbca026c => __immuno_7f9fbbca026c_key,
+            _ => return ::core::option::Option::None,
+        }).cloned().or(Some("fallback".into()))
+    }
+}
+
+fn display(label: &str, result: Result<String, String>) {
+    println!("{label} | {}", result.unwrap_or_else(|error| error));
+}
+
+fn main() {
+    let mut desk = TicketDesk {
+        titles: HashMap::from([(42, "Mira".into()), (99, "Leo".into())]),
+        next_id: None,
+    };
+    display("Original selection", desk.show(42));
+    desk.next_id = Some(99);
+    display("Changed delivery", desk.show(42));
+    display("Fallback", desk.fallback(42).ok_or("None".into()));
+    desk.next_id = None;
+    display("Other job", desk.show(99));
+    display("Missing ticket", desk.show(7));
+    display("Fresh request", desk.show(42));
+}

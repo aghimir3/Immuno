@@ -5,6 +5,10 @@
 **/__pycache__/
 **/.pytest_cache/
 **/dist/
+**/target/
+*.class
+/Immuno/Examples/Rust/tickets
+/Immuno/Examples/Rust/tickets.pdb
 **/.venv/
 **/venv/
 **/.vs/

@@ -41,14 +41,26 @@ PASS  Unsupported repository is left untouched
 PASS  Short project and UTF-8 BOM round trip
 PASS  Python reproduces the ten original outcomes
 PASS  Strict TypeScript reproduces the ten original outcomes
-PASS  Script preview and verification do not write
-PASS  Invalid TypeScript aborts mixed-repo installation before edits
-PASS  One command integrates all three languages
-PASS  Reproducible script guards and ledger across CRLF, LF and different paths
-PASS  Re-protection is idempotent across three languages
+PASS  Java reproduces the six original outcomes
+PASS  Rust reproduces the six original outcomes
+PASS  Plan reports the new map lookups
+PASS  Preview and verification do not write
+PASS  invalid.ts aborts mixed-repo installation before edits
+PASS  Invalid.java aborts mixed-repo installation before edits
+PASS  invalid.rs aborts mixed-repo installation before edits
+PASS  One command integrates all five languages
+PASS  Reproducible guards and ledger across CRLF, LF and different paths
+PASS  Re-protection is idempotent across five languages
 PASS  All ten guarded Python outcomes match
 PASS  All ten guarded TypeScript outcomes match after strict compilation
-PASS  Local edits stop rollback across all languages
-PASS  Byte-exact Python and TypeScript rollback including BOM, shebang and emoji
+PASS  Java blocks the substituted key and a caught violation
+PASS  Rust returns Err or None before the wrong lookup and permits a fresh call
+PASS  Local edits to tickets.ts stop the entire rollback
+PASS  Local edits to TicketDesk.java stop the entire rollback
+PASS  Local edits to tickets.rs stop the entire rollback
+PASS  Byte-exact rollback including BOM, shebang and emoji
 PASS  Original behavior returns after unprotect
-53 integration checks passed.
+PASS  Ambiguous selectors and lookups inside closures are reported and skipped
+PASS  Java guards a long key in a map parameter and leaves a redirect alone
+PASS  Rust guards a borrowed BTreeMap value without changing a closure
+65 integration checks passed.

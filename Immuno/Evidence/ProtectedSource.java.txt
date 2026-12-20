@@ -1,0 +1,76 @@
+import java.util.Map;
+import java.util.function.Supplier;
+
+public class TicketDesk {
+    private final Map<Integer, String> titles = Map.of(42, "Mira", 99, "Leo");
+    private Integer nextId;
+
+    String show(int ticket) {
+        // Immuno:managed:v1
+        final class ImmunoBF131E167A1C {
+            private final java.lang.Integer selected;
+            private boolean stopped;
+            ImmunoBF131E167A1C(java.lang.Integer value) { selected = value; }
+            java.lang.Object key(java.lang.Object actual) {
+                if (stopped || selected == null || !selected.equals(actual)) {
+                    stopped = true;
+                    throw new java.lang.SecurityException("IMMUNO101");
+                }
+                return actual;
+            }
+            String release(String value) {
+                if (stopped) throw new java.lang.SecurityException("IMMUNO102");
+                return value;
+            }
+        }
+        final ImmunoBF131E167A1C guardBF131E167A1C = new ImmunoBF131E167A1C(ticket);
+        ticket = nextId == null ? ticket : nextId;
+        return guardBF131E167A1C.release(titles.get(guardBF131E167A1C.key(ticket)));
+    }
+
+    String fallback(int ticket) {
+        // Immuno:managed:v1
+        final class ImmunoBF131E167A1C {
+            private final java.lang.Integer selected;
+            private boolean stopped;
+            ImmunoBF131E167A1C(java.lang.Integer value) { selected = value; }
+            java.lang.Object key(java.lang.Object actual) {
+                if (stopped || selected == null || !selected.equals(actual)) {
+                    stopped = true;
+                    throw new java.lang.SecurityException("IMMUNO101");
+                }
+                return actual;
+            }
+            String release(String value) {
+                if (stopped) throw new java.lang.SecurityException("IMMUNO102");
+                return value;
+            }
+        }
+        final ImmunoBF131E167A1C guardBF131E167A1C = new ImmunoBF131E167A1C(ticket);
+        try {
+            return guardBF131E167A1C.release(this.titles.getOrDefault(guardBF131E167A1C.key(nextId == null ? ticket : nextId), "absent"));
+        } catch (SecurityException ignored) {
+            return guardBF131E167A1C.release("fallback");
+        }
+    }
+
+    static void display(String label, Supplier<String> request) {
+        try {
+            System.out.println(label + " | " + request.get());
+        } catch (SecurityException stopped) {
+            System.out.println(label + " | " + stopped.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        var desk = new TicketDesk();
+        display("Original selection", () -> desk.show(42));
+        desk.nextId = 99;
+        display("Changed delivery", () -> desk.show(42));
+        display("Catch and continue", () -> desk.fallback(42));
+        desk.nextId = null;
+        display("Other job", () -> desk.show(99));
+        display("Missing ticket", () -> desk.fallback(7));
+        display("Fresh request", () -> desk.show(42));
+    }
+}

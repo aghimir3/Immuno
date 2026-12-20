@@ -1,0 +1,6 @@
+Original selection | Mira
+Changed delivery | Leo
+Fallback | Leo
+Other job | Leo
+Missing ticket | absent
+Fresh request | Mira

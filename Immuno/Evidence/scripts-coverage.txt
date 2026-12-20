@@ -1,3 +1,6 @@
+Java  Java/TicketDesk.java
+          show at line 8 [selector, 1 map lookup(s)]
+          fallback at line 13 [selector, 1 map lookup(s)]
 Skipped  Python/tickets.py  display at line 46 (unsupported or missing return annotation)
 Python  Python/tickets.py
           show at line 12 [selector, 1 store, 0 file, cancellation False]
@@ -7,6 +10,9 @@ Python  Python/tickets.py
           file_title at line 33 [text, 0 store, 1 file, cancellation False]
           redact at line 37 [snapshot, 0 store, 0 file, cancellation False]
           normalize at line 42 [text, 0 store, 0 file, cancellation False]
+Rust  Rust/tickets.rs
+          show at line 9 [selector, 1 map lookup(s)]
+          fallback at line 14 [selector, 1 map lookup(s)]
 Skipped  TypeScript/tickets.ts  display at line 42 (ambiguous or unsupported typed signature)
 TypeScript  TypeScript/tickets.ts
           show at line 8 [selector, 1 store, 0 file, cancellation false]
@@ -16,4 +22,4 @@ TypeScript  TypeScript/tickets.ts
           fileTitle at line 31 [text, 0 store, 1 file, cancellation false]
           redact at line 35 [snapshot, 0 store, 0 file, cancellation false]
           normalize at line 40 [text, 0 store, 0 file, cancellation false]
-1 project, 3 changes. Rebuild compiled applications. Review coverage and run your tests.
+1 selected project, 5 pending file changes. No writes.

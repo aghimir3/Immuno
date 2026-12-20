@@ -34,7 +34,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - name: Restore the Locked Compiler Without Dependency Scripts
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          # Intel Macs use the supported LTS build.
+          java-version: ${{ matrix.os == 'macos-15-intel' && '25' || '27' }}
+      - name: Install Stable Rust
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - name: Restore the Locked Parsers Without Dependency Scripts
         run: npm ci --prefix Adapters --ignore-scripts --no-audit --no-fund
       - name: Exercise Automatic Integration, Actual Builds and Rollback
         run: dotnet run -c Release --project Checks
@@ -50,7 +61,7 @@ jobs:
           Copy-Item -LiteralPath Examples -Destination '../Sample app' -Recurse
           Copy-Item -LiteralPath AutoDemo -Destination '../Sample app/CSharp' -Recurse
           Copy-Item -LiteralPath global.json -Destination '../Sample app'
-      - name: Protect All Three Languages Through the Public Action
+      - name: Protect the Mixed Application Through the Public Action
         uses: ./
         with:
           command: protect
@@ -65,7 +76,11 @@ jobs:
           Push-Location TypeScript
           $ts = node --experimental-strip-types tickets.ts
           Pop-Location
-          foreach ($result in @($cs, $py, $ts)) {
+          $java = java Java/TicketDesk.java
+          $binary = if ($IsWindows) { './tickets.exe' } else { './tickets' }
+          rustc --edition=2024 -Dwarnings Rust/tickets.rs -o $binary
+          $rust = & $binary
+          foreach ($result in @($cs, $py, $ts, $java, $rust)) {
             if ('Changed delivery | IMMUNO101' -notin $result -or 'Other job | Leo' -notin $result) {
               throw 'The application did not enforce the expected ticket selection.'
             }
@@ -78,6 +93,8 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           dotnet ../release/Immuno.dll protect Examples
           dotnet ../release/Immuno.dll verify Examples
+          $files = (Get-Content -Raw 'Examples/.immuno-sources.json' | ConvertFrom-Json).files
+          if ($files.Count -ne 4) { throw 'Expected a guard for each example source.' }
           dotnet ../release/Immuno.dll unprotect Examples
           git diff --exit-code -- Examples
       - name: Check the Original Experiments
