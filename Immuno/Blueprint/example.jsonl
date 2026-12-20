@@ -1,0 +1,11 @@
+{"op":"save","id":42,"text":"Mira's report"}
+{"op":"save","id":99,"text":"Team calendar"}
+{"op":"grant","user":"Mira","id":42}
+{"op":"grant","user":"Mira","id":99}
+{"op":"grant","user":"Leo","id":99}
+{"op":"select","user":"Mira","action":"Preview","ids":[42]}
+{"op":"begin","job":1,"ids":[99]}
+{"op":"select","user":"Leo","action":"Preview","ids":[99]}
+{"op":"begin","job":2,"ids":[99]}
+{"op":"submit","job":2,"attempt":3,"text":"Calendar preview"}
+{"op":"publish","job":2,"attempt":3}

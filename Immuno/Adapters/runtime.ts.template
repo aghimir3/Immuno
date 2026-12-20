@@ -1,0 +1,69 @@
+// Immuno:managed:v1
+type _ImmunoState = {
+  parent: _ImmunoState | undefined;
+  selected: number | undefined;
+  signal: { readonly aborted: boolean } | undefined;
+  stopped: boolean;
+  reads: Array<() => boolean>;
+};
+let _immunoCurrent: _ImmunoState | undefined;
+
+function _immunoBegin(selected?: number, signal?: { readonly aborted: boolean }) {
+  const scope: _ImmunoState = { parent: _immunoCurrent, selected, signal, stopped: false, reads: [] };
+  function stop(code: string): never {
+    for (let frame: _ImmunoState | undefined = scope; frame; frame = frame.parent) frame.stopped = true;
+    throw new Error(code + ": Immuno stopped this operation.");
+  }
+  function check(): void {
+    for (let frame: _ImmunoState | undefined = scope; frame; frame = frame.parent) {
+      if (frame.stopped) stop("IMMUNO102");
+      if (frame.signal?.aborted) stop("IMMUNO106");
+      if (selected !== undefined && frame.selected !== undefined && selected !== frame.selected)
+        stop("IMMUNO101");
+    }
+  }
+  function match(key: number): void {
+    check();
+    if (typeof key !== "number" || selected !== key) stop("IMMUNO101");
+  }
+  check();
+  _immunoCurrent = scope;
+  return {
+    map(source: ReadonlyMap<number, string>) {
+      return {
+        get(key: number) {
+          match(key);
+          const value = source.get(key);
+          if (value !== undefined) scope.reads.push(() => source.get(key) === value);
+          return value;
+        },
+        has(key: number) {
+          match(key);
+          return source.has(key);
+        }
+      };
+    },
+    file(): void { stop("IMMUNO103"); },
+    copy(source: string[]) {
+      if (!Array.isArray(source) || source.some(value => typeof value !== "string")) stop("IMMUNO104");
+      const saved = source.slice();
+      const work = source.slice();
+      scope.reads.push(() => {
+        if ([source, work].some(values =>
+            values.length !== saved.length || saved.some((v, i) => values[i] !== v))) stop("IMMUNO104");
+        return true;
+      });
+      return work;
+    },
+    release<T>(value: T): T {
+      check();
+      for (const valid of scope.reads) if (!valid()) stop("IMMUNO105");
+      check();
+      return value;
+    },
+    close() {
+      _immunoCurrent = scope.parent;
+      if (scope.parent) scope.parent.reads.push(...scope.reads);
+    }
+  };
+}

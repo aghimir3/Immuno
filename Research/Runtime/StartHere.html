@@ -1,0 +1,1003 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Immuno · A C# Project Tour</title><style>*{box-sizing:border-box}
+:root{--ink:#172c31;--body:#2c4046;--dim:#546771;--teal:#006b5b;--line:#dfe6e5;--pale:#e5f4ee;--paper:#fcfcfa;--bar:70px;--serif:Georgia,'Times New Roman',serif;--sans:'Segoe UI',system-ui,-apple-system,Arial,sans-serif}
+body{color:var(--body);background:var(--paper);margin:0;font:17px/1.68 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:#083e37}
+a,button,input{touch-action:manipulation}
+:focus-visible{outline:3px solid #3f9188;outline-offset:4px}
+button,summary,label,input{cursor:pointer;font:inherit}
+button{background:none;padding:0;color:inherit;border:0}
+svg{flex:none;width:19px;height:19px;vertical-align:middle}
+header{position:sticky;z-index:5;top:0;height:var(--bar);border-bottom:1px solid var(--line);background:#fffffff5}
+.bar,.layout{max-width:1360px;margin:auto;padding:0 48px}
+.bar,.flex,.tools,.brand,.tools a,footer,.next,.back,.actionrow,.download,.textbtn,.overline,.buttons,.figlink,.quick,.quick a,.footlink,#menu{display:flex;align-items:center;gap:10px}
+.bar,.flex,footer,.actionrow,.quick{justify-content:space-between}
+.bar{height:100%}
+.brand{font-weight:710;color:var(--ink);font-size:19px;letter-spacing:-.65px;text-decoration:none}
+.sign{width:36px;height:36px;color:var(--teal)}
+.tools a,.tools button,#menu{gap:7px;color:#324e53;text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:7px}
+.tools a:hover,#menu:hover{background:var(--pale);color:var(--teal)}
+#menu{display:none}
+.layout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:clamp(32px,6vw,95px)}
+nav{position:sticky;top:var(--bar);height:calc(100dvh - var(--bar));overflow-y:auto;border-right:1px solid var(--line);padding:36px 22px 45px 0}
+nav a{display:flex;align-items:center;gap:12px;padding:8px 11px;color:#40555d;font-size:14px;font-weight:530;line-height:1.5;text-decoration:none;border-radius:7px;margin-bottom:2px;letter-spacing:-.12px}
+nav span,.overline span,.gallery h3 b{font-family:Consolas,'Courier New',monospace;font-size:12px;color:#6c7e82;font-weight:400;font-variant-numeric:tabular-nums}
+nav a:hover{background:#eff4f2}
+nav h2,.overline,.eyebrow{margin:24px 0 9px 11px;font-size:11px;font-weight:710;line-height:1.5;color:var(--dim);letter-spacing:1.55px}
+nav h2:first-child{margin-top:3px}
+main{min-width:0;max-width:824px;width:100%;padding-bottom:52px}
+.chapter{padding-top:45px;scroll-margin-top:var(--bar)}
+.chapter .overline{margin:0 0 14px;gap:10px;color:var(--teal)}
+.overline span{color:inherit;letter-spacing:.4px;font-weight:600}
+.overline span:after{content:"";display:inline-block;width:29px;height:1px;background:#6f9e91;vertical-align:middle;margin-left:12px}
+h1,h2,h3,strong{color:var(--ink)}
+h1{font:500 clamp(37px,4.1vw,54px)/1.09 var(--serif);letter-spacing:-1.7px;margin:0 0 26px;max-width:800px;text-wrap:balance}
+h1 em{color:var(--teal);white-space:nowrap}
+#overview h1{font-size:clamp(42px,4.7vw,64px);letter-spacing:-2.6px}
+h3{font-size:24px;font-weight:660;line-height:1.28;letter-spacing:-.64px;margin:44px 0 13px;scroll-margin-top:88px;text-wrap:balance}
+p,li{max-width:74ch;overflow-wrap:break-word}
+p{margin:0 0 18px}
+h1+p{font-size:1.14em;line-height:1.55;letter-spacing:-.18px}
+strong{font-weight:650}
+li{margin:0 0 15px;padding-left:5px}
+li::marker{color:var(--teal);font-weight:650}
+ol,ul{padding-left:24px;margin:18px 0 26px}
+footer{border-top:1px solid var(--line);margin-top:42px;padding:26px 0 0;gap:20px}
+footer a,.quick a,.actionrow a,.textbtn{font-size:14px;text-decoration:none;font-weight:600}
+footer a{display:flex;align-items:center;gap:7px}
+.next,.download{background:var(--teal);color:#fff;border-radius:8px;padding:11px 16px;line-height:1.45;text-decoration:none;font-weight:600}
+.download{width:fit-content;font-size:14px;margin:15px 0}
+.next:hover,.download:hover{background:#08483f;color:white}
+@supports selector(body:has(:target)){
+ .chapter{display:none}
+ .chapter:target,.chapter:has(:target),body:not(:has(.chapter:target,.chapter :target)) #overview{display:block}
+}
+.tablewrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:10px;background:white;margin:22px 0 28px}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55;text-align:left}
+th{background:#edf4f1;color:#244c45;font-weight:660}
+th,td{min-width:112px;padding:14px 15px;vertical-align:top}
+td{border-top:1px solid var(--line)}
+td:first-child{font-weight:580;color:var(--ink)}
+code,kbd{font-family:Consolas,'Liberation Mono',monospace}
+p code,td code,li code{font-size:.9em;background:#e8f0ee;color:#16544a;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+.codebox{overflow:hidden;background:#132d30;border-radius:11px;margin:20px 0 24px;color:#f4fcfb}
+.codebar{display:flex;align-items:center;gap:16px;color:#c7d9da;background:#1c3c40;border-bottom:1px solid #365458;padding:10px 18px;font-size:13px}
+.codebar b{color:#fff;font-size:15px}
+.codebar a{color:#c2f5e9;margin-left:auto;flex:none}
+kbd{color:#fcfffd;background:#264c51;line-height:1;text-align:center;border:1px solid #607779;border-radius:4px;padding:2px 4px}
+kbd:first-child{margin-left:5px}
+pre{font-size:15px;line-height:1.55;margin:0;overflow:auto;tab-size:4;padding:20px;cursor:text;-webkit-user-select:all;user-select:all}
+pre code{font:inherit;font-family:Consolas,'Liberation Mono',monospace}
+pre:focus-visible{outline-offset:-3px}
+pre ::selection,pre::selection{background:#407a86;color:white}
+.kw{color:#9dd5ff}.co{color:#abc6c6}.num{color:#ffd38c}.st{color:#a2efcf}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:20px 0}
+summary{font-weight:600;color:var(--teal);padding:13px 3px}
+#research-that-came-before-this li{padding:0 0 20px 6px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+#research-that-came-before-this li strong{display:block;margin-bottom:3px;color:var(--dim);font-size:14px}
+#research-that-came-before-this li a{font-weight:600}
+@media(max-width:1130px){.layout,.bar{padding:0 30px}.layout{gap:34px;grid-template-columns:221px minmax(0,1fr)}nav{padding-right:12px}nav a{font-size:13px}#overview h1{letter-spacing:-2px}}
+@media(max-width:920px){
+ :root{--bar:60px}
+ .layout{display:block;max-width:830px}
+ .bar{gap:8px}
+ #menu{display:flex;margin-left:-9px}
+ #menu svg{width:23px;height:23px}
+ .brand{margin-right:auto}
+ nav{display:none;position:static;height:auto;max-width:600px;margin:auto;padding:24px 0 48px;border:0;scroll-margin-top:var(--bar)}
+ nav:target{display:block}
+ nav:target+main{display:none}
+ nav a{padding:9px 10px;font-size:16px}
+ .chapter{padding-top:30px}
+ .viewbar{gap:10px;padding:10px 17px}
+ .viewbar strong{font-size:15px}
+ .levels span{padding:10px}
+}
+@media(max-width:680px){
+ :root{--bar:58px}
+ body{font-size:16px;line-height:1.64}
+ .tools a span{display:none}
+ .tools a{padding:8px}
+ .tools{gap:2px}
+ .bar{padding:0 13px;gap:5px}
+ #menu{padding:9px}
+ .brand{font-size:17px;gap:5px}
+ .sign{width:30px;height:30px}
+ .layout{padding:0 18px}
+ h1,#overview h1{font-size:clamp(34px,9.5vw,44px);line-height:1.07;letter-spacing:-1.3px;margin-bottom:20px}
+ h1+p{font-size:17px}
+ h3{font-size:21px;margin-top:32px}
+ figure{margin:22px 0}
+ .expand{padding:44px 5px 13px}
+ .enlarge{top:7px;right:7px}
+ figcaption{padding:11px 13px;align-items:baseline;gap:9px;font-size:13px}
+ .gallery{grid-template-columns:1fr;gap:18px}
+ .viewbar{flex-wrap:wrap;padding:8px 13px;gap:6px}
+ .viewbar strong{max-width:calc(100% - 54px)}
+ .viewbar .levels{width:100%;order:3;justify-content:space-between}
+ .levels span{padding:10px 8px;font-size:13px}
+ .levels label{text-align:center;flex:1}
+ .close{height:37px;width:37px}
+ .viewfoot{padding:10px 17px;gap:25px;justify-content:center}
+ .viewfoot span{display:none}
+ .codebar{font-size:12px;gap:10px;flex-wrap:wrap;padding:10px 13px;line-height:1.35}
+ .codebar span{order:3;flex-basis:100%}
+ pre{font-size:14px;padding:16px 12px}
+ td,th{padding:10px 11px;min-width:95px}
+ table{font-size:14px}
+ footer{flex-wrap:wrap;gap:15px;padding-top:20px}
+ footer .next{margin-left:auto}
+ .chapter .overline{margin-bottom:11px}
+}
+@media(max-width:360px){.sign{display:none}.brand{font-size:16px}.levels span{font-size:12px;padding:9px 3px}}
+
+main{max-width:900px}
+nav h2{margin-top:18px}
+nav a{margin:0;font-size:14px;padding:6px 9px;gap:9px;line-height:1.4}
+nav a span{font-size:12px}
+nav a[href="#trace"]{font-weight:600}
+nav{padding:24px 14px 30px 0}
+.sign{height:32px}
+.overline span{font-size:12px}
+#overview h1{font-size:clamp(44px,4.4vw,61px)}
+#overview h1 em{white-space:normal}
+#overview .eyebrow{margin:15px 0}
+.immunolink{font-weight:650;display:flex;align-items:center;gap:4px}
+.immunolink svg{height:16px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #ccdbd5;background:#fff;border-radius:12px;margin-bottom:25px}
+.steps a{position:relative;text-decoration:none;padding:14px 15px;display:flex;flex-direction:column;gap:4px;line-height:1.38;min-height:114px}
+.steps a:not(:last-child){border-right:1px solid #cddbd7}
+.steps a:hover{background:#eaf5f1}
+.steps a:not(:last-child):after{content:'→';position:absolute;z-index:1;right:-10px;top:38%;background:#fff;border-radius:50%;color:#247764}
+.steps b{font:600 13px/1.75 Consolas,monospace;overflow-wrap:anywhere}
+.steps span{font-size:14px;color:#294548}
+.command{background:#ecf2ef;color:#145248;border:1px solid #d7e1de;border-radius:8px;padding:13px 15px;font-size:14px;margin:9px 0 18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tiny{font-size:14px;color:var(--dim);line-height:1.45}
+.trace{border:1px solid #d7e1de;border-radius:13px;overflow:hidden;margin:25px 0;background:#fff;box-shadow:0 4px 10px #124d3705}
+.trace header{background:#eef4f2;font-size:14px;display:flex;justify-content:space-between;position:static;height:auto;padding:11px 20px;gap:12px;color:#254742}
+.line{display:grid;grid-template-columns:147px 97px 1fr;align-items:baseline;gap:6px;font-size:14px;padding:10px 20px;border-bottom:1px solid #eaf0ed}
+.line a{font:14px/1.4 Consolas,monospace}
+.line b{color:#14735f}
+.line.warn b,.fail{color:#9c4330}
+.answer{padding:13px 20px;color:#075346;background:#e2f3eb;line-height:1.5;font-weight:600}
+.answer.fail{color:#88331f;background:#ffede6}
+.lead{border-left:3px solid var(--teal);font-size:16px;background:#eff6f3;padding:14px 19px;line-height:1.6;margin:24px 0}
+.sourceitem{display:flex;justify-content:space-between;align-items:center}
+.sourceitem p{margin:0;font-size:13px;letter-spacing:.3px}
+.trace h3{font-size:17px;margin:0;padding:13px 20px;border-bottom:1px solid var(--line)}
+.codebox .codebar b{font:600 14px/1.4 Consolas,monospace}
+.codebar a{margin-left:auto;font-weight:600;font-size:13px}
+.kicker{font-size:13px;color:#516563}
+pre{line-height:1.5}
+pre code{font-size:15px}
+h3{margin-top:34px}
+.outline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+body:has(#trace:target) .tabs{display:flex}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs label{position:relative}
+.tabs input{appearance:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+.tabs span{display:block;border:1px solid #c5d8d2;border-radius:7px;font-size:14px;font-weight:550;padding:7px 12px;color:#28594f;background:white}
+.tabs input:checked+span{background:#006b5b;color:white;border-color:#006b5b}
+.tabs input:focus-visible+span{outline:3px solid #d17855;outline-offset:2px}
+.tabs input:not(:checked):hover+span{background:#e5f4ee}
+@supports selector(:has(*)){.case{display:none}}
+@media(max-width:1120px){.steps{grid-template-columns:1fr 1fr}.steps a:nth-child(2){border:0}.steps a:nth-child(2):after{display:none}.steps a:nth-child(-n+2){border-bottom:1px solid var(--line)}.steps a{min-height:auto}}
+@media(max-width:920px){nav a{padding:9px;font-size:16px}nav{padding:20px 0}}
+@media(max-width:700px){.line{grid-template-columns:1fr auto;padding:10px 13px;gap:3px}.line span{grid-column:1/3}.trace h3,.answer,.trace header{padding:13px}.steps b{font-size:13px}.steps a{padding:12px}.codebar span{flex-basis:100%}.tabs span{padding:6px 8px}#overview h1{font-size:41px}pre code{font-size:13px}.tools a{font-size:12px}.tools a .tooltxt{display:none}.layout{max-width:100%}.tools{gap:3px}.kicker{font-size:12px}}
+@media print{nav,header,.tools,footer,.codebar{display:none!important}.layout{display:block}.chapter,.case{display:block!important;break-before:page}.codebox,pre,pre code span{color:#162f30!important;background:white!important}pre{white-space:pre-wrap;overflow-wrap:anywhere}.chapter{padding:10px}h1{font-size:32px}}
+#trace:has(#case-0:checked) .case-0{display:block}#trace:has(#case-1:checked) .case-1{display:block}#trace:has(#case-2:checked) .case-2{display:block}#trace:has(#case-3:checked) .case-3{display:block}#trace:has(#case-4:checked) .case-4{display:block}#trace:has(#case-5:checked) .case-5{display:block}#trace:has(#case-6:checked) .case-6{display:block}#trace:has(#case-7:checked) .case-7{display:block}body:has(#overview:target) nav a[href="#overview"],body:not(:has(.chapter:target)) nav a[href="#overview"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#trace:target) nav a[href="#trace"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#run:target) nav a[href="#run"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#documents:target) nav a[href="#documents"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#catalog:target) nav a[href="#catalog"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#immuno:target) nav a[href="#immuno"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#store:target) nav a[href="#store"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#job:target) nav a[href="#job"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#observations:target) nav a[href="#observations"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#workspace:target) nav a[href="#workspace"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#scenarios:target) nav a[href="#scenarios"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#program:target) nav a[href="#program"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#tests:target) nav a[href="#tests"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#probe:target) nav a[href="#probe"]{background:#def0e9;color:#005d50;font-weight:670}body:has(#project:target) nav a[href="#project"]{background:#def0e9;color:#005d50;font-weight:670}</style></head><body><header><div class="bar"><a id="menu" href="#chapters" aria-label="Project files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></a><a class="brand" href="#overview"><svg viewBox="0 0 40 40" class="sign" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#006956"/><path d="M20 6 32 11v7c0 7-5 12-12 16C13 30 8 25 8 18v-7Z" fill="none" stroke="#c8ffe0" stroke-width="2.1" stroke-linejoin="round"/><circle cx="18" cy="19" r="4.8" fill="#cdffde"/><circle cx="24.5" cy="14" r="2.1" fill="#f6cf78"/><circle cx="24.5" cy="23" r="1.6" fill="#f6cf78"/></svg>Immuno</a><div class="tools"><a aria-label="Run instructions" href="#run"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16l14-8-14-8Z"/></svg><span>Run Locally</span></a><a href="data:application/zip;base64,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" download="Immuno-Runtime-source.zip" aria-label="Download source ZIP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span class="tooltxt">Source ZIP</span></a></div></div></header><div class="layout"><nav id="chapters" aria-label="Project guide and files"><h2>Start Here</h2><a href="#overview"><span>01</span>How It Knows</a><a href="#trace"><span>02</span>Follow a Request</a><a href="#run"><span>03</span>Run the Project</a><h2>Feature Code</h2><a href="#documents"><span>04</span>Documents.cs</a><h2>Platform</h2><a href="#catalog"><span>05</span>FeatureCatalog.cs</a><a href="#immuno"><span>06</span>Immuno.cs</a><a href="#store"><span>07</span>DocumentStore.cs</a><a href="#job"><span>08</span>Job.cs</a><a href="#observations"><span>09</span>Observation.cs</a><h2>Demo Host</h2><a href="#workspace"><span>10</span>SampleWorkspace.cs</a><a href="#scenarios"><span>11</span>Scenarios.cs</a><a href="#program"><span>12</span>Demo Entry Point</a><h2>Checks</h2><a href="#tests"><span>13</span>Test Suite</a><a href="#probe"><span>14</span>Probe.cs</a><h2>Project Setup</h2><a href="#project"><span>15</span>Solution Files</a></nav><main><section class="chapter" id="overview"><div class="overline"><span>01</span>Start Here</div><h1>How Does the Platform <em>Know?</em></h1><p>Mira can open 42 and 99. She selects 42 for a preview. If the queue delivers 99, the platform already has enough information to refuse it.</p><div class="steps"><a href="#documents"><b>Documents.cs</b><span>Define a feature that accepts text.</span></a><a href="#immuno"><b>Immuno.cs</b><span>Record the user’s choice.</span></a><a href="#store"><b>DocumentStore.cs</b><span>Pin access and revision.</span></a><a href="#job"><b>Job.cs</b><span>Compare the delivery and decide.</span></a></div><div class="trace"><h3>A Queue Substitutes 99</h3><div class="line "><a href="#immuno">Immuno.cs</a><b>Selection</b><span>Mira chose Preview with [42].</span></div><div class="line "><a href="#catalog">FeatureCatalog.cs</a><b>Shape</b><span>Preview takes 1 text input(s).</span></div><div class="line "><a href="#store">DocumentStore.cs</a><b>Pinned</b><span>Document 42, revision 1.</span></div><div class="line "><a href="#job">Job.cs</a><b>Delivery</b><span>Queue supplied [99].</span></div><div class="line warn"><a href="#job">Job.cs</a><b>Stopped</b><span>The delivered inputs differ from the selection. Nothing was read.</span></div><div class="answer fail">Stopped · (no output)</div></div><div class="outline"><a class="immunolink" href="#trace">Compare Eight Runs <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="immunolink" href="#run">Run It Yourself <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div><h3>Where the Facts Come From</h3><p>The trusted host knows who picked the documents. The store knows who can read them. The catalog sees how many inputs the feature needs. The platform combines these facts into one plan and checks it again when data is released.</p><p>Every feature goes through the same path. Try <a href="#documents">the entire feature file</a> first, then open <a href="#job">Job.cs</a> to see the decision. The catalog inspects signatures once at startup. Normal decisions require no AI, network or background monitor.</p><div class="lead"><strong>Where the Example Stops</strong><br>This is a single-process, in-memory teaching project. The host simulates sign-in, a trusted picker, a queue and timeouts. It trusts the feature code. Project references alone cannot confine a malicious library or prevent it from using other operating system resources. A real deployment needs independent isolation, authenticated requests and durable state for recovery after a crash.</div><footer><span></span><a class="next" href="#trace">Follow a Request<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="trace"><div class="overline"><span>02</span>Start Here</div><h1>Follow a Request</h1><p>Switch examples to inspect a recorded run of the C# console app. Each filename opens the code that explains the decision.</p><div class="tabs"><label><input type="radio" name="case" id="case-0" checked><span>Substituted Input</span></label><label><input type="radio" name="case" id="case-1" ><span>Approved Preview</span></label><label><input type="radio" name="case" id="case-2" ><span>Independent Job</span></label><label><input type="radio" name="case" id="case-3" ><span>Compare</span></label><label><input type="radio" name="case" id="case-4" ><span>Word Count</span></label><label><input type="radio" name="case" id="case-5" ><span>Revoked</span></label><label><input type="radio" name="case" id="case-6" ><span>New Grant</span></label><label><input type="radio" name="case" id="case-7" ><span>Timeout</span></label></div><div class="case case-0"><div class="trace"><h3>A Queue Substitutes 99</h3><div class="line "><a href="#immuno">Immuno.cs</a><b>Selection</b><span>Mira chose Preview with [42].</span></div><div class="line "><a href="#catalog">FeatureCatalog.cs</a><b>Shape</b><span>Preview takes 1 text input(s).</span></div><div class="line "><a href="#store">DocumentStore.cs</a><b>Pinned</b><span>Document 42, revision 1.</span></div><div class="line "><a href="#job">Job.cs</a><b>Delivery</b><span>Queue supplied [99].</span></div><div class="line warn"><a href="#job">Job.cs</a><b>Stopped</b><span>The delivered inputs differ from the selection. Nothing was read.</span></div><div class="answer fail">Stopped · (no output)</div></div><p>Mira has account access to both files. Job A was granted only 42. The message names 99, so Begin closes A before the feature sees any text.</p></div><div class="case case-1"><div class="trace"><h3>Mira Chooses One Document</h3><div class="line "><a href="#immuno">Immuno.cs</a><b>Selection</b><span>Mira chose Preview with [42].</span></div><div class="line "><a href="#catalog">FeatureCatalog.cs</a><b>Shape</b><span>Preview takes 1 text input(s).</span></div><div class="line "><a href="#store">DocumentStore.cs</a><b>Pinned</b><span>Document 42, revision 1.</span></div><div class="line "><a href="#job">Job.cs</a><b>Dispatched</b><span>Attempt 1 uses the original selection.</span></div><div class="line "><a href="#job">Job.cs</a><b>Read</b><span>Passed 1 input(s) to Preview.</span></div><div class="line "><a href="#job">Job.cs</a><b>Staged</b><span>Result is private until the final check.</span></div><div class="line "><a href="#job">Job.cs</a><b>Released</b><span>Attempt 1 won the only release.</span></div><div class="answer ">Released · Mira's report</div></div><p>The selected revision and access grant are still current. The result stays private until Publish checks them again.</p></div><div class="case case-2"><div class="trace"><h3>Leo's Independent Job Continues</h3><div class="line "><a href="#immuno">Immuno.cs</a><b>Selection</b><span>Leo chose Preview with [99].</span></div><div class="line "><a href="#catalog">FeatureCatalog.cs</a><b>Shape</b><span>Preview takes 1 text input(s).</span></div><div class="line "><a href="#store">DocumentStore.cs</a><b>Pinned</b><span>Document 99, revision 1.</span></div><div class="line "><a href="#job">Job.cs</a><b>Dispatched</b><span>Attempt 1 uses the original selection.</span></div><div class="line "><a href="#job">Job.cs</a><b>Read</b><span>Passed 1 input(s) to Preview.</span></div><div class="line "><a href="#job">Job.cs</a><b>Staged</b><span>Result is private until the final check.</span></div><div class="line "><a href="#job">Job.cs</a><b>Released</b><span>Attempt 1 won the only release.</span></div><div class="answer ">Released · Team calendar</div></div><p>Job B has its own selection. A failure in job A leaves Leo’s grant untouched.</p></div><div class="case case-3"><div class="trace"><h3>Mira Explicitly Selects Both</h3><div class="line "><a href="#immuno">Immuno.cs</a><b>Selection</b><span>Mira chose Compare with [42, 99].</span></div><div class="line "><a href="#catalog">FeatureCatalog.cs</a><b>Shape</b><span>Compare takes 2 text input(s).</span></div><div class="line "><a href="#store">DocumentStore.cs</a><b>Pinned</b><span>Document 42, revision 1.</span></div><div class="line "><a href="#store">DocumentStore.cs</a><b>Pinned</b><span>Document 99, revision 1.</span></div><div class="line "><a href="#job">Job.cs</a><b>Dispatched</b><span>Attempt 1 uses the original selection.</span></div><div class="line "><a href="#job">Job.cs</a><b>Read</b><span>Passed 2 input(s) to Compare.</span></div><div class="line "><a href="#job">Job.cs</a><b>Staged</b><span>Result is private until the final check.</span></div><div class="line "><a href="#job">Job.cs</a><b>Released</b><span>Attempt 1 won the only release.</span></div><div class="answer ">Released · Mira's report / Team calendar</div></div><p>Compare takes two inputs. Only a new action that explicitly selects both documents can supply both.</p></div><div class="case case-4"><div class="trace"><h3>A Third Feature Inherits the Same Checks</h3><div class="line "><a href="#immuno">Immuno.cs</a><b>Selection</b><span>Mira chose WordCount with [42].</span></div><div class="line "><a href="#catalog">FeatureCatalog.cs</a><b>Shape</b><span>WordCount takes 1 text input(s).</span></div><div class="line "><a href="#store">DocumentStore.cs</a><b>Pinned</b><span>Document 42, revision 1.</span></div><div class="line "><a href="#job">Job.cs</a><b>Dispatched</b><span>Attempt 1 uses the original selection.</span></div><div class="line "><a href="#job">Job.cs</a><b>Read</b><span>Passed 1 input(s) to WordCount.</span></div><div class="line "><a href="#job">Job.cs</a><b>Staged</b><span>Result is private until the final check.</span></div><div class="line "><a href="#job">Job.cs</a><b>Released</b><span>Attempt 1 won the only release.</span></div><div class="answer ">Released · 5</div></div><p>WordCount is discovered in the same class as Preview. There is no platform rule named WordCount.</p></div><div class="case case-5"><div class="trace"><h3>Access Ends Before Release</h3><div class="line "><a href="#immuno">Immuno.cs</a><b>Selection</b><span>Mira chose Preview with [42].</span></div><div class="line "><a href="#catalog">FeatureCatalog.cs</a><b>Shape</b><span>Preview takes 1 text input(s).</span></div><div class="line "><a href="#store">DocumentStore.cs</a><b>Pinned</b><span>Document 42, revision 1.</span></div><div class="line "><a href="#job">Job.cs</a><b>Dispatched</b><span>Attempt 1 uses the original selection.</span></div><div class="line "><a href="#job">Job.cs</a><b>Read</b><span>Passed 1 input(s) to Preview.</span></div><div class="line "><a href="#job">Job.cs</a><b>Staged</b><span>Result is private until the final check.</span></div><div class="line warn"><a href="#job">Job.cs</a><b>Stopped</b><span>The original access grant is no longer active.</span></div><div class="answer fail">Stopped · (no output)</div></div><p>The host revokes Mira’s access after execution and before publication. The staged result is discarded.</p></div><div class="case case-6"><div class="trace"><h3>A Fresh Selection After Re-Grant</h3><div class="line "><a href="#immuno">Immuno.cs</a><b>Selection</b><span>Mira chose Preview with [42].</span></div><div class="line "><a href="#catalog">FeatureCatalog.cs</a><b>Shape</b><span>Preview takes 1 text input(s).</span></div><div class="line "><a href="#store">DocumentStore.cs</a><b>Pinned</b><span>Document 42, revision 1.</span></div><div class="line "><a href="#job">Job.cs</a><b>Dispatched</b><span>Attempt 1 uses the original selection.</span></div><div class="line "><a href="#job">Job.cs</a><b>Read</b><span>Passed 1 input(s) to Preview.</span></div><div class="line "><a href="#job">Job.cs</a><b>Staged</b><span>Result is private until the final check.</span></div><div class="line "><a href="#job">Job.cs</a><b>Released</b><span>Attempt 1 won the only release.</span></div><div class="answer ">Released · Mira's report</div></div><p>After access is granted again, a fresh selection records a new grant. The previous job stays closed.</p></div><div class="case case-7"><div class="trace"><h3>Only the Replacement May Publish</h3><div class="line "><a href="#immuno">Immuno.cs</a><b>Selection</b><span>Mira chose Preview with [42].</span></div><div class="line "><a href="#catalog">FeatureCatalog.cs</a><b>Shape</b><span>Preview takes 1 text input(s).</span></div><div class="line "><a href="#store">DocumentStore.cs</a><b>Pinned</b><span>Document 42, revision 1.</span></div><div class="line "><a href="#job">Job.cs</a><b>Dispatched</b><span>Attempt 1 uses the original selection.</span></div><div class="line "><a href="#job">Job.cs</a><b>Read</b><span>Passed 1 input(s) to Preview.</span></div><div class="line "><a href="#job">Job.cs</a><b>Staged</b><span>Result is private until the final check.</span></div><div class="line warn"><a href="#job">Job.cs</a><b>Retired</b><span>Attempt 1 timed out. Discard its output.</span></div><div class="line "><a href="#job">Job.cs</a><b>Dispatched</b><span>Attempt 2 uses the original selection.</span></div><div class="line warn"><a href="#job">Job.cs</a><b>Ignored</b><span>Stale, foreign or already used attempt.</span></div><div class="line "><a href="#job">Job.cs</a><b>Read</b><span>Passed 1 input(s) to Preview.</span></div><div class="line "><a href="#job">Job.cs</a><b>Staged</b><span>Result is private until the final check.</span></div><div class="line "><a href="#job">Job.cs</a><b>Released</b><span>Attempt 2 won the only release.</span></div><div class="answer ">Released · Mira's report</div></div><p>A simulated timeout retires attempt one. Its late result cannot consume the second attempt’s one allowed publication.</p></div><p class="tiny">These traces are snapshots. To change the inputs or watch the decisions in a debugger, <a href="#run">run the project</a>.</p><footer><a href="#overview">← Previous</a><a class="next" href="#run">Run the Project<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="run"><div class="overline"><span>03</span>Start Here</div><h1>Run the Project</h1><p>Open <strong>Immuno.sln</strong> in Visual Studio with Demo as the startup project. Or open a terminal in the folder containing the solution and run the commands below with the .NET 8 SDK.</p><p class="tiny">If you have only this page, download the source ZIP from the header and extract it first. There are no external packages, API keys or service accounts.</p><h3>1. Build and Run the Tour</h3><pre class="command" tabindex="0"><code>dotnet build Immuno.sln
+dotnet run --project Demo</code></pre><h3>2. Change What Arrived</h3><p>Only the second command changes the delivery. Compare its trace with the first, then give Mira a fresh two-document selection.</p><pre class="command" tabindex="0"><code>dotnet run --project Demo -- pick Mira Preview 42
+dotnet run --project Demo -- pick Mira Preview 42 --deliver 99
+dotnet run --project Demo -- pick Mira Compare 42 99</code></pre><h3>3. Follow a Single Decision in the Debugger</h3><p>Put a breakpoint on the delivery comparison in <strong>Job.Begin</strong>. In the second sample, compare <code>received[0]</code> with <code>plan.Inputs[0].Id</code>. Execution stops before <code>DocumentStore.Read</code>. For the revocation example, step through <code>Job.Publish</code> into <code>DocumentStore.Changed</code>.</p><pre class="command" tabindex="0"><code>dotnet run --project Demo -- revocation
+dotnet run --project Demo -- timeout</code></pre><h3>4. Add a Feature Without a Security Rule</h3><p>Add this method inside <code>Documents</code> in <a href="#documents">Features/Documents.cs</a>. The host already approves that class. On restart, the catalog discovers the method automatically.</p><pre class="command" tabindex="0"><code>public static string Upper(string text) =&gt; text.ToUpperInvariant();</code></pre><pre class="command" tabindex="0"><code>dotnet run --project Demo -- list
+dotnet run --project Demo -- pick Mira Upper 42
+dotnet run --project Demo -- pick Mira Upper 42 --deliver 99</code></pre><p>The first request should return uppercase text. The second should stop without calling Upper. No new switch statement, security annotation or registration is needed.</p><h3>5. Run the Checks</h3><pre class="command" tabindex="0"><code>dotnet run --project Tests</code></pre><details><summary>See the Recorded Test Output</summary><pre class="command" tabindex="0"><code>PASS  Discovers a new feature without registration
+PASS  Selection is copied and input order is preserved
+PASS  Unknown actions, missing inputs, duplicates and extra inputs fail closed
+PASS  An account cannot select someone else's document
+PASS  A substituted ID stops this job before any feature call
+PASS  Reordered queue inputs cannot swap left and right
+PASS  A valid queued request runs exactly once
+PASS  Revocation before reading prevents a feature call
+PASS  Revoking either document withholds a staged comparison
+PASS  Granting access again never reopens an old job
+PASS  A new revision cannot replace the one selected
+PASS  Attempt numbers are not credentials
+PASS  An expired attempt cannot overwrite a fresh result
+PASS  Timeout cannot revive a revoked grant
+PASS  A second timeout stops the job
+PASS  64 competing publishers get one result
+PASS  Feature failures stay local and diagnostics omit document contents
+PASS  Enforcement still works with explanations off
+PASS  An unsupported method stops discovery
+
+19 passed, 0 failed.</code></pre></details><footer><a href="#trace">← Previous</a><a class="next" href="#documents">Documents.cs<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="documents"><div class="overline"><span>04</span>Feature Code</div><h1>What the Feature Author Writes</h1><p>These three methods receive ordinary strings. They have no platform reference and receive no global document store. A method’s name and parameters are enough for discovery.</p><div class="lead">Try adding a fourth public static method that takes one string and returns a string. Rebuild and run the list command. No change to the platform is required.</div><div class="codebox"><div class="codebar"><b>Features/Documents.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,namespace%20Features%3B%0A%0A%2F%2F%20This%20is%20the%20entire%20feature%20layer.%20It%20references%20no%20platform%20code.%0Apublic%20static%20class%20Documents%0A%7B%0A%20%20%20%20public%20static%20string%20Preview(string%20text)%20%3D%3E%0A%20%20%20%20%20%20%20%20text.Split('%5Cr'%2C%20'%5Cn')%5B0%5D%3B%0A%0A%20%20%20%20public%20static%20string%20Compare(string%20left%2C%20string%20right)%20%3D%3E%0A%20%20%20%20%20%20%20%20Preview(left)%20%2B%20%22%20%2F%20%22%20%2B%20Preview(right)%3B%0A%0A%20%20%20%20public%20static%20string%20WordCount(string%20text)%20%3D%3E%0A%20%20%20%20%20%20%20%20text.Split((char%5B%5D%3F)null%2C%20StringSplitOptions.RemoveEmptyEntries).Length.ToString()%3B%0A%7D%0A" download="Documents.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>namespace Features;
+
+<span class="co">// This is the entire feature layer. It references no platform code.</span>
+<span class="kw">public</span> <span class="kw">static</span> <span class="kw">class</span> Documents
+{
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">string</span> Preview(<span class="kw">string</span> text) =&gt;
+        text.Split(<span class="st">'\r'</span>, <span class="st">'\n'</span>)[<span class="num">0</span>];
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">string</span> Compare(<span class="kw">string</span> left, <span class="kw">string</span> right) =&gt;
+        Preview(left) + <span class="st">&quot; / &quot;</span> + Preview(right);
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">string</span> WordCount(<span class="kw">string</span> text) =&gt;
+        text.Split((<span class="kw">char</span>[]?)<span class="kw">null</span>, StringSplitOptions.RemoveEmptyEntries).Length.ToString();
+}</code></pre></div><footer><a href="#run">← Previous</a><a class="next" href="#catalog">FeatureCatalog.cs<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="catalog"><div class="overline"><span>05</span>Platform</div><h1>How a Feature Is Discovered</h1><p>At startup the host names one approved class. The catalog inspects its public static methods once and saves callable delegates. A one-input Preview and a two-input Compare get different input requirements.</p><div class="lead">The signature tells us how many inputs to supply. It cannot tell us which documents the user meant or whether the code is safe. Unexpected signatures and duplicate names fail at startup.</div><div class="codebox"><div class="codebar"><b>Platform/FeatureCatalog.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,using%20System.Reflection%3B%0A%0Anamespace%20Platform%3B%0A%0A%2F%2F%20A%20signature%20tells%20us%20how%20much%20input%20a%20function%20needs.%20It%20grants%20no%20access.%0Ainternal%20sealed%20record%20Feature(string%20Name%2C%20int%20Inputs%2C%20Func%3Cstring%5B%5D%2C%20string%3E%20Run)%3B%0A%0Ainternal%20sealed%20class%20FeatureCatalog%0A%7B%0A%20%20%20%20private%20readonly%20Dictionary%3Cstring%2C%20Feature%3E%20entries%20%3D%20new(StringComparer.OrdinalIgnoreCase)%3B%0A%0A%20%20%20%20public%20IEnumerable%3Cstring%3E%20Names%20%3D%3E%20entries.Keys.Order()%3B%0A%20%20%20%20public%20Feature%3F%20Find(string%20name)%20%3D%3E%20entries.GetValueOrDefault(name)%3B%0A%0A%20%20%20%20%2F%2F%20Only%20inspect%20the%20class%20explicitly%20supplied%20by%20the%20trusted%20host%2C%20once%20at%20startup.%0A%20%20%20%20public%20FeatureCatalog(Type%20approved)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20const%20BindingFlags%20flags%20%3D%20BindingFlags.Public%20%7C%20BindingFlags.Static%20%7C%20BindingFlags.DeclaredOnly%3B%0A%0A%20%20%20%20%20%20%20%20foreach%20(var%20method%20in%20approved.GetMethods(flags))%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20args%20%3D%20method.GetParameters()%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(method.IsGenericMethod%20%7C%7C%20method.IsSpecialName%20%7C%7C%20method.ReturnType%20!%3D%20typeof(string)%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%7C%7C%20args.Length%20is%20%3C%201%20or%20%3E%202%20%7C%7C%20args.Any(p%20%3D%3E%20p.ParameterType%20!%3D%20typeof(string)))%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20throw%20new%20ArgumentException(%24%22Unsupported%20feature%20signature%3A%20%7Bmethod.Name%7D%22)%3B%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20Func%3Cstring%5B%5D%2C%20string%3E%20invoke%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(args.Length%20%3D%3D%201)%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20var%20one%20%3D%20method.CreateDelegate%3CFunc%3Cstring%2C%20string%3E%3E()%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20invoke%20%3D%20values%20%3D%3E%20one(values%5B0%5D)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%20%20else%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20var%20two%20%3D%20method.CreateDelegate%3CFunc%3Cstring%2C%20string%2C%20string%3E%3E()%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20invoke%20%3D%20values%20%3D%3E%20two(values%5B0%5D%2C%20values%5B1%5D)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(!entries.TryAdd(method.Name%2C%20new%20Feature(method.Name%2C%20args.Length%2C%20invoke)))%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20throw%20new%20ArgumentException(%24%22Ambiguous%20feature%20name%3A%20%7Bmethod.Name%7D%22)%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%7D%0A" download="FeatureCatalog.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code><span class="kw">using</span> System.Reflection;
+
+namespace Platform;
+
+<span class="co">// A signature tells us how much input a function needs. It grants no access.</span>
+internal sealed <span class="kw">record</span> Feature(<span class="kw">string</span> Name, <span class="kw">int</span> Inputs, Func&lt;<span class="kw">string</span>[], <span class="kw">string</span>&gt; Run);
+
+internal sealed <span class="kw">class</span> FeatureCatalog
+{
+    <span class="kw">private</span> <span class="kw">readonly</span> Dictionary&lt;<span class="kw">string</span>, Feature&gt; entries = <span class="kw">new</span>(StringComparer.OrdinalIgnoreCase);
+
+    <span class="kw">public</span> IEnumerable&lt;<span class="kw">string</span>&gt; Names =&gt; entries.Keys.Order();
+    <span class="kw">public</span> Feature? Find(<span class="kw">string</span> name) =&gt; entries.GetValueOrDefault(name);
+
+    <span class="co">// Only inspect the class explicitly supplied by the trusted host, once at startup.</span>
+    <span class="kw">public</span> FeatureCatalog(Type approved)
+    {
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+        <span class="kw">foreach</span> (<span class="kw">var</span> method <span class="kw">in</span> approved.GetMethods(flags))
+        {
+            <span class="kw">var</span> args = method.GetParameters();
+            <span class="kw">if</span> (method.IsGenericMethod || method.IsSpecialName || method.ReturnType != typeof(<span class="kw">string</span>)
+                || args.Length is &lt; <span class="num">1</span> or &gt; <span class="num">2</span> || args.Any(p =&gt; p.ParameterType != typeof(<span class="kw">string</span>)))
+                <span class="kw">throw</span> <span class="kw">new</span> ArgumentException(<span class="st">$&quot;Unsupported feature signature: {method.Name}&quot;</span>);
+
+            Func&lt;<span class="kw">string</span>[], <span class="kw">string</span>&gt; invoke;
+            <span class="kw">if</span> (args.Length == <span class="num">1</span>)
+            {
+                <span class="kw">var</span> one = method.CreateDelegate&lt;Func&lt;<span class="kw">string</span>, <span class="kw">string</span>&gt;&gt;();
+                invoke = values =&gt; one(values[<span class="num">0</span>]);
+            }
+            <span class="kw">else</span>
+            {
+                <span class="kw">var</span> two = method.CreateDelegate&lt;Func&lt;<span class="kw">string</span>, <span class="kw">string</span>, <span class="kw">string</span>&gt;&gt;();
+                invoke = values =&gt; two(values[<span class="num">0</span>], values[<span class="num">1</span>]);
+            }
+
+            <span class="kw">if</span> (!entries.TryAdd(method.Name, <span class="kw">new</span> Feature(method.Name, args.Length, invoke)))
+                <span class="kw">throw</span> <span class="kw">new</span> ArgumentException(<span class="st">$&quot;Ambiguous feature name: {method.Name}&quot;</span>);
+        }
+    }
+}</code></pre></div><footer><a href="#documents">← Previous</a><a class="next" href="#immuno">Immuno.cs<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="immuno"><div class="overline"><span>06</span>Platform</div><h1>Where the Platform Learns Intent</h1><p>Select is the handoff from a trusted application. It copies the user’s chosen IDs, looks up the action, verifies its input count and records the current access grant and revision of each document.</p><div class="lead">Look for new Plan near the bottom. A queue may report which inputs arrived. It cannot rewrite this plan.</div><div class="codebox"><div class="codebar"><b>Platform/Immuno.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,namespace%20Platform%3B%0A%0A%2F%2F%20Only%20the%20trusted%20application%20host%20gets%20an%20Immuno%20instance.%20The%20feature%20library%20gets%20text.%0Apublic%20sealed%20class%20Immuno%0A%7B%0A%20%20%20%20private%20readonly%20FeatureCatalog%20catalog%3B%0A%20%20%20%20private%20readonly%20bool%20explain%3B%0A%0A%20%20%20%20public%20DocumentStore%20Store%20%7B%20get%3B%20%7D%20%3D%20new()%3B%0A%20%20%20%20public%20IEnumerable%3Cstring%3E%20Actions%20%3D%3E%20catalog.Names%3B%0A%0A%20%20%20%20public%20Immuno(Type%20approvedFeatures%2C%20bool%20explain%20%3D%20false)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20catalog%20%3D%20new%20FeatureCatalog(approvedFeatures)%3B%0A%20%20%20%20%20%20%20%20this.explain%20%3D%20explain%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20%2F%2F%20TRUST%20BOUNDARY.%20The%20host%20supplies%20an%20authenticated%20user%20and%20a%20confirmed%0A%20%20%20%20%2F%2F%20selection.%20Never%20fill%20these%20from%20an%20unverified%20client%20or%20queued%20message.%0A%20%20%20%20public%20Job%20Select(string%20user%2C%20string%20action%2C%20params%20int%5B%5D%20picked)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20var%20history%20%3D%20explain%20%3F%20new%20List%3CObservation%3E()%20%3A%20null%3B%0A%20%20%20%20%20%20%20%20var%20ids%20%3D%20picked.ToArray()%3B%20%2F%2F%20The%20caller%20cannot%20edit%20this%20job's%20choice%20later.%0A%20%20%20%20%20%20%20%20history%3F.Add(new(%22Immuno%22%2C%20%22Selection%22%2C%20%24%22%7Buser%7D%20chose%20%7Baction%7D%20with%20%5B%7Bstring.Join(%22%2C%20%22%2C%20ids)%7D%5D.%22))%3B%0A%0A%20%20%20%20%20%20%20%20Job%20Reject(string%20reason)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20history%3F.Add(new(%22Immuno%22%2C%20%22Stopped%22%2C%20reason))%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20new%20Job(Store%2C%20null%2C%20history)%3B%0A%20%20%20%20%20%20%20%20%7D%0A%0A%20%20%20%20%20%20%20%20var%20feature%20%3D%20catalog.Find(action)%3B%0A%20%20%20%20%20%20%20%20if%20(feature%20is%20null)%20return%20Reject(%22No%20approved%20feature%20has%20that%20name.%22)%3B%0A%0A%20%20%20%20%20%20%20%20history%3F.Add(new(%22FeatureCatalog%22%2C%20%22Shape%22%2C%20%24%22%7Bfeature.Name%7D%20takes%20%7Bfeature.Inputs%7D%20text%20input(s).%22))%3B%0A%20%20%20%20%20%20%20%20if%20(ids.Length%20!%3D%20feature.Inputs%20%7C%7C%20ids.Distinct().Count()%20!%3D%20ids.Length)%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20Reject(%22Choose%20exactly%20one%20different%20document%20per%20input.%22)%3B%0A%0A%20%20%20%20%20%20%20%20lock%20(Store.Gate)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20inputs%20%3D%20new%20Selection%5Bids.Length%5D%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20for%20(int%20i%20%3D%200%3B%20i%20%3C%20ids.Length%3B%20i%2B%2B)%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20var%20pin%20%3D%20Store.Pin(user%2C%20ids%5Bi%5D)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20if%20(pin%20is%20null)%20return%20Reject(%22At%20least%20one%20selection%20is%20unavailable%20to%20this%20user.%22)%3B%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20inputs%5Bi%5D%20%3D%20pin%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20history%3F.Add(new(%22DocumentStore%22%2C%20%22Pinned%22%2C%20%24%22Document%20%7Bpin.Id%7D%2C%20revision%20%7Bpin.Revision%7D.%22))%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20new%20Job(Store%2C%20new%20Plan(user%2C%20feature%2C%20inputs)%2C%20history)%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%7D%0A%0A%2F%2F%20This%20private%20job%20plan%20stays%20in%20the%20platform.%20A%20queue%20cannot%20replace%20it.%0Ainternal%20sealed%20record%20Plan(string%20User%2C%20Feature%20Feature%2C%20Selection%5B%5D%20Inputs)%3B%0A" download="Immuno.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>namespace Platform;
+
+<span class="co">// Only the trusted application host gets an Immuno instance. The feature library gets text.</span>
+<span class="kw">public</span> sealed <span class="kw">class</span> Immuno
+{
+    <span class="kw">private</span> <span class="kw">readonly</span> FeatureCatalog catalog;
+    <span class="kw">private</span> <span class="kw">readonly</span> <span class="kw">bool</span> explain;
+
+    <span class="kw">public</span> DocumentStore Store { get; } = <span class="kw">new</span>();
+    <span class="kw">public</span> IEnumerable&lt;<span class="kw">string</span>&gt; Actions =&gt; catalog.Names;
+
+    <span class="kw">public</span> Immuno(Type approvedFeatures, <span class="kw">bool</span> explain = <span class="kw">false</span>)
+    {
+        catalog = <span class="kw">new</span> FeatureCatalog(approvedFeatures);
+        this.explain = explain;
+    }
+
+    <span class="co">// TRUST BOUNDARY. The host supplies an authenticated user and a confirmed</span>
+    <span class="co">// selection. Never fill these from an unverified client or queued message.</span>
+    <span class="kw">public</span> Job Select(<span class="kw">string</span> user, <span class="kw">string</span> action, params <span class="kw">int</span>[] picked)
+    {
+        <span class="kw">var</span> history = explain ? <span class="kw">new</span> List&lt;Observation&gt;() : <span class="kw">null</span>;
+        <span class="kw">var</span> ids = picked.ToArray(); <span class="co">// The caller cannot edit this job's choice later.</span>
+        history?.Add(<span class="kw">new</span>(<span class="st">&quot;Immuno&quot;</span>, <span class="st">&quot;Selection&quot;</span>, <span class="st">$&quot;{user} chose {action} with [{string.Join(&quot;</span>, <span class="st">&quot;, ids)}].&quot;</span>));
+
+        Job Reject(<span class="kw">string</span> reason)
+        {
+            history?.Add(<span class="kw">new</span>(<span class="st">&quot;Immuno&quot;</span>, <span class="st">&quot;Stopped&quot;</span>, reason));
+            <span class="kw">return</span> <span class="kw">new</span> Job(Store, <span class="kw">null</span>, history);
+        }
+
+        <span class="kw">var</span> feature = catalog.Find(action);
+        <span class="kw">if</span> (feature is <span class="kw">null</span>) <span class="kw">return</span> Reject(<span class="st">&quot;No approved feature has that name.&quot;</span>);
+
+        history?.Add(<span class="kw">new</span>(<span class="st">&quot;FeatureCatalog&quot;</span>, <span class="st">&quot;Shape&quot;</span>, <span class="st">$&quot;{feature.Name} takes {feature.Inputs} text input(s).&quot;</span>));
+        <span class="kw">if</span> (ids.Length != feature.Inputs || ids.Distinct().Count() != ids.Length)
+            <span class="kw">return</span> Reject(<span class="st">&quot;Choose exactly one different document per input.&quot;</span>);
+
+        lock (Store.Gate)
+        {
+            <span class="kw">var</span> inputs = <span class="kw">new</span> Selection[ids.Length];
+            for (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; ids.Length; i++)
+            {
+                <span class="kw">var</span> pin = Store.Pin(user, ids[i]);
+                <span class="kw">if</span> (pin is <span class="kw">null</span>) <span class="kw">return</span> Reject(<span class="st">&quot;At least one selection is unavailable to this user.&quot;</span>);
+
+                inputs[i] = pin;
+                history?.Add(<span class="kw">new</span>(<span class="st">&quot;DocumentStore&quot;</span>, <span class="st">&quot;Pinned&quot;</span>, <span class="st">$&quot;Document {pin.Id}, revision {pin.Revision}.&quot;</span>));
+            }
+
+            <span class="kw">return</span> <span class="kw">new</span> Job(Store, <span class="kw">new</span> Plan(user, feature, inputs), history);
+        }
+    }
+}
+
+<span class="co">// This private job plan stays in the platform. A queue cannot replace it.</span>
+internal sealed <span class="kw">record</span> Plan(<span class="kw">string</span> User, Feature Feature, Selection[] Inputs);</code></pre></div><footer><a href="#catalog">← Previous</a><a class="next" href="#store">DocumentStore.cs<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="store"><div class="overline"><span>07</span>Platform</div><h1>Who Owns Access and Revisions?</h1><p>The store owns the document text and the grant for each user and document pair. A new save increments the revision. A grant after revocation gets a new number.</p><div class="lead">Compare Pin with Changed. Even if access is restored before the next check, the old grant has ended. That old job must stay closed.</div><div class="codebox"><div class="codebar"><b>Platform/DocumentStore.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,namespace%20Platform%3B%0A%0A%2F%2F%20Keep%20the%20choice%2C%20not%20a%20copy%20of%20the%20contents.%20The%20grant%20identifies%20one%0A%2F%2F%20uninterrupted%20period%20of%20access.%20Re-granting%20access%20creates%20a%20new%20grant.%0Ainternal%20sealed%20record%20Selection(int%20Id%2C%20int%20Revision%2C%20long%20Grant)%3B%0A%0Apublic%20sealed%20class%20DocumentStore%0A%7B%0A%20%20%20%20private%20sealed%20record%20Document(int%20Revision%2C%20string%20Text)%3B%0A%0A%20%20%20%20private%20readonly%20Dictionary%3Cint%2C%20Document%3E%20documents%20%3D%20new()%3B%0A%20%20%20%20private%20readonly%20Dictionary%3C(string%20User%2C%20int%20Id)%2C%20long%3E%20grants%20%3D%20new()%3B%0A%20%20%20%20private%20long%20nextGrant%3B%0A%0A%20%20%20%20%2F%2F%20This%20small%2C%20single-process%20example%20orders%20access%20changes%20and%20release%0A%20%20%20%20%2F%2F%20decisions%20with%20one%20lock.%20Feature%20code%20never%20runs%20under%20the%20lock.%0A%20%20%20%20internal%20object%20Gate%20%7B%20get%3B%20%7D%20%3D%20new()%3B%0A%0A%20%20%20%20public%20void%20Save(int%20id%2C%20string%20text)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20lock%20(Gate)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20int%20revision%20%3D%20documents.TryGetValue(id%2C%20out%20var%20old)%20%3F%20old.Revision%20%2B%201%20%3A%201%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20documents%5Bid%5D%20%3D%20new%20Document(revision%2C%20text)%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20void%20Grant(string%20user%2C%20int%20id)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20lock%20(Gate)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(!documents.ContainsKey(id))%20throw%20new%20ArgumentException(%22Unknown%20document.%22)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(!grants.ContainsKey((user%2C%20id)))%20grants.Add((user%2C%20id)%2C%20%2B%2BnextGrant)%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20void%20Revoke(string%20user%2C%20int%20id)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20lock%20(Gate)%20grants.Remove((user%2C%20id))%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20%2F%2F%20Internal%20operations%20below%20are%20called%20while%20holding%20Gate.%0A%20%20%20%20internal%20Selection%3F%20Pin(string%20user%2C%20int%20id)%20%3D%3E%0A%20%20%20%20%20%20%20%20grants.TryGetValue((user%2C%20id)%2C%20out%20long%20grant)%0A%20%20%20%20%20%20%20%20%20%20%20%20%3F%20new%20Selection(id%2C%20documents%5Bid%5D.Revision%2C%20grant)%0A%20%20%20%20%20%20%20%20%20%20%20%20%3A%20null%3B%0A%0A%20%20%20%20internal%20string%3F%20Changed(string%20user%2C%20Selection%5B%5D%20inputs)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20foreach%20(var%20input%20in%20inputs)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(!grants.TryGetValue((user%2C%20input.Id)%2C%20out%20long%20grant)%20%7C%7C%20grant%20!%3D%20input.Grant)%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20return%20%22The%20original%20access%20grant%20is%20no%20longer%20active.%22%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(documents%5Binput.Id%5D.Revision%20!%3D%20input.Revision)%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20return%20%22The%20selected%20document%20has%20a%20different%20revision.%22%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20return%20null%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20%2F%2F%20Only%20trusted%2C%20pinned%20inputs%20can%20reach%20this%20method.%0A%20%20%20%20internal%20string%5B%5D%20Read(Selection%5B%5D%20inputs)%20%3D%3E%0A%20%20%20%20%20%20%20%20Array.ConvertAll(inputs%2C%20input%20%3D%3E%20documents%5Binput.Id%5D.Text)%3B%0A%7D%0A" download="DocumentStore.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>namespace Platform;
+
+<span class="co">// Keep the choice, not a copy of the contents. The grant identifies one</span>
+<span class="co">// uninterrupted period of access. Re-granting access creates a new grant.</span>
+internal sealed <span class="kw">record</span> Selection(<span class="kw">int</span> Id, <span class="kw">int</span> Revision, long Grant);
+
+<span class="kw">public</span> sealed <span class="kw">class</span> DocumentStore
+{
+    <span class="kw">private</span> sealed <span class="kw">record</span> Document(<span class="kw">int</span> Revision, <span class="kw">string</span> Text);
+
+    <span class="kw">private</span> <span class="kw">readonly</span> Dictionary&lt;<span class="kw">int</span>, Document&gt; documents = <span class="kw">new</span>();
+    <span class="kw">private</span> <span class="kw">readonly</span> Dictionary&lt;(<span class="kw">string</span> User, <span class="kw">int</span> Id), long&gt; grants = <span class="kw">new</span>();
+    <span class="kw">private</span> long nextGrant;
+
+    <span class="co">// This small, single-process example orders access changes and release</span>
+    <span class="co">// decisions with one lock. Feature code never runs under the lock.</span>
+    internal <span class="kw">object</span> Gate { get; } = <span class="kw">new</span>();
+
+    <span class="kw">public</span> <span class="kw">void</span> Save(<span class="kw">int</span> id, <span class="kw">string</span> text)
+    {
+        lock (Gate)
+        {
+            <span class="kw">int</span> revision = documents.TryGetValue(id, out <span class="kw">var</span> old) ? old.Revision + <span class="num">1</span> : <span class="num">1</span>;
+            documents[id] = <span class="kw">new</span> Document(revision, text);
+        }
+    }
+
+    <span class="kw">public</span> <span class="kw">void</span> Grant(<span class="kw">string</span> user, <span class="kw">int</span> id)
+    {
+        lock (Gate)
+        {
+            <span class="kw">if</span> (!documents.ContainsKey(id)) <span class="kw">throw</span> <span class="kw">new</span> ArgumentException(<span class="st">&quot;Unknown document.&quot;</span>);
+            <span class="kw">if</span> (!grants.ContainsKey((user, id))) grants.Add((user, id), ++nextGrant);
+        }
+    }
+
+    <span class="kw">public</span> <span class="kw">void</span> Revoke(<span class="kw">string</span> user, <span class="kw">int</span> id)
+    {
+        lock (Gate) grants.Remove((user, id));
+    }
+
+    <span class="co">// Internal operations below are called while holding Gate.</span>
+    internal Selection? Pin(<span class="kw">string</span> user, <span class="kw">int</span> id) =&gt;
+        grants.TryGetValue((user, id), out long grant)
+            ? <span class="kw">new</span> Selection(id, documents[id].Revision, grant)
+            : <span class="kw">null</span>;
+
+    internal <span class="kw">string</span>? Changed(<span class="kw">string</span> user, Selection[] inputs)
+    {
+        <span class="kw">foreach</span> (<span class="kw">var</span> input <span class="kw">in</span> inputs)
+        {
+            <span class="kw">if</span> (!grants.TryGetValue((user, input.Id), out long grant) || grant != input.Grant)
+                <span class="kw">return</span> <span class="st">&quot;The original access grant is no longer active.&quot;</span>;
+            <span class="kw">if</span> (documents[input.Id].Revision != input.Revision)
+                <span class="kw">return</span> <span class="st">&quot;The selected document has a different revision.&quot;</span>;
+        }
+        <span class="kw">return</span> <span class="kw">null</span>;
+    }
+
+    <span class="co">// Only trusted, pinned inputs can reach this method.</span>
+    internal <span class="kw">string</span>[] Read(Selection[] inputs) =&gt;
+        Array.ConvertAll(inputs, input =&gt; documents[input.Id].Text);
+}</code></pre></div><footer><a href="#immuno">← Previous</a><a class="next" href="#job">Job.cs<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="job"><div class="overline"><span>08</span>Platform</div><h1>Where the Platform Acts</h1><p>Begin compares a queue message with the selected IDs in order. Execute reads the trusted inputs and runs the feature outside the lock. Publish rechecks rights and commits once. OnTimeout permits one replacement.</p><div class="lead">Start with Run, then read Begin, Execute and Publish. The object returned by Issue identifies the current attempt. If the previous attempt returns late, IsCurrent refuses its result.</div><div class="codebox"><div class="codebar"><b>Platform/Job.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,namespace%20Platform%3B%0A%0A%2F%2F%20One%20user's%20selection%2C%20one%20action%2C%20at%20most%20one%20released%20result.%0A%2F%2F%20The%20caller%20is%20the%20trusted%20host.%20Features%20never%20receive%20this%20object.%0Apublic%20sealed%20class%20Job%0A%7B%0A%20%20%20%20private%20readonly%20DocumentStore%20store%3B%0A%20%20%20%20private%20readonly%20Plan%3F%20plan%3B%0A%20%20%20%20private%20readonly%20List%3CObservation%3E%3F%20history%3B%0A%20%20%20%20private%20JobState%20state%3B%0A%20%20%20%20private%20Attempt%3F%20active%3B%0A%20%20%20%20private%20string%3F%20staged%3B%0A%0A%20%20%20%20internal%20Job(DocumentStore%20store%2C%20Plan%3F%20plan%2C%20List%3CObservation%3E%3F%20history)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20this.store%20%3D%20store%3B%0A%20%20%20%20%20%20%20%20this.plan%20%3D%20plan%3B%0A%20%20%20%20%20%20%20%20this.history%20%3D%20history%3B%0A%20%20%20%20%20%20%20%20state%20%3D%20plan%20is%20null%20%3F%20JobState.Stopped%20%3A%20JobState.Ready%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20JobState%20State%20%7B%20get%20%7B%20lock%20(store.Gate)%20return%20state%3B%20%7D%20%7D%0A%20%20%20%20public%20Observation%5B%5D%20History%20%7B%20get%20%7B%20lock%20(store.Gate)%20return%20history%3F.ToArray()%20%3F%3F%20%5B%5D%3B%20%7D%20%7D%0A%0A%20%20%20%20%2F%2F%20The%20ordinary%20path%20needs%20no%20queue%2C%20special%20feature%20hooks%20or%20model%20call.%0A%20%20%20%20public%20string%3F%20Run()%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20var%20attempt%20%3D%20Dispatch()%3B%0A%20%20%20%20%20%20%20%20return%20attempt%20is%20not%20null%20%26%26%20Execute(attempt)%20%3F%20Publish(attempt)%20%3A%20null%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20Attempt%3F%20Dispatch()%20%3D%3E%20Begin(null)%3B%0A%0A%20%20%20%20%2F%2F%20Optional%20simulated%20queue.%20A%20message%20can%20name%20inputs%20but%20never%20grant%20them.%0A%20%20%20%20public%20Attempt%3F%20Deliver(params%20int%5B%5D%20ids)%20%3D%3E%20Begin(ids.ToArray())%3B%0A%0A%20%20%20%20private%20Attempt%3F%20Begin(int%5B%5D%3F%20received)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20lock%20(store.Gate)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(state%20!%3D%20JobState.Ready%20%7C%7C%20plan%20is%20null)%20return%20null%3B%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20%2F%2F%20Require%20exact%20identity%20AND%20order.%20Read%20later%20from%20the%20trusted%20plan%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%2F%2F%20never%20from%20the%20message%2C%20even%20after%20a%20successful%20comparison.%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(received%20is%20not%20null%20%26%26%20!received.SequenceEqual(plan.Inputs.Select(i%20%3D%3E%20i.Id)))%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20history%3F.Add(new(%22Job%22%2C%20%22Delivery%22%2C%20%24%22Queue%20supplied%20%5B%7Bstring.Join(%22%2C%20%22%2C%20received.Take(3))%7D%5D.%22))%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20Stop(%22The%20delivered%20inputs%20differ%20from%20the%20selection.%20Nothing%20was%20read.%22)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20return%20null%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20Issue(1)%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%0A%20%20%20%20%2F%2F%20The%20trusted%20supervisor%20calls%20this%20on%20a%20missing%20response.%20Allow%20one%20replacement.%0A%20%20%20%20public%20Attempt%3F%20OnTimeout(Attempt%20lost)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20lock%20(store.Gate)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(!IsCurrent(lost))%20return%20null%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(lost.Number%20%3E%3D%202)%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20Stop(%22Retry%20budget%20exhausted.%22)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20return%20null%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20history%3F.Add(new(%22Job%22%2C%20%22Retired%22%2C%20%22Attempt%201%20timed%20out.%20Discard%20its%20output.%22))%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20Issue(2)%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%0A%20%20%20%20private%20Attempt%3F%20Issue(int%20number)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20if%20(!StillAllowed())%20return%20null%3B%0A%20%20%20%20%20%20%20%20staged%20%3D%20null%3B%0A%20%20%20%20%20%20%20%20active%20%3D%20new%20Attempt(number)%3B%0A%20%20%20%20%20%20%20%20state%20%3D%20JobState.Dispatched%3B%0A%20%20%20%20%20%20%20%20history%3F.Add(new(%22Job%22%2C%20%22Dispatched%22%2C%20%24%22Attempt%20%7Bnumber%7D%20uses%20the%20original%20selection.%22))%3B%0A%20%20%20%20%20%20%20%20return%20active%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20bool%20Execute(Attempt%20attempt)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20string%5B%5D%20text%3B%0A%20%20%20%20%20%20%20%20lock%20(store.Gate)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(!IsCurrent(attempt)%20%7C%7C%20state%20!%3D%20JobState.Dispatched%20%7C%7C%20!StillAllowed())%20return%20false%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20text%20%3D%20store.Read(plan!.Inputs)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20state%20%3D%20JobState.Running%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20history%3F.Add(new(%22Job%22%2C%20%22Read%22%2C%20%24%22Passed%20%7Btext.Length%7D%20input(s)%20to%20%7Bplan.Feature.Name%7D.%22))%3B%0A%20%20%20%20%20%20%20%20%7D%0A%0A%20%20%20%20%20%20%20%20%2F%2F%20Slow%20work%20must%20not%20stop%20another%20job%20or%20prevent%20a%20revocation.%0A%20%20%20%20%20%20%20%20string%20result%3B%0A%20%20%20%20%20%20%20%20try%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20result%20%3D%20plan!.Feature.Run(text)%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20catch%20(Exception)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20lock%20(store.Gate)%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20if%20(IsCurrent(attempt))%20Stop(%22Feature%20failed.%20No%20result%20released.%22)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20false%3B%0A%20%20%20%20%20%20%20%20%7D%0A%0A%20%20%20%20%20%20%20%20lock%20(store.Gate)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(!IsCurrent(attempt))%20return%20false%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(result%20is%20null)%0A%20%20%20%20%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20Stop(%22Feature%20returned%20no%20result.%22)%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20return%20false%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%20%20staged%20%3D%20result%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20state%20%3D%20JobState.Staged%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20history%3F.Add(new(%22Job%22%2C%20%22Staged%22%2C%20%22Result%20is%20private%20until%20the%20final%20check.%22))%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20true%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20string%3F%20Publish(Attempt%20attempt)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%2F%2F%20Revoke%2C%20Save%2C%20OnTimeout%20and%20Publish%20all%20use%20the%20same%20lock.%20A%20pending%0A%20%20%20%20%20%20%20%20%2F%2F%20result%20cannot%20slip%20through%20between%20this%20check%20and%20the%20state%20change.%0A%20%20%20%20%20%20%20%20lock%20(store.Gate)%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20(!IsCurrent(attempt)%20%7C%7C%20state%20!%3D%20JobState.Staged%20%7C%7C%20!StillAllowed())%20return%20null%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20var%20output%20%3D%20staged%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20state%20%3D%20JobState.Released%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20active%20%3D%20null%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20staged%20%3D%20null%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20history%3F.Add(new(%22Job%22%2C%20%22Released%22%2C%20%24%22Attempt%20%7Battempt.Number%7D%20won%20the%20only%20release.%22))%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20output%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%0A%20%20%20%20private%20bool%20IsCurrent(Attempt%20attempt)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20if%20(active%20is%20not%20null%20%26%26%20ReferenceEquals(attempt%2C%20active))%20return%20true%3B%0A%20%20%20%20%20%20%20%20if%20(history%20is%20%7B%20Count%3A%20%3C%2024%20%7D)%0A%20%20%20%20%20%20%20%20%20%20%20%20history.Add(new(%22Job%22%2C%20%22Ignored%22%2C%20%22Stale%2C%20foreign%20or%20already%20used%20attempt.%22))%3B%0A%20%20%20%20%20%20%20%20return%20false%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20private%20bool%20StillAllowed()%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20var%20reason%20%3D%20store.Changed(plan!.User%2C%20plan.Inputs)%3B%0A%20%20%20%20%20%20%20%20if%20(reason%20is%20null)%20return%20true%3B%0A%20%20%20%20%20%20%20%20Stop(reason)%3B%0A%20%20%20%20%20%20%20%20return%20false%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20private%20void%20Stop(string%20reason)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20state%20%3D%20JobState.Stopped%3B%0A%20%20%20%20%20%20%20%20staged%20%3D%20null%3B%0A%20%20%20%20%20%20%20%20active%20%3D%20null%3B%0A%20%20%20%20%20%20%20%20history%3F.Add(new(%22Job%22%2C%20%22Stopped%22%2C%20reason))%3B%0A%20%20%20%20%7D%0A%7D%0A" download="Job.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>namespace Platform;
+
+<span class="co">// One user's selection, one action, at most one released result.</span>
+<span class="co">// The caller is the trusted host. Features never receive this object.</span>
+<span class="kw">public</span> sealed <span class="kw">class</span> Job
+{
+    <span class="kw">private</span> <span class="kw">readonly</span> DocumentStore store;
+    <span class="kw">private</span> <span class="kw">readonly</span> Plan? plan;
+    <span class="kw">private</span> <span class="kw">readonly</span> List&lt;Observation&gt;? history;
+    <span class="kw">private</span> JobState state;
+    <span class="kw">private</span> Attempt? active;
+    <span class="kw">private</span> <span class="kw">string</span>? staged;
+
+    internal Job(DocumentStore store, Plan? plan, List&lt;Observation&gt;? history)
+    {
+        this.store = store;
+        this.plan = plan;
+        this.history = history;
+        state = plan is <span class="kw">null</span> ? JobState.Stopped : JobState.Ready;
+    }
+
+    <span class="kw">public</span> JobState State { get { lock (store.Gate) <span class="kw">return</span> state; } }
+    <span class="kw">public</span> Observation[] History { get { lock (store.Gate) <span class="kw">return</span> history?.ToArray() ?? []; } }
+
+    <span class="co">// The ordinary path needs no queue, special feature hooks or model call.</span>
+    <span class="kw">public</span> <span class="kw">string</span>? Run()
+    {
+        <span class="kw">var</span> attempt = Dispatch();
+        <span class="kw">return</span> attempt is not <span class="kw">null</span> &amp;&amp; Execute(attempt) ? Publish(attempt) : <span class="kw">null</span>;
+    }
+
+    <span class="kw">public</span> Attempt? Dispatch() =&gt; Begin(<span class="kw">null</span>);
+
+    <span class="co">// Optional simulated queue. A message can name inputs but never grant them.</span>
+    <span class="kw">public</span> Attempt? Deliver(params <span class="kw">int</span>[] ids) =&gt; Begin(ids.ToArray());
+
+    <span class="kw">private</span> Attempt? Begin(<span class="kw">int</span>[]? received)
+    {
+        lock (store.Gate)
+        {
+            <span class="kw">if</span> (state != JobState.Ready || plan is <span class="kw">null</span>) <span class="kw">return</span> <span class="kw">null</span>;
+
+            <span class="co">// Require exact identity AND order. Read later from the trusted plan,</span>
+            <span class="co">// never from the message, even after a successful comparison.</span>
+            <span class="kw">if</span> (received is not <span class="kw">null</span> &amp;&amp; !received.SequenceEqual(plan.Inputs.Select(i =&gt; i.Id)))
+            {
+                history?.Add(<span class="kw">new</span>(<span class="st">&quot;Job&quot;</span>, <span class="st">&quot;Delivery&quot;</span>, <span class="st">$&quot;Queue supplied [{string.Join(&quot;</span>, <span class="st">&quot;, received.Take(3))}].&quot;</span>));
+                Stop(<span class="st">&quot;The delivered inputs differ from the selection. Nothing was read.&quot;</span>);
+                <span class="kw">return</span> <span class="kw">null</span>;
+            }
+
+            <span class="kw">return</span> Issue(<span class="num">1</span>);
+        }
+    }
+
+    <span class="co">// The trusted supervisor calls this on a missing response. Allow one replacement.</span>
+    <span class="kw">public</span> Attempt? OnTimeout(Attempt lost)
+    {
+        lock (store.Gate)
+        {
+            <span class="kw">if</span> (!IsCurrent(lost)) <span class="kw">return</span> <span class="kw">null</span>;
+            <span class="kw">if</span> (lost.Number &gt;= <span class="num">2</span>)
+            {
+                Stop(<span class="st">&quot;Retry budget exhausted.&quot;</span>);
+                <span class="kw">return</span> <span class="kw">null</span>;
+            }
+
+            history?.Add(<span class="kw">new</span>(<span class="st">&quot;Job&quot;</span>, <span class="st">&quot;Retired&quot;</span>, <span class="st">&quot;Attempt 1 timed out. Discard its output.&quot;</span>));
+            <span class="kw">return</span> Issue(<span class="num">2</span>);
+        }
+    }
+
+    <span class="kw">private</span> Attempt? Issue(<span class="kw">int</span> number)
+    {
+        <span class="kw">if</span> (!StillAllowed()) <span class="kw">return</span> <span class="kw">null</span>;
+        staged = <span class="kw">null</span>;
+        active = <span class="kw">new</span> Attempt(number);
+        state = JobState.Dispatched;
+        history?.Add(<span class="kw">new</span>(<span class="st">&quot;Job&quot;</span>, <span class="st">&quot;Dispatched&quot;</span>, <span class="st">$&quot;Attempt {number} uses the original selection.&quot;</span>));
+        <span class="kw">return</span> active;
+    }
+
+    <span class="kw">public</span> <span class="kw">bool</span> Execute(Attempt attempt)
+    {
+        <span class="kw">string</span>[] text;
+        lock (store.Gate)
+        {
+            <span class="kw">if</span> (!IsCurrent(attempt) || state != JobState.Dispatched || !StillAllowed()) <span class="kw">return</span> <span class="kw">false</span>;
+            text = store.Read(plan!.Inputs);
+            state = JobState.Running;
+            history?.Add(<span class="kw">new</span>(<span class="st">&quot;Job&quot;</span>, <span class="st">&quot;Read&quot;</span>, <span class="st">$&quot;Passed {text.Length} input(s) to {plan.Feature.Name}.&quot;</span>));
+        }
+
+        <span class="co">// Slow work must not stop another job or prevent a revocation.</span>
+        <span class="kw">string</span> result;
+        <span class="kw">try</span>
+        {
+            result = plan!.Feature.Run(text);
+        }
+        <span class="kw">catch</span> (Exception)
+        {
+            lock (store.Gate)
+            {
+                <span class="kw">if</span> (IsCurrent(attempt)) Stop(<span class="st">&quot;Feature failed. No result released.&quot;</span>);
+            }
+            <span class="kw">return</span> <span class="kw">false</span>;
+        }
+
+        lock (store.Gate)
+        {
+            <span class="kw">if</span> (!IsCurrent(attempt)) <span class="kw">return</span> <span class="kw">false</span>;
+            <span class="kw">if</span> (result is <span class="kw">null</span>)
+            {
+                Stop(<span class="st">&quot;Feature returned no result.&quot;</span>);
+                <span class="kw">return</span> <span class="kw">false</span>;
+            }
+            staged = result;
+            state = JobState.Staged;
+            history?.Add(<span class="kw">new</span>(<span class="st">&quot;Job&quot;</span>, <span class="st">&quot;Staged&quot;</span>, <span class="st">&quot;Result is private until the final check.&quot;</span>));
+            <span class="kw">return</span> <span class="kw">true</span>;
+        }
+    }
+
+    <span class="kw">public</span> <span class="kw">string</span>? Publish(Attempt attempt)
+    {
+        <span class="co">// Revoke, Save, OnTimeout and Publish all use the same lock. A pending</span>
+        <span class="co">// result cannot slip through between this check and the state change.</span>
+        lock (store.Gate)
+        {
+            <span class="kw">if</span> (!IsCurrent(attempt) || state != JobState.Staged || !StillAllowed()) <span class="kw">return</span> <span class="kw">null</span>;
+            <span class="kw">var</span> output = staged;
+            state = JobState.Released;
+            active = <span class="kw">null</span>;
+            staged = <span class="kw">null</span>;
+            history?.Add(<span class="kw">new</span>(<span class="st">&quot;Job&quot;</span>, <span class="st">&quot;Released&quot;</span>, <span class="st">$&quot;Attempt {attempt.Number} won the only release.&quot;</span>));
+            <span class="kw">return</span> output;
+        }
+    }
+
+    <span class="kw">private</span> <span class="kw">bool</span> IsCurrent(Attempt attempt)
+    {
+        <span class="kw">if</span> (active is not <span class="kw">null</span> &amp;&amp; ReferenceEquals(attempt, active)) <span class="kw">return</span> <span class="kw">true</span>;
+        <span class="kw">if</span> (history is { Count: &lt; <span class="num">24</span> })
+            history.Add(<span class="kw">new</span>(<span class="st">&quot;Job&quot;</span>, <span class="st">&quot;Ignored&quot;</span>, <span class="st">&quot;Stale, foreign or already used attempt.&quot;</span>));
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+
+    <span class="kw">private</span> <span class="kw">bool</span> StillAllowed()
+    {
+        <span class="kw">var</span> reason = store.Changed(plan!.User, plan.Inputs);
+        <span class="kw">if</span> (reason is <span class="kw">null</span>) <span class="kw">return</span> <span class="kw">true</span>;
+        Stop(reason);
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+
+    <span class="kw">private</span> <span class="kw">void</span> Stop(<span class="kw">string</span> reason)
+    {
+        state = JobState.Stopped;
+        staged = <span class="kw">null</span>;
+        active = <span class="kw">null</span>;
+        history?.Add(<span class="kw">new</span>(<span class="st">&quot;Job&quot;</span>, <span class="st">&quot;Stopped&quot;</span>, reason));
+    }
+}</code></pre></div><footer><a href="#store">← Previous</a><a class="next" href="#observations">Observation.cs<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="observations"><div class="overline"><span>09</span>Platform</div><h1>What Crosses the Boundary</h1><p>An observation records a source, decision and explanation. An attempt has a visible number, but the platform compares the actual object reference. Results stay private until release.</p><div class="lead">Trace recording is optional. The decision code still runs when explanations are off. Keep these records private because identifiers and user names can be sensitive.</div><div class="codebox"><div class="codebar"><b>Platform/Observation.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,namespace%20Platform%3B%0A%0A%2F%2F%20Explanations%20belong%20to%20the%20trusted%20host.%20They%20never%20contain%20document%20text%2C%0A%2F%2F%20feature%20exception%20messages%2C%20output%2C%20passwords%20or%20reusable%20access%20tokens.%0Apublic%20sealed%20record%20Observation(string%20Source%2C%20string%20Decision%2C%20string%20Reason)%3B%0A%0Apublic%20enum%20JobState%20%7B%20Ready%2C%20Dispatched%2C%20Running%2C%20Staged%2C%20Released%2C%20Stopped%20%7D%0A%0A%2F%2F%20Identity%2C%20not%20its%20display%20number%2C%20links%20an%20attempt%20to%20a%20job.%0A%2F%2F%20There%20is%20deliberately%20no%20public%20setter%2C%20constructor%20or%20result%20field.%0Apublic%20sealed%20class%20Attempt%0A%7B%0A%20%20%20%20internal%20Attempt(int%20number)%20%3D%3E%20Number%20%3D%20number%3B%0A%20%20%20%20public%20int%20Number%20%7B%20get%3B%20%7D%0A%7D%0A" download="Observation.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>namespace Platform;
+
+<span class="co">// Explanations belong to the trusted host. They never contain document text,</span>
+<span class="co">// feature exception messages, output, passwords or reusable access tokens.</span>
+<span class="kw">public</span> sealed <span class="kw">record</span> Observation(<span class="kw">string</span> Source, <span class="kw">string</span> Decision, <span class="kw">string</span> Reason);
+
+<span class="kw">public</span> enum JobState { Ready, Dispatched, Running, Staged, Released, Stopped }
+
+<span class="co">// Identity, not its display number, links an attempt to a job.</span>
+<span class="co">// There is deliberately no public setter, constructor or result field.</span>
+<span class="kw">public</span> sealed <span class="kw">class</span> Attempt
+{
+    internal Attempt(<span class="kw">int</span> number) =&gt; Number = number;
+    <span class="kw">public</span> <span class="kw">int</span> Number { get; }
+}</code></pre></div><footer><a href="#job">← Previous</a><a class="next" href="#workspace">SampleWorkspace.cs<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="workspace"><div class="overline"><span>10</span>Demo Host</div><h1>Where the Example Facts Originate</h1><p>Mira can read 42 and 99. Leo can read 99. These are sample account permissions, deliberately separate from what a person selects for one job.</p><div class="lead">The example substitutes a fixed workspace for login, data access and a trusted picker. Here you can change sample permissions without editing the feature code.</div><div class="codebox"><div class="codebar"><b>Demo/SampleWorkspace.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,using%20Features%3B%0Ausing%20Platform%3B%0A%0Anamespace%20Demo%3B%0A%0Ainternal%20static%20class%20SampleWorkspace%0A%7B%0A%20%20%20%20%2F%2F%20Fictional%20accounts%20replace%20a%20real%20sign-in%20and%20picker%20in%20this%20local%20demo.%0A%20%20%20%20public%20static%20Immuno%20Create()%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20var%20immuno%20%3D%20new%20Immuno(typeof(Documents)%2C%20explain%3A%20true)%3B%0A%0A%20%20%20%20%20%20%20%20immuno.Store.Save(42%2C%20%22Mira's%20report%5CnAn%20unfinished%20draft.%22)%3B%0A%20%20%20%20%20%20%20%20immuno.Store.Save(99%2C%20%22Team%20calendar%5CnPlanning%20on%20Friday.%22)%3B%0A%20%20%20%20%20%20%20%20immuno.Store.Grant(%22Mira%22%2C%2042)%3B%0A%20%20%20%20%20%20%20%20immuno.Store.Grant(%22Mira%22%2C%2099)%3B%0A%20%20%20%20%20%20%20%20immuno.Store.Grant(%22Leo%22%2C%2099)%3B%0A%20%20%20%20%20%20%20%20return%20immuno%3B%0A%20%20%20%20%7D%0A%7D%0A" download="SampleWorkspace.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code><span class="kw">using</span> Features;
+<span class="kw">using</span> Platform;
+
+namespace Demo;
+
+internal <span class="kw">static</span> <span class="kw">class</span> SampleWorkspace
+{
+    <span class="co">// Fictional accounts replace a real sign-in and picker in this local demo.</span>
+    <span class="kw">public</span> <span class="kw">static</span> Immuno Create()
+    {
+        <span class="kw">var</span> immuno = <span class="kw">new</span> Immuno(typeof(Documents), explain: <span class="kw">true</span>);
+
+        immuno.Store.Save(<span class="num">42</span>, <span class="st">&quot;Mira's report\nAn unfinished draft.&quot;</span>);
+        immuno.Store.Save(<span class="num">99</span>, <span class="st">&quot;Team calendar\nPlanning on Friday.&quot;</span>);
+        immuno.Store.Grant(<span class="st">&quot;Mira&quot;</span>, <span class="num">42</span>);
+        immuno.Store.Grant(<span class="st">&quot;Mira&quot;</span>, <span class="num">99</span>);
+        immuno.Store.Grant(<span class="st">&quot;Leo&quot;</span>, <span class="num">99</span>);
+        <span class="kw">return</span> immuno;
+    }
+}</code></pre></div><footer><a href="#observations">← Previous</a><a class="next" href="#scenarios">Scenarios.cs<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="scenarios"><div class="overline"><span>11</span>Demo Host</div><h1>What the Host Does</h1><p>Read the substituted queue delivery, then compare the fresh selection of both documents. Revocation and Timeout pause the same workflow at specific points so you can see how the decision changes.</p><div class="lead">The simulated events are scripted. The resulting decisions and explanations come from the platform. Show prints them after the job.</div><div class="codebox"><div class="codebar"><b>Demo/Scenarios.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,using%20Platform%3B%0A%0Anamespace%20Demo%3B%0A%0A%2F%2F%20These%20are%20inputs%20to%20the%20platform.%20There%20are%20no%20expected%20decisions%20here.%0Ainternal%20static%20class%20Scenarios%0A%7B%0A%20%20%20%20public%20static%20void%20Selection()%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20var%20immuno%20%3D%20SampleWorkspace.Create()%3B%0A%0A%20%20%20%20%20%20%20%20var%20preview%20%3D%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20%20%20%20%20Show(%22Mira%20chooses%20one%20document%22%2C%20preview%2C%20preview.Run())%3B%0A%0A%20%20%20%20%20%20%20%20var%20wrong%20%3D%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20%20%20%20%20wrong.Deliver(99)%3B%20%2F%2F%20She%20may%20open%2099%2C%20but%20never%20selected%20it%20for%20this%20job.%0A%20%20%20%20%20%20%20%20Show(%22A%20queue%20substitutes%2099%22%2C%20wrong%2C%20wrong.Run())%3B%0A%0A%20%20%20%20%20%20%20%20var%20neighbor%20%3D%20immuno.Select(%22Leo%22%2C%20%22Preview%22%2C%2099)%3B%0A%20%20%20%20%20%20%20%20Show(%22Leo's%20independent%20job%20continues%22%2C%20neighbor%2C%20neighbor.Run())%3B%0A%0A%20%20%20%20%20%20%20%20var%20comparison%20%3D%20immuno.Select(%22Mira%22%2C%20%22Compare%22%2C%2042%2C%2099)%3B%0A%20%20%20%20%20%20%20%20Show(%22Mira%20explicitly%20selects%20both%22%2C%20comparison%2C%20comparison.Run())%3B%0A%0A%20%20%20%20%20%20%20%20var%20count%20%3D%20immuno.Select(%22Mira%22%2C%20%22WordCount%22%2C%2042)%3B%0A%20%20%20%20%20%20%20%20Show(%22A%20third%20feature%20inherits%20the%20same%20checks%22%2C%20count%2C%20count.Run())%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20static%20void%20Revocation()%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20var%20immuno%20%3D%20SampleWorkspace.Create()%3B%0A%20%20%20%20%20%20%20%20var%20job%20%3D%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20%20%20%20%20var%20first%20%3D%20job.Dispatch()!%3B%0A%20%20%20%20%20%20%20%20job.Execute(first)%3B%20%2F%2F%20Result%20exists%20but%20remains%20private.%0A%0A%20%20%20%20%20%20%20%20immuno.Store.Revoke(%22Mira%22%2C%2042)%3B%0A%20%20%20%20%20%20%20%20Show(%22Access%20ends%20before%20release%22%2C%20job%2C%20job.Publish(first))%3B%0A%0A%20%20%20%20%20%20%20%20immuno.Store.Grant(%22Mira%22%2C%2042)%3B%0A%20%20%20%20%20%20%20%20var%20fresh%20%3D%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20%20%20%20%20Show(%22A%20fresh%20selection%20after%20re-grant%22%2C%20fresh%2C%20fresh.Run())%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20static%20void%20Timeout()%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20var%20immuno%20%3D%20SampleWorkspace.Create()%3B%0A%20%20%20%20%20%20%20%20var%20job%20%3D%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20%20%20%20%20var%20first%20%3D%20job.Dispatch()!%3B%0A%20%20%20%20%20%20%20%20job.Execute(first)%3B%0A%0A%20%20%20%20%20%20%20%20%2F%2F%20Simulate%20a%20lost%20acknowledgement.%20The%20host%20retires%20the%20first%20attempt.%0A%20%20%20%20%20%20%20%20var%20next%20%3D%20job.OnTimeout(first)!%3B%0A%20%20%20%20%20%20%20%20job.Publish(first)%3B%20%2F%2F%20Late%20delivery.%20It%20must%20not%20consume%20the%20new%20attempt.%0A%20%20%20%20%20%20%20%20job.Execute(next)%3B%0A%20%20%20%20%20%20%20%20Show(%22Only%20the%20replacement%20may%20publish%22%2C%20job%2C%20job.Publish(next))%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20static%20void%20Show(string%20story%2C%20Job%20job%2C%20string%3F%20output)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20Console.WriteLine(%24%22%5Cn%7Bstory%7D%22)%3B%0A%20%20%20%20%20%20%20%20foreach%20(var%20item%20in%20job.History)%0A%20%20%20%20%20%20%20%20%20%20%20%20Console.WriteLine(%24%22%20%20%7Bitem.Source%20%2B%20%22.cs%22%2C-19%7D%20%7Bitem.Decision%2C-12%7D%20%7Bitem.Reason%7D%22)%3B%0A%0A%20%20%20%20%20%20%20%20Console.WriteLine(%24%22%20%20%3D%3E%20%7Bjob.State%7D%20%7C%20%7Boutput%20%3F%3F%20%22(no%20output)%22%7D%22)%3B%0A%20%20%20%20%7D%0A%7D%0A" download="Scenarios.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code><span class="kw">using</span> Platform;
+
+namespace Demo;
+
+<span class="co">// These are inputs to the platform. There are no expected decisions here.</span>
+internal <span class="kw">static</span> <span class="kw">class</span> Scenarios
+{
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">void</span> Selection()
+    {
+        <span class="kw">var</span> immuno = SampleWorkspace.Create();
+
+        <span class="kw">var</span> preview = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+        Show(<span class="st">&quot;Mira chooses one document&quot;</span>, preview, preview.Run());
+
+        <span class="kw">var</span> wrong = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+        wrong.Deliver(<span class="num">99</span>); <span class="co">// She may open 99, but never selected it for this job.</span>
+        Show(<span class="st">&quot;A queue substitutes 99&quot;</span>, wrong, wrong.Run());
+
+        <span class="kw">var</span> neighbor = immuno.Select(<span class="st">&quot;Leo&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">99</span>);
+        Show(<span class="st">&quot;Leo's independent job continues&quot;</span>, neighbor, neighbor.Run());
+
+        <span class="kw">var</span> comparison = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Compare&quot;</span>, <span class="num">42</span>, <span class="num">99</span>);
+        Show(<span class="st">&quot;Mira explicitly selects both&quot;</span>, comparison, comparison.Run());
+
+        <span class="kw">var</span> count = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;WordCount&quot;</span>, <span class="num">42</span>);
+        Show(<span class="st">&quot;A third feature inherits the same checks&quot;</span>, count, count.Run());
+    }
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">void</span> Revocation()
+    {
+        <span class="kw">var</span> immuno = SampleWorkspace.Create();
+        <span class="kw">var</span> job = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+        <span class="kw">var</span> first = job.Dispatch()!;
+        job.Execute(first); <span class="co">// Result exists but remains private.</span>
+
+        immuno.Store.Revoke(<span class="st">&quot;Mira&quot;</span>, <span class="num">42</span>);
+        Show(<span class="st">&quot;Access ends before release&quot;</span>, job, job.Publish(first));
+
+        immuno.Store.Grant(<span class="st">&quot;Mira&quot;</span>, <span class="num">42</span>);
+        <span class="kw">var</span> fresh = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+        Show(<span class="st">&quot;A fresh selection after re-grant&quot;</span>, fresh, fresh.Run());
+    }
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">void</span> Timeout()
+    {
+        <span class="kw">var</span> immuno = SampleWorkspace.Create();
+        <span class="kw">var</span> job = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+        <span class="kw">var</span> first = job.Dispatch()!;
+        job.Execute(first);
+
+        <span class="co">// Simulate a lost acknowledgement. The host retires the first attempt.</span>
+        <span class="kw">var</span> next = job.OnTimeout(first)!;
+        job.Publish(first); <span class="co">// Late delivery. It must not consume the new attempt.</span>
+        job.Execute(next);
+        Show(<span class="st">&quot;Only the replacement may publish&quot;</span>, job, job.Publish(next));
+    }
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">void</span> Show(<span class="kw">string</span> story, Job job, <span class="kw">string</span>? output)
+    {
+        Console.WriteLine(<span class="st">$&quot;\n{story}&quot;</span>);
+        <span class="kw">foreach</span> (<span class="kw">var</span> item <span class="kw">in</span> job.History)
+            Console.WriteLine(<span class="st">$&quot;  {item.Source + &quot;</span>.cs<span class="st">&quot;,-19} {item.Decision,-12} {item.Reason}&quot;</span>);
+
+        Console.WriteLine(<span class="st">$&quot;  =&gt; {job.State} | {output ?? &quot;</span>(no output)<span class="st">&quot;}&quot;</span>);
+    }
+}</code></pre></div><footer><a href="#workspace">← Previous</a><a class="next" href="#program">Demo Entry Point<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="program"><div class="overline"><span>12</span>Demo Host</div><h1>The Console Entry Point</h1><p>This is the startup file. It runs the tour or turns a pick command into a sample selection. The optional delivery is passed separately, exactly as a queue would supply it.</p><div class="lead">The CLI is a teaching harness. A production host must authenticate callers and derive selection from a trusted action.</div><div class="codebox"><div class="codebar"><b>Demo/Program.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,using%20Demo%3B%0A%0A%2F%2F%20No%20arguments%20runs%20the%20complete%20tour.%20Use%20%22pick%22%20for%20your%20own%20scenario.%0Astring%20command%20%3D%20args.FirstOrDefault()%20%3F%3F%20%22all%22%3B%0Aif%20(command%20%3D%3D%20%22pick%22)%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20SampleWorkspace.Create()%3B%0A%20%20%20%20int%20split%20%3D%20Array.IndexOf(args%2C%20%22--deliver%22)%3B%0A%20%20%20%20var%20chosen%20%3D%20args.Skip(3).TakeWhile(s%20%3D%3E%20s%20!%3D%20%22--deliver%22).ToArray()%3B%0A%20%20%20%20var%20delivered%20%3D%20split%20%3C%200%20%3F%20Array.Empty%3Cstring%3E()%20%3A%20args%5B(split%20%2B%201)..%5D%3B%0A%20%20%20%20if%20(chosen.Length%20%3D%3D%200%20%7C%7C%20(split%20%3E%3D%200%20%26%26%20(split%20%3C%204%20%7C%7C%20delivered.Length%20%3D%3D%200))%0A%20%20%20%20%20%20%20%20%7C%7C%20!chosen.Concat(delivered).All(s%20%3D%3E%20int.TryParse(s%2C%20out%20_)))%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20Console.Error.WriteLine(%22Usage%3A%20pick%20%3CMira%7CLeo%3E%20%3Cfeature%3E%20%3CIDs%3E%20%5B--deliver%20%3CIDs%3E%5D%22)%3B%0A%20%20%20%20%20%20%20%20return%202%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20var%20job%20%3D%20immuno.Select(args%5B1%5D%2C%20args%5B2%5D%2C%20chosen.Select(int.Parse).ToArray())%3B%0A%20%20%20%20if%20(split%20%3C%200)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20Scenarios.Show(%22Your%20selection%22%2C%20job%2C%20job.Run())%3B%0A%20%20%20%20%7D%0A%20%20%20%20else%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20var%20attempt%20%3D%20job.Deliver(delivered.Select(int.Parse).ToArray())%3B%0A%20%20%20%20%20%20%20%20var%20output%20%3D%20attempt%20!%3D%20null%20%26%26%20job.Execute(attempt)%20%3F%20job.Publish(attempt)%20%3A%20null%3B%0A%20%20%20%20%20%20%20%20Scenarios.Show(%22Your%20selection%20and%20queue%20delivery%22%2C%20job%2C%20output)%3B%0A%20%20%20%20%7D%0A%20%20%20%20return%200%3B%0A%7D%0A%0Aif%20(command%20%3D%3D%20%22list%22)%0A%7B%0A%20%20%20%20Console.WriteLine(%22Available%20features%3A%20%22%20%2B%20string.Join(%22%2C%20%22%2C%20SampleWorkspace.Create().Actions))%3B%0A%20%20%20%20Console.WriteLine(%22Sample%20access%3A%20Mira%20%5B42%2C%2099%5D%2C%20Leo%20%5B99%5D%22)%3B%0A%20%20%20%20return%200%3B%0A%7D%0A%0Aif%20(command%20is%20%22all%22%20or%20%22selection%22)%20Scenarios.Selection()%3B%0Aif%20(command%20is%20%22all%22%20or%20%22revocation%22)%20Scenarios.Revocation()%3B%0Aif%20(command%20is%20%22all%22%20or%20%22timeout%22)%20Scenarios.Timeout()%3B%0Aif%20(command%20is%20%22all%22%20or%20%22selection%22%20or%20%22revocation%22%20or%20%22timeout%22)%20return%200%3B%0A%0AConsole.Error.WriteLine(%22Commands%3A%20all%20%7C%20selection%20%7C%20revocation%20%7C%20timeout%20%7C%20list%20%7C%20pick%22)%3B%0Areturn%202%3B%0A" download="Program.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code><span class="kw">using</span> Demo;
+
+<span class="co">// No arguments runs the complete tour. Use &quot;pick&quot; for your own scenario.</span>
+<span class="kw">string</span> command = args.FirstOrDefault() ?? <span class="st">&quot;all&quot;</span>;
+<span class="kw">if</span> (command == <span class="st">&quot;pick&quot;</span>)
+{
+    <span class="kw">var</span> immuno = SampleWorkspace.Create();
+    <span class="kw">int</span> split = Array.IndexOf(args, <span class="st">&quot;--deliver&quot;</span>);
+    <span class="kw">var</span> chosen = args.Skip(<span class="num">3</span>).TakeWhile(s =&gt; s != <span class="st">&quot;--deliver&quot;</span>).ToArray();
+    <span class="kw">var</span> delivered = split &lt; <span class="num">0</span> ? Array.Empty&lt;<span class="kw">string</span>&gt;() : args[(split + <span class="num">1</span>)..];
+    <span class="kw">if</span> (chosen.Length == <span class="num">0</span> || (split &gt;= <span class="num">0</span> &amp;&amp; (split &lt; <span class="num">4</span> || delivered.Length == <span class="num">0</span>))
+        || !chosen.Concat(delivered).All(s =&gt; <span class="kw">int</span>.TryParse(s, out _)))
+    {
+        Console.Error.WriteLine(<span class="st">&quot;Usage: pick &lt;Mira|Leo&gt; &lt;feature&gt; &lt;IDs&gt; [--deliver &lt;IDs&gt;]&quot;</span>);
+        <span class="kw">return</span> <span class="num">2</span>;
+    }
+
+    <span class="kw">var</span> job = immuno.Select(args[<span class="num">1</span>], args[<span class="num">2</span>], chosen.Select(<span class="kw">int</span>.Parse).ToArray());
+    <span class="kw">if</span> (split &lt; <span class="num">0</span>)
+    {
+        Scenarios.Show(<span class="st">&quot;Your selection&quot;</span>, job, job.Run());
+    }
+    <span class="kw">else</span>
+    {
+        <span class="kw">var</span> attempt = job.Deliver(delivered.Select(<span class="kw">int</span>.Parse).ToArray());
+        <span class="kw">var</span> output = attempt != <span class="kw">null</span> &amp;&amp; job.Execute(attempt) ? job.Publish(attempt) : <span class="kw">null</span>;
+        Scenarios.Show(<span class="st">&quot;Your selection and queue delivery&quot;</span>, job, output);
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="kw">if</span> (command == <span class="st">&quot;list&quot;</span>)
+{
+    Console.WriteLine(<span class="st">&quot;Available features: &quot;</span> + <span class="kw">string</span>.Join(<span class="st">&quot;, &quot;</span>, SampleWorkspace.Create().Actions));
+    Console.WriteLine(<span class="st">&quot;Sample access: Mira [42, 99], Leo [99]&quot;</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="kw">if</span> (command is <span class="st">&quot;all&quot;</span> or <span class="st">&quot;selection&quot;</span>) Scenarios.Selection();
+<span class="kw">if</span> (command is <span class="st">&quot;all&quot;</span> or <span class="st">&quot;revocation&quot;</span>) Scenarios.Revocation();
+<span class="kw">if</span> (command is <span class="st">&quot;all&quot;</span> or <span class="st">&quot;timeout&quot;</span>) Scenarios.Timeout();
+<span class="kw">if</span> (command is <span class="st">&quot;all&quot;</span> or <span class="st">&quot;selection&quot;</span> or <span class="st">&quot;revocation&quot;</span> or <span class="st">&quot;timeout&quot;</span>) <span class="kw">return</span> <span class="num">0</span>;
+
+Console.Error.WriteLine(<span class="st">&quot;Commands: all | selection | revocation | timeout | list | pick&quot;</span>);
+<span class="kw">return</span> <span class="num">2</span>;</code></pre></div><footer><a href="#scenarios">← Previous</a><a class="next" href="#tests">Test Suite<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="tests"><div class="overline"><span>13</span>Checks</div><h1>How the Claims Are Tested</h1><p>Nineteen checks cover discovery, identity, intent, cancellation, stale attempts, failure isolation and concurrent publication. The project returns a nonzero exit code if a check fails.</p><div class="lead">Look at the substitution test to see how a feature call counter proves that the unselected request never reached the feature.</div><div class="codebox"><div class="codebar"><b>Tests/Program.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,using%20Features%3B%0Ausing%20Platform%3B%0Ausing%20Tests%3B%0A%0A%2F%2F%20Run%20with%20%22dotnet%20run%20--project%20Tests%22.%20No%20external%20test%20framework.%0Aint%20passed%20%3D%200%2C%20failed%20%3D%200%3B%0A%0Avoid%20Check(string%20name%2C%20Action%20test)%0A%7B%0A%20%20%20%20try%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20test()%3B%0A%20%20%20%20%20%20%20%20passed%2B%2B%3B%0A%20%20%20%20%20%20%20%20Console.WriteLine(%24%22PASS%20%20%7Bname%7D%22)%3B%0A%20%20%20%20%7D%0A%20%20%20%20catch%20(Exception%20error)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20failed%2B%2B%3B%0A%20%20%20%20%20%20%20%20Console.WriteLine(%24%22FAIL%20%20%7Bname%7D%20%7C%20%7Berror.Message%7D%22)%3B%0A%20%20%20%20%7D%0A%7D%0A%0Astatic%20void%20Require(bool%20condition%2C%20string%20message)%0A%7B%0A%20%20%20%20if%20(!condition)%20throw%20new%20Exception(message)%3B%0A%7D%0A%0Astatic%20Immuno%20Sample(Type%3F%20features%20%3D%20null%2C%20bool%20explain%20%3D%20true)%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20new%20Immuno(features%20%3F%3F%20typeof(Documents)%2C%20explain)%3B%0A%20%20%20%20immuno.Store.Save(42%2C%20%22First%20title%5CnPrivate%20paragraph%22)%3B%0A%20%20%20%20immuno.Store.Save(99%2C%20%22Shared%20file%22)%3B%0A%20%20%20%20immuno.Store.Grant(%22Mira%22%2C%2042)%3B%0A%20%20%20%20immuno.Store.Grant(%22Mira%22%2C%2099)%3B%0A%20%20%20%20immuno.Store.Grant(%22Leo%22%2C%2099)%3B%0A%20%20%20%20return%20immuno%3B%0A%7D%0A%0ACheck(%22Discovers%20a%20new%20feature%20without%20registration%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20Sample(typeof(Probe))%3B%0A%20%20%20%20Require(immuno.Select(%22Mira%22%2C%20%22Upper%22%2C%2099).Run()%20%3D%3D%20%22SHARED%20FILE%22%2C%20%22Missing%20feature%22)%3B%0A%7D)%3B%0A%0ACheck(%22Selection%20is%20copied%20and%20input%20order%20is%20preserved%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20int%5B%5D%20chosen%20%3D%20%5B42%2C%2099%5D%3B%0A%20%20%20%20var%20job%20%3D%20Sample().Select(%22Mira%22%2C%20%22Compare%22%2C%20chosen)%3B%0A%20%20%20%20Array.Reverse(chosen)%3B%0A%20%20%20%20Require(job.Run()%20%3D%3D%20%22First%20title%20%2F%20Shared%20file%22%2C%20%22Mutable%20selection%22)%3B%0A%7D)%3B%0A%0ACheck(%22Unknown%20actions%2C%20missing%20inputs%2C%20duplicates%20and%20extra%20inputs%20fail%20closed%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20Sample()%3B%0A%20%20%20%20Job%5B%5D%20rejected%20%3D%20%5B%0A%20%20%20%20%20%20%20%20immuno.Select(%22Mira%22%2C%20%22Unknown%22%2C%2042)%2C%20immuno.Select(%22Mira%22%2C%20%22Compare%22%2C%2042)%2C%0A%20%20%20%20%20%20%20%20immuno.Select(%22Mira%22%2C%20%22Compare%22%2C%2042%2C%2042)%2C%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042%2C%2099)%2C%0A%20%20%20%20%20%20%20%20immuno.Select(%22Mira%22%2C%20%22Preview%22)%2C%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%20500)%5D%3B%0A%20%20%20%20Require(rejected.All(j%20%3D%3E%20j.State%20%3D%3D%20JobState.Stopped%20%26%26%20j.Run()%20is%20null)%2C%20%22Unexpected%20start%22)%3B%0A%7D)%3B%0A%0ACheck(%22An%20account%20cannot%20select%20someone%20else's%20document%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20job%20%3D%20Sample().Select(%22Leo%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20Require(job.State%20%3D%3D%20JobState.Stopped%20%26%26%20job.Run()%20is%20null%2C%20%22Grant%20ignored%22)%3B%0A%7D)%3B%0A%0ACheck(%22A%20substituted%20ID%20stops%20this%20job%20before%20any%20feature%20call%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20Sample(typeof(Probe))%3B%0A%20%20%20%20Probe.Calls%20%3D%200%3B%0A%20%20%20%20var%20job%20%3D%20immuno.Select(%22Mira%22%2C%20%22CountCalls%22%2C%2042)%3B%0A%20%20%20%20Require(job.Deliver(99)%20is%20null%20%26%26%20job.Run()%20is%20null%2C%20%22Substitution%20accepted%22)%3B%0A%20%20%20%20Require(job.State%20%3D%3D%20JobState.Stopped%20%26%26%20Probe.Calls%20%3D%3D%200%2C%20%22Feature%20ran%22)%3B%0A%20%20%20%20Require(immuno.Select(%22Leo%22%2C%20%22CountCalls%22%2C%2099).Run()%20%3D%3D%20%22OK%22%2C%20%22Neighbor%20affected%22)%3B%0A%7D)%3B%0A%0ACheck(%22Reordered%20queue%20inputs%20cannot%20swap%20left%20and%20right%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20job%20%3D%20Sample().Select(%22Mira%22%2C%20%22Compare%22%2C%2042%2C%2099)%3B%0A%20%20%20%20Require(job.Deliver(99%2C%2042)%20is%20null%20%26%26%20job.State%20%3D%3D%20JobState.Stopped%2C%20%22Order%20changed%22)%3B%0A%7D)%3B%0A%0ACheck(%22A%20valid%20queued%20request%20runs%20exactly%20once%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20job%20%3D%20Sample().Select(%22Mira%22%2C%20%22WordCount%22%2C%2042)%3B%0A%20%20%20%20var%20a%20%3D%20job.Deliver(42)!%3B%0A%20%20%20%20Require(job.Deliver(42)%20is%20null%20%26%26%20job.Publish(a)%20is%20null%2C%20%22Duplicate%20or%20premature%20delivery%22)%3B%0A%20%20%20%20Require(job.Execute(a)%20%26%26%20!job.Execute(a)%2C%20%22Execution%20count%22)%3B%0A%20%20%20%20Require(job.Publish(a)%20%3D%3D%20%224%22%20%26%26%20job.Publish(a)%20is%20null%2C%20%22Double%20release%22)%3B%0A%7D)%3B%0A%0ACheck(%22Revocation%20before%20reading%20prevents%20a%20feature%20call%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20Sample(typeof(Probe))%3B%0A%20%20%20%20Probe.Calls%20%3D%200%3B%0A%20%20%20%20var%20job%20%3D%20immuno.Select(%22Mira%22%2C%20%22CountCalls%22%2C%2042)%3B%0A%20%20%20%20var%20a%20%3D%20job.Dispatch()!%3B%0A%20%20%20%20immuno.Store.Revoke(%22Mira%22%2C%2042)%3B%0A%20%20%20%20Require(!job.Execute(a)%20%26%26%20Probe.Calls%20%3D%3D%200%2C%20%22Revoked%20read%22)%3B%0A%7D)%3B%0A%0ACheck(%22Revoking%20either%20document%20withholds%20a%20staged%20comparison%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20Sample()%3B%0A%20%20%20%20var%20job%20%3D%20immuno.Select(%22Mira%22%2C%20%22Compare%22%2C%2042%2C%2099)%3B%0A%20%20%20%20var%20a%20%3D%20job.Dispatch()!%3B%0A%20%20%20%20Require(job.Execute(a)%2C%20%22No%20staged%20result%22)%3B%0A%20%20%20%20immuno.Store.Revoke(%22Mira%22%2C%2099)%3B%0A%20%20%20%20Require(job.Publish(a)%20is%20null%20%26%26%20job.State%20%3D%3D%20JobState.Stopped%2C%20%22Revoked%20release%22)%3B%0A%7D)%3B%0A%0ACheck(%22Granting%20access%20again%20never%20reopens%20an%20old%20job%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20Sample()%3B%0A%20%20%20%20var%20old%20%3D%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20immuno.Store.Revoke(%22Mira%22%2C%2042)%3B%0A%20%20%20%20immuno.Store.Grant(%22Mira%22%2C%2042)%3B%0A%20%20%20%20Require(old.Run()%20is%20null%2C%20%22Old%20grant%20revived%22)%3B%0A%20%20%20%20Require(immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042).Run()%20%3D%3D%20%22First%20title%22%2C%20%22New%20grant%20failed%22)%3B%0A%7D)%3B%0A%0ACheck(%22A%20new%20revision%20cannot%20replace%20the%20one%20selected%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20Sample()%3B%0A%20%20%20%20var%20job%20%3D%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20immuno.Store.Save(42%2C%20%22Revised%22)%3B%0A%20%20%20%20Require(job.Run()%20is%20null%2C%20%22Read%20a%20different%20revision%22)%3B%0A%7D)%3B%0A%0ACheck(%22Attempt%20numbers%20are%20not%20credentials%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20Sample()%3B%0A%20%20%20%20var%20one%20%3D%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20var%20two%20%3D%20immuno.Select(%22Leo%22%2C%20%22Preview%22%2C%2099)%3B%0A%20%20%20%20var%20a%20%3D%20one.Dispatch()!%3B%0A%20%20%20%20var%20b%20%3D%20two.Dispatch()!%3B%0A%20%20%20%20Require(!two.Execute(a)%20%26%26%20two.Execute(b)%2C%20%22Foreign%20token%20executed%22)%3B%0A%20%20%20%20Require(two.Publish(a)%20is%20null%20%26%26%20two.Publish(b)%20%3D%3D%20%22Shared%20file%22%2C%20%22Foreign%20token%20released%22)%3B%0A%7D)%3B%0A%0ACheck(%22An%20expired%20attempt%20cannot%20overwrite%20a%20fresh%20result%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20job%20%3D%20Sample(typeof(Probe)).Select(%22Mira%22%2C%20%22SlowFirst%22%2C%2042)%3B%0A%20%20%20%20var%20a%20%3D%20job.Dispatch()!%3B%0A%20%20%20%20var%20running%20%3D%20Task.Run(()%20%3D%3E%20job.Execute(a))%3B%0A%20%20%20%20try%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20Require(Probe.Entered.Wait(5000)%2C%20%22Worker%20did%20not%20start%22)%3B%0A%20%20%20%20%20%20%20%20var%20b%20%3D%20job.OnTimeout(a)!%3B%0A%20%20%20%20%20%20%20%20Require(job.Execute(b)%2C%20%22Replacement%20failed%22)%3B%0A%20%20%20%20%20%20%20%20Probe.Resume.Set()%3B%0A%20%20%20%20%20%20%20%20Require(!running.GetAwaiter().GetResult()%2C%20%22Late%20result%20was%20staged%22)%3B%0A%20%20%20%20%20%20%20%20Require(job.Publish(a)%20is%20null%20%26%26%20job.Publish(b)%20%3D%3D%20%22fresh%22%2C%20%22Wrong%20winner%22)%3B%0A%20%20%20%20%7D%0A%20%20%20%20finally%20%7B%20Probe.Resume.Set()%3B%20%7D%0A%7D)%3B%0A%0ACheck(%22Timeout%20cannot%20revive%20a%20revoked%20grant%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20Sample()%3B%0A%20%20%20%20var%20job%20%3D%20immuno.Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20var%20a%20%3D%20job.Dispatch()!%3B%0A%20%20%20%20immuno.Store.Revoke(%22Mira%22%2C%2042)%3B%0A%20%20%20%20Require(job.OnTimeout(a)%20is%20null%20%26%26%20job.State%20%3D%3D%20JobState.Stopped%2C%20%22Reissued%22)%3B%0A%7D)%3B%0A%0ACheck(%22A%20second%20timeout%20stops%20the%20job%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20job%20%3D%20Sample().Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20var%20b%20%3D%20job.OnTimeout(job.Dispatch()!)!%3B%0A%20%20%20%20Require(job.OnTimeout(b)%20is%20null%20%26%26%20job.State%20%3D%3D%20JobState.Stopped%2C%20%22Unbounded%20retry%22)%3B%0A%7D)%3B%0A%0ACheck(%2264%20competing%20publishers%20get%20one%20result%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20job%20%3D%20Sample().Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20var%20a%20%3D%20job.Dispatch()!%3B%0A%20%20%20%20Require(job.Execute(a)%2C%20%22No%20result%22)%3B%0A%20%20%20%20string%3F%5B%5D%20outputs%20%3D%20new%20string%3F%5B64%5D%3B%0A%20%20%20%20Parallel.For(0%2C%20outputs.Length%2C%20i%20%3D%3E%20outputs%5Bi%5D%20%3D%20job.Publish(a))%3B%0A%20%20%20%20Require(outputs.Count(value%20%3D%3E%20value%20!%3D%20null)%20%3D%3D%201%2C%20%22Release%20count%22)%3B%0A%20%20%20%20Require(job.State%20%3D%3D%20JobState.Released%2C%20%22Missing%20final%20state%22)%3B%0A%7D)%3B%0A%0ACheck(%22Feature%20failures%20stay%20local%20and%20diagnostics%20omit%20document%20contents%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20immuno%20%3D%20Sample(typeof(Probe))%3B%0A%20%20%20%20var%20job%20%3D%20immuno.Select(%22Mira%22%2C%20%22Fail%22%2C%2042)%3B%0A%20%20%20%20Require(job.Run()%20is%20null%20%26%26%20job.State%20%3D%3D%20JobState.Stopped%2C%20%22Failure%20not%20contained%22)%3B%0A%20%20%20%20Require(job.History.All(x%20%3D%3E%20!x.Reason.Contains(%22Private%20paragraph%22))%2C%20%22Text%20leaked%22)%3B%0A%20%20%20%20Require(immuno.Select(%22Leo%22%2C%20%22Upper%22%2C%2099).Run()%20%3D%3D%20%22SHARED%20FILE%22%2C%20%22Neighbor%20failed%22)%3B%0A%7D)%3B%0A%0ACheck(%22Enforcement%20still%20works%20with%20explanations%20off%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20var%20job%20%3D%20Sample(explain%3A%20false).Select(%22Mira%22%2C%20%22Preview%22%2C%2042)%3B%0A%20%20%20%20Require(job.Deliver(99)%20is%20null%20%26%26%20job.State%20%3D%3D%20JobState.Stopped%2C%20%22Check%20disabled%22)%3B%0A%20%20%20%20Require(job.History.Length%20%3D%3D%200%2C%20%22Tracing%20enabled%22)%3B%0A%7D)%3B%0A%0ACheck(%22An%20unsupported%20method%20stops%20discovery%22%2C%20()%20%3D%3E%0A%7B%0A%20%20%20%20try%20%7B%20_%20%3D%20new%20Immuno(typeof(Unsupported))%3B%20%7D%0A%20%20%20%20catch%20(ArgumentException)%20%7B%20return%3B%20%7D%0A%20%20%20%20throw%20new%20Exception(%22Unsupported%20signature%20accepted%22)%3B%0A%7D)%3B%0A%0AConsole.WriteLine(%24%22%5Cn%7Bpassed%7D%20passed%2C%20%7Bfailed%7D%20failed.%22)%3B%0Areturn%20failed%20%3D%3D%200%20%3F%200%20%3A%201%3B%0A" download="Program.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code><span class="kw">using</span> Features;
+<span class="kw">using</span> Platform;
+<span class="kw">using</span> Tests;
+
+<span class="co">// Run with &quot;dotnet run --project Tests&quot;. No external test framework.</span>
+<span class="kw">int</span> passed = <span class="num">0</span>, failed = <span class="num">0</span>;
+
+<span class="kw">void</span> Check(<span class="kw">string</span> name, Action test)
+{
+    <span class="kw">try</span>
+    {
+        test();
+        passed++;
+        Console.WriteLine(<span class="st">$&quot;PASS  {name}&quot;</span>);
+    }
+    <span class="kw">catch</span> (Exception error)
+    {
+        failed++;
+        Console.WriteLine(<span class="st">$&quot;FAIL  {name} | {error.Message}&quot;</span>);
+    }
+}
+
+<span class="kw">static</span> <span class="kw">void</span> Require(<span class="kw">bool</span> condition, <span class="kw">string</span> message)
+{
+    <span class="kw">if</span> (!condition) <span class="kw">throw</span> <span class="kw">new</span> Exception(message);
+}
+
+<span class="kw">static</span> Immuno Sample(Type? features = <span class="kw">null</span>, <span class="kw">bool</span> explain = <span class="kw">true</span>)
+{
+    <span class="kw">var</span> immuno = <span class="kw">new</span> Immuno(features ?? typeof(Documents), explain);
+    immuno.Store.Save(<span class="num">42</span>, <span class="st">&quot;First title\nPrivate paragraph&quot;</span>);
+    immuno.Store.Save(<span class="num">99</span>, <span class="st">&quot;Shared file&quot;</span>);
+    immuno.Store.Grant(<span class="st">&quot;Mira&quot;</span>, <span class="num">42</span>);
+    immuno.Store.Grant(<span class="st">&quot;Mira&quot;</span>, <span class="num">99</span>);
+    immuno.Store.Grant(<span class="st">&quot;Leo&quot;</span>, <span class="num">99</span>);
+    <span class="kw">return</span> immuno;
+}
+
+Check(<span class="st">&quot;Discovers a new feature without registration&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> immuno = Sample(typeof(Probe));
+    Require(immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Upper&quot;</span>, <span class="num">99</span>).Run() == <span class="st">&quot;SHARED FILE&quot;</span>, <span class="st">&quot;Missing feature&quot;</span>);
+});
+
+Check(<span class="st">&quot;Selection is copied and input order is preserved&quot;</span>, () =&gt;
+{
+    <span class="kw">int</span>[] chosen = [<span class="num">42</span>, <span class="num">99</span>];
+    <span class="kw">var</span> job = Sample().Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Compare&quot;</span>, chosen);
+    Array.Reverse(chosen);
+    Require(job.Run() == <span class="st">&quot;First title / Shared file&quot;</span>, <span class="st">&quot;Mutable selection&quot;</span>);
+});
+
+Check(<span class="st">&quot;Unknown actions, missing inputs, duplicates and extra inputs fail closed&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> immuno = Sample();
+    Job[] rejected = [
+        immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Unknown&quot;</span>, <span class="num">42</span>), immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Compare&quot;</span>, <span class="num">42</span>),
+        immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Compare&quot;</span>, <span class="num">42</span>, <span class="num">42</span>), immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>, <span class="num">99</span>),
+        immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>), immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">500</span>)];
+    Require(rejected.All(j =&gt; j.State == JobState.Stopped &amp;&amp; j.Run() is <span class="kw">null</span>), <span class="st">&quot;Unexpected start&quot;</span>);
+});
+
+Check(<span class="st">&quot;An account cannot select someone else's document&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> job = Sample().Select(<span class="st">&quot;Leo&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+    Require(job.State == JobState.Stopped &amp;&amp; job.Run() is <span class="kw">null</span>, <span class="st">&quot;Grant ignored&quot;</span>);
+});
+
+Check(<span class="st">&quot;A substituted ID stops this job before any feature call&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> immuno = Sample(typeof(Probe));
+    Probe.Calls = <span class="num">0</span>;
+    <span class="kw">var</span> job = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;CountCalls&quot;</span>, <span class="num">42</span>);
+    Require(job.Deliver(<span class="num">99</span>) is <span class="kw">null</span> &amp;&amp; job.Run() is <span class="kw">null</span>, <span class="st">&quot;Substitution accepted&quot;</span>);
+    Require(job.State == JobState.Stopped &amp;&amp; Probe.Calls == <span class="num">0</span>, <span class="st">&quot;Feature ran&quot;</span>);
+    Require(immuno.Select(<span class="st">&quot;Leo&quot;</span>, <span class="st">&quot;CountCalls&quot;</span>, <span class="num">99</span>).Run() == <span class="st">&quot;OK&quot;</span>, <span class="st">&quot;Neighbor affected&quot;</span>);
+});
+
+Check(<span class="st">&quot;Reordered queue inputs cannot swap left and right&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> job = Sample().Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Compare&quot;</span>, <span class="num">42</span>, <span class="num">99</span>);
+    Require(job.Deliver(<span class="num">99</span>, <span class="num">42</span>) is <span class="kw">null</span> &amp;&amp; job.State == JobState.Stopped, <span class="st">&quot;Order changed&quot;</span>);
+});
+
+Check(<span class="st">&quot;A valid queued request runs exactly once&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> job = Sample().Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;WordCount&quot;</span>, <span class="num">42</span>);
+    <span class="kw">var</span> a = job.Deliver(<span class="num">42</span>)!;
+    Require(job.Deliver(<span class="num">42</span>) is <span class="kw">null</span> &amp;&amp; job.Publish(a) is <span class="kw">null</span>, <span class="st">&quot;Duplicate or premature delivery&quot;</span>);
+    Require(job.Execute(a) &amp;&amp; !job.Execute(a), <span class="st">&quot;Execution count&quot;</span>);
+    Require(job.Publish(a) == <span class="st">&quot;4&quot;</span> &amp;&amp; job.Publish(a) is <span class="kw">null</span>, <span class="st">&quot;Double release&quot;</span>);
+});
+
+Check(<span class="st">&quot;Revocation before reading prevents a feature call&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> immuno = Sample(typeof(Probe));
+    Probe.Calls = <span class="num">0</span>;
+    <span class="kw">var</span> job = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;CountCalls&quot;</span>, <span class="num">42</span>);
+    <span class="kw">var</span> a = job.Dispatch()!;
+    immuno.Store.Revoke(<span class="st">&quot;Mira&quot;</span>, <span class="num">42</span>);
+    Require(!job.Execute(a) &amp;&amp; Probe.Calls == <span class="num">0</span>, <span class="st">&quot;Revoked read&quot;</span>);
+});
+
+Check(<span class="st">&quot;Revoking either document withholds a staged comparison&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> immuno = Sample();
+    <span class="kw">var</span> job = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Compare&quot;</span>, <span class="num">42</span>, <span class="num">99</span>);
+    <span class="kw">var</span> a = job.Dispatch()!;
+    Require(job.Execute(a), <span class="st">&quot;No staged result&quot;</span>);
+    immuno.Store.Revoke(<span class="st">&quot;Mira&quot;</span>, <span class="num">99</span>);
+    Require(job.Publish(a) is <span class="kw">null</span> &amp;&amp; job.State == JobState.Stopped, <span class="st">&quot;Revoked release&quot;</span>);
+});
+
+Check(<span class="st">&quot;Granting access again never reopens an old job&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> immuno = Sample();
+    <span class="kw">var</span> old = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+    immuno.Store.Revoke(<span class="st">&quot;Mira&quot;</span>, <span class="num">42</span>);
+    immuno.Store.Grant(<span class="st">&quot;Mira&quot;</span>, <span class="num">42</span>);
+    Require(old.Run() is <span class="kw">null</span>, <span class="st">&quot;Old grant revived&quot;</span>);
+    Require(immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>).Run() == <span class="st">&quot;First title&quot;</span>, <span class="st">&quot;New grant failed&quot;</span>);
+});
+
+Check(<span class="st">&quot;A new revision cannot replace the one selected&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> immuno = Sample();
+    <span class="kw">var</span> job = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+    immuno.Store.Save(<span class="num">42</span>, <span class="st">&quot;Revised&quot;</span>);
+    Require(job.Run() is <span class="kw">null</span>, <span class="st">&quot;Read a different revision&quot;</span>);
+});
+
+Check(<span class="st">&quot;Attempt numbers are not credentials&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> immuno = Sample();
+    <span class="kw">var</span> one = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+    <span class="kw">var</span> two = immuno.Select(<span class="st">&quot;Leo&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">99</span>);
+    <span class="kw">var</span> a = one.Dispatch()!;
+    <span class="kw">var</span> b = two.Dispatch()!;
+    Require(!two.Execute(a) &amp;&amp; two.Execute(b), <span class="st">&quot;Foreign token executed&quot;</span>);
+    Require(two.Publish(a) is <span class="kw">null</span> &amp;&amp; two.Publish(b) == <span class="st">&quot;Shared file&quot;</span>, <span class="st">&quot;Foreign token released&quot;</span>);
+});
+
+Check(<span class="st">&quot;An expired attempt cannot overwrite a fresh result&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> job = Sample(typeof(Probe)).Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;SlowFirst&quot;</span>, <span class="num">42</span>);
+    <span class="kw">var</span> a = job.Dispatch()!;
+    <span class="kw">var</span> running = Task.Run(() =&gt; job.Execute(a));
+    <span class="kw">try</span>
+    {
+        Require(Probe.Entered.Wait(<span class="num">5000</span>), <span class="st">&quot;Worker did not start&quot;</span>);
+        <span class="kw">var</span> b = job.OnTimeout(a)!;
+        Require(job.Execute(b), <span class="st">&quot;Replacement failed&quot;</span>);
+        Probe.Resume.Set();
+        Require(!running.GetAwaiter().GetResult(), <span class="st">&quot;Late result was staged&quot;</span>);
+        Require(job.Publish(a) is <span class="kw">null</span> &amp;&amp; job.Publish(b) == <span class="st">&quot;fresh&quot;</span>, <span class="st">&quot;Wrong winner&quot;</span>);
+    }
+    finally { Probe.Resume.Set(); }
+});
+
+Check(<span class="st">&quot;Timeout cannot revive a revoked grant&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> immuno = Sample();
+    <span class="kw">var</span> job = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+    <span class="kw">var</span> a = job.Dispatch()!;
+    immuno.Store.Revoke(<span class="st">&quot;Mira&quot;</span>, <span class="num">42</span>);
+    Require(job.OnTimeout(a) is <span class="kw">null</span> &amp;&amp; job.State == JobState.Stopped, <span class="st">&quot;Reissued&quot;</span>);
+});
+
+Check(<span class="st">&quot;A second timeout stops the job&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> job = Sample().Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+    <span class="kw">var</span> b = job.OnTimeout(job.Dispatch()!)!;
+    Require(job.OnTimeout(b) is <span class="kw">null</span> &amp;&amp; job.State == JobState.Stopped, <span class="st">&quot;Unbounded retry&quot;</span>);
+});
+
+Check(<span class="st">&quot;64 competing publishers get one result&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> job = Sample().Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+    <span class="kw">var</span> a = job.Dispatch()!;
+    Require(job.Execute(a), <span class="st">&quot;No result&quot;</span>);
+    <span class="kw">string</span>?[] outputs = <span class="kw">new</span> <span class="kw">string</span>?[<span class="num">64</span>];
+    Parallel.For(<span class="num">0</span>, outputs.Length, i =&gt; outputs[i] = job.Publish(a));
+    Require(outputs.Count(value =&gt; value != <span class="kw">null</span>) == <span class="num">1</span>, <span class="st">&quot;Release count&quot;</span>);
+    Require(job.State == JobState.Released, <span class="st">&quot;Missing final state&quot;</span>);
+});
+
+Check(<span class="st">&quot;Feature failures stay local and diagnostics omit document contents&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> immuno = Sample(typeof(Probe));
+    <span class="kw">var</span> job = immuno.Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Fail&quot;</span>, <span class="num">42</span>);
+    Require(job.Run() is <span class="kw">null</span> &amp;&amp; job.State == JobState.Stopped, <span class="st">&quot;Failure not contained&quot;</span>);
+    Require(job.History.All(x =&gt; !x.Reason.Contains(<span class="st">&quot;Private paragraph&quot;</span>)), <span class="st">&quot;Text leaked&quot;</span>);
+    Require(immuno.Select(<span class="st">&quot;Leo&quot;</span>, <span class="st">&quot;Upper&quot;</span>, <span class="num">99</span>).Run() == <span class="st">&quot;SHARED FILE&quot;</span>, <span class="st">&quot;Neighbor failed&quot;</span>);
+});
+
+Check(<span class="st">&quot;Enforcement still works with explanations off&quot;</span>, () =&gt;
+{
+    <span class="kw">var</span> job = Sample(explain: <span class="kw">false</span>).Select(<span class="st">&quot;Mira&quot;</span>, <span class="st">&quot;Preview&quot;</span>, <span class="num">42</span>);
+    Require(job.Deliver(<span class="num">99</span>) is <span class="kw">null</span> &amp;&amp; job.State == JobState.Stopped, <span class="st">&quot;Check disabled&quot;</span>);
+    Require(job.History.Length == <span class="num">0</span>, <span class="st">&quot;Tracing enabled&quot;</span>);
+});
+
+Check(<span class="st">&quot;An unsupported method stops discovery&quot;</span>, () =&gt;
+{
+    <span class="kw">try</span> { _ = <span class="kw">new</span> Immuno(typeof(Unsupported)); }
+    <span class="kw">catch</span> (ArgumentException) { <span class="kw">return</span>; }
+    <span class="kw">throw</span> <span class="kw">new</span> Exception(<span class="st">&quot;Unsupported signature accepted&quot;</span>);
+});
+
+Console.WriteLine(<span class="st">$&quot;\n{passed} passed, {failed} failed.&quot;</span>);
+<span class="kw">return</span> failed == <span class="num">0</span> ? <span class="num">0</span> : <span class="num">1</span>;</code></pre></div><footer><a href="#program">← Previous</a><a class="next" href="#probe">Probe.cs<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="probe"><div class="overline"><span>14</span>Checks</div><h1>How to Test a Late Worker</h1><p>These test methods count calls, pause the first attempt, and produce a controlled failure. They never enter the demo catalog.</p><div class="lead">SlowFirst uses a signal so the test can replace the first worker while it is running. It does not depend on an arbitrary sleep.</div><div class="codebox"><div class="codebar"><b>Tests/Probe.cs</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,namespace%20Tests%3B%0A%0A%2F%2F%20Synthetic%20features%20expose%20otherwise%20hidden%20timing%20and%20call%20counts%20to%20the%20tests.%0Ainternal%20static%20class%20Probe%0A%7B%0A%20%20%20%20internal%20static%20int%20Calls%3B%0A%20%20%20%20internal%20static%20readonly%20ManualResetEventSlim%20Entered%20%3D%20new()%3B%0A%20%20%20%20internal%20static%20readonly%20ManualResetEventSlim%20Resume%20%3D%20new()%3B%0A%0A%20%20%20%20public%20static%20string%20Upper(string%20text)%20%3D%3E%20text.ToUpperInvariant()%3B%0A%0A%20%20%20%20public%20static%20string%20CountCalls(string%20text)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20Calls%2B%2B%3B%0A%20%20%20%20%20%20%20%20return%20%22OK%22%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20static%20string%20SlowFirst(string%20text)%0A%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20if%20(Entered.IsSet)%20return%20%22fresh%22%3B%0A%20%20%20%20%20%20%20%20Entered.Set()%3B%0A%20%20%20%20%20%20%20%20if%20(!Resume.Wait(10000))%20throw%20new%20TimeoutException()%3B%0A%20%20%20%20%20%20%20%20return%20%22late%22%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20static%20string%20Fail(string%20text)%20%3D%3E%20throw%20new%20InvalidOperationException(text)%3B%0A%7D%0A%0Ainternal%20static%20class%20Unsupported%0A%7B%0A%20%20%20%20public%20static%20string%20ByNumber(int%20id)%20%3D%3E%20id.ToString()%3B%0A%7D%0A" download="Probe.cs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>namespace Tests;
+
+<span class="co">// Synthetic features expose otherwise hidden timing and call counts to the tests.</span>
+internal <span class="kw">static</span> <span class="kw">class</span> Probe
+{
+    internal <span class="kw">static</span> <span class="kw">int</span> Calls;
+    internal <span class="kw">static</span> <span class="kw">readonly</span> ManualResetEventSlim Entered = <span class="kw">new</span>();
+    internal <span class="kw">static</span> <span class="kw">readonly</span> ManualResetEventSlim Resume = <span class="kw">new</span>();
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">string</span> Upper(<span class="kw">string</span> text) =&gt; text.ToUpperInvariant();
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">string</span> CountCalls(<span class="kw">string</span> text)
+    {
+        Calls++;
+        <span class="kw">return</span> <span class="st">&quot;OK&quot;</span>;
+    }
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">string</span> SlowFirst(<span class="kw">string</span> text)
+    {
+        <span class="kw">if</span> (Entered.IsSet) <span class="kw">return</span> <span class="st">&quot;fresh&quot;</span>;
+        Entered.Set();
+        <span class="kw">if</span> (!Resume.Wait(<span class="num">10000</span>)) <span class="kw">throw</span> <span class="kw">new</span> TimeoutException();
+        <span class="kw">return</span> <span class="st">&quot;late&quot;</span>;
+    }
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">string</span> Fail(<span class="kw">string</span> text) =&gt; <span class="kw">throw</span> <span class="kw">new</span> InvalidOperationException(text);
+}
+
+internal <span class="kw">static</span> <span class="kw">class</span> Unsupported
+{
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">string</span> ByNumber(<span class="kw">int</span> id) =&gt; id.ToString();
+}</code></pre></div><footer><a href="#tests">← Previous</a><a class="next" href="#project">Solution Files<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section><section class="chapter" id="project"><div class="overline"><span>15</span>Project Setup</div><h1>Solution Files</h1><p>The feature library and platform library are independent. Only the demo and the tests reference both. This keeps the feature code easy to read and change.</p><p class="tiny">Directory.Build.props sets shared compiler options. The SDK selection is local to this folder. The ZIP excludes generated binaries and restore files.</p><details><summary>.gitignore</summary><div class="codebox"><div class="codebar"><b>.gitignore</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,bin%2F%0Aobj%2F%0A.vs%2F%0A*.user%0A" download=".gitignore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>bin/
+obj/
+.vs/
+*.user</code></pre></div></details><details><summary>Directory.Build.props</summary><div class="codebox"><div class="codebar"><b>Directory.Build.props</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,%3CProject%3E%0A%20%20%3CPropertyGroup%3E%0A%20%20%20%20%3CTargetFramework%3Enet8.0%3C%2FTargetFramework%3E%0A%20%20%20%20%3CImplicitUsings%3Eenable%3C%2FImplicitUsings%3E%0A%20%20%20%20%3CNullable%3Eenable%3C%2FNullable%3E%0A%20%20%20%20%3CTreatWarningsAsErrors%3Etrue%3C%2FTreatWarningsAsErrors%3E%0A%20%20%3C%2FPropertyGroup%3E%0A%3C%2FProject%3E%0A" download="Directory.Build.props"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net8.0&lt;/TargetFramework&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</code></pre></div></details><details><summary>global.json</summary><div class="codebox"><div class="codebar"><b>global.json</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,%7B%0A%20%20%22sdk%22%3A%20%7B%0A%20%20%20%20%22version%22%3A%20%228.0.100%22%2C%0A%20%20%20%20%22rollForward%22%3A%20%22latestMajor%22%2C%0A%20%20%20%20%22allowPrerelease%22%3A%20false%0A%20%20%7D%0A%7D%0A" download="global.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>{
+  &quot;sdk&quot;: {
+    &quot;version&quot;: &quot;8.0.100&quot;,
+    &quot;rollForward&quot;: &quot;latestMajor&quot;,
+    &quot;allowPrerelease&quot;: false
+  }
+}</code></pre></div></details><details><summary>Immuno.sln</summary><div class="codebox"><div class="codebar"><b>Immuno.sln</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,%0AMicrosoft%20Visual%20Studio%20Solution%20File%2C%20Format%20Version%2012.00%0A%23%20Visual%20Studio%20Version%2017%0AVisualStudioVersion%20%3D%2017.0.31903.59%0AMinimumVisualStudioVersion%20%3D%2010.0.40219.1%0AProject(%22%7BFAE04EC0-301F-11D3-BF4B-00C04F79EFBC%7D%22)%20%3D%20%22Demo%22%2C%20%22Demo%5CDemo.csproj%22%2C%20%22%7BCAFB6288-1DA7-4EE9-9634-4F57A3E15145%7D%22%0AEndProject%0AProject(%22%7BFAE04EC0-301F-11D3-BF4B-00C04F79EFBC%7D%22)%20%3D%20%22Features%22%2C%20%22Features%5CFeatures.csproj%22%2C%20%22%7BB1ECF693-127F-45D9-B139-DE18FE499709%7D%22%0AEndProject%0AProject(%22%7BFAE04EC0-301F-11D3-BF4B-00C04F79EFBC%7D%22)%20%3D%20%22Platform%22%2C%20%22Platform%5CPlatform.csproj%22%2C%20%22%7B64307239-EAD0-4473-A419-6739E5C2BE69%7D%22%0AEndProject%0AProject(%22%7BFAE04EC0-301F-11D3-BF4B-00C04F79EFBC%7D%22)%20%3D%20%22Tests%22%2C%20%22Tests%5CTests.csproj%22%2C%20%22%7B156D460D-A5AF-4DDB-9B63-063BC980AA2A%7D%22%0AEndProject%0AGlobal%0A%09GlobalSection(SolutionConfigurationPlatforms)%20%3D%20preSolution%0A%09%09Debug%7CAny%20CPU%20%3D%20Debug%7CAny%20CPU%0A%09%09Release%7CAny%20CPU%20%3D%20Release%7CAny%20CPU%0A%09EndGlobalSection%0A%09GlobalSection(SolutionProperties)%20%3D%20preSolution%0A%09%09HideSolutionNode%20%3D%20FALSE%0A%09EndGlobalSection%0A%09GlobalSection(ProjectConfigurationPlatforms)%20%3D%20postSolution%0A%09%09%7BCAFB6288-1DA7-4EE9-9634-4F57A3E15145%7D.Debug%7CAny%20CPU.ActiveCfg%20%3D%20Debug%7CAny%20CPU%0A%09%09%7BCAFB6288-1DA7-4EE9-9634-4F57A3E15145%7D.Debug%7CAny%20CPU.Build.0%20%3D%20Debug%7CAny%20CPU%0A%09%09%7BCAFB6288-1DA7-4EE9-9634-4F57A3E15145%7D.Release%7CAny%20CPU.ActiveCfg%20%3D%20Release%7CAny%20CPU%0A%09%09%7BCAFB6288-1DA7-4EE9-9634-4F57A3E15145%7D.Release%7CAny%20CPU.Build.0%20%3D%20Release%7CAny%20CPU%0A%09%09%7BB1ECF693-127F-45D9-B139-DE18FE499709%7D.Debug%7CAny%20CPU.ActiveCfg%20%3D%20Debug%7CAny%20CPU%0A%09%09%7BB1ECF693-127F-45D9-B139-DE18FE499709%7D.Debug%7CAny%20CPU.Build.0%20%3D%20Debug%7CAny%20CPU%0A%09%09%7BB1ECF693-127F-45D9-B139-DE18FE499709%7D.Release%7CAny%20CPU.ActiveCfg%20%3D%20Release%7CAny%20CPU%0A%09%09%7BB1ECF693-127F-45D9-B139-DE18FE499709%7D.Release%7CAny%20CPU.Build.0%20%3D%20Release%7CAny%20CPU%0A%09%09%7B64307239-EAD0-4473-A419-6739E5C2BE69%7D.Debug%7CAny%20CPU.ActiveCfg%20%3D%20Debug%7CAny%20CPU%0A%09%09%7B64307239-EAD0-4473-A419-6739E5C2BE69%7D.Debug%7CAny%20CPU.Build.0%20%3D%20Debug%7CAny%20CPU%0A%09%09%7B64307239-EAD0-4473-A419-6739E5C2BE69%7D.Release%7CAny%20CPU.ActiveCfg%20%3D%20Release%7CAny%20CPU%0A%09%09%7B64307239-EAD0-4473-A419-6739E5C2BE69%7D.Release%7CAny%20CPU.Build.0%20%3D%20Release%7CAny%20CPU%0A%09%09%7B156D460D-A5AF-4DDB-9B63-063BC980AA2A%7D.Debug%7CAny%20CPU.ActiveCfg%20%3D%20Debug%7CAny%20CPU%0A%09%09%7B156D460D-A5AF-4DDB-9B63-063BC980AA2A%7D.Debug%7CAny%20CPU.Build.0%20%3D%20Debug%7CAny%20CPU%0A%09%09%7B156D460D-A5AF-4DDB-9B63-063BC980AA2A%7D.Release%7CAny%20CPU.ActiveCfg%20%3D%20Release%7CAny%20CPU%0A%09%09%7B156D460D-A5AF-4DDB-9B63-063BC980AA2A%7D.Release%7CAny%20CPU.Build.0%20%3D%20Release%7CAny%20CPU%0A%09EndGlobalSection%0AEndGlobal%0A" download="Immuno.sln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project(&quot;{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}&quot;) = &quot;Demo&quot;, &quot;Demo\Demo.csproj&quot;, &quot;{CAFB6288-1DA7-4EE9-9634-4F57A3E15145}&quot;
+EndProject
+Project(&quot;{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}&quot;) = &quot;Features&quot;, &quot;Features\Features.csproj&quot;, &quot;{B1ECF693-127F-45D9-B139-DE18FE499709}&quot;
+EndProject
+Project(&quot;{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}&quot;) = &quot;Platform&quot;, &quot;Platform\Platform.csproj&quot;, &quot;{64307239-EAD0-4473-A419-6739E5C2BE69}&quot;
+EndProject
+Project(&quot;{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}&quot;) = &quot;Tests&quot;, &quot;Tests\Tests.csproj&quot;, &quot;{156D460D-A5AF-4DDB-9B63-063BC980AA2A}&quot;
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CAFB6288-1DA7-4EE9-9634-4F57A3E15145}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CAFB6288-1DA7-4EE9-9634-4F57A3E15145}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CAFB6288-1DA7-4EE9-9634-4F57A3E15145}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CAFB6288-1DA7-4EE9-9634-4F57A3E15145}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1ECF693-127F-45D9-B139-DE18FE499709}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1ECF693-127F-45D9-B139-DE18FE499709}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1ECF693-127F-45D9-B139-DE18FE499709}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1ECF693-127F-45D9-B139-DE18FE499709}.Release|Any CPU.Build.0 = Release|Any CPU
+		{64307239-EAD0-4473-A419-6739E5C2BE69}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{64307239-EAD0-4473-A419-6739E5C2BE69}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{64307239-EAD0-4473-A419-6739E5C2BE69}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{64307239-EAD0-4473-A419-6739E5C2BE69}.Release|Any CPU.Build.0 = Release|Any CPU
+		{156D460D-A5AF-4DDB-9B63-063BC980AA2A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{156D460D-A5AF-4DDB-9B63-063BC980AA2A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{156D460D-A5AF-4DDB-9B63-063BC980AA2A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{156D460D-A5AF-4DDB-9B63-063BC980AA2A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal</code></pre></div></details><details><summary>Demo/Demo.csproj</summary><div class="codebox"><div class="codebar"><b>Demo/Demo.csproj</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,%3CProject%20Sdk%3D%22Microsoft.NET.Sdk%22%3E%0A%20%20%3CPropertyGroup%3E%0A%20%20%20%20%3COutputType%3EExe%3C%2FOutputType%3E%0A%20%20%3C%2FPropertyGroup%3E%0A%20%20%3CItemGroup%3E%0A%20%20%20%20%3CProjectReference%20Include%3D%22..%2FFeatures%2FFeatures.csproj%22%20%2F%3E%0A%20%20%20%20%3CProjectReference%20Include%3D%22..%2FPlatform%2FPlatform.csproj%22%20%2F%3E%0A%20%20%3C%2FItemGroup%3E%0A%3C%2FProject%3E%0A" download="Demo.csproj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;ProjectReference Include=&quot;../Features/Features.csproj&quot; /&gt;
+    &lt;ProjectReference Include=&quot;../Platform/Platform.csproj&quot; /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre></div></details><details><summary>Features/Features.csproj</summary><div class="codebox"><div class="codebar"><b>Features/Features.csproj</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,%3CProject%20Sdk%3D%22Microsoft.NET.Sdk%22%20%2F%3E%0A" download="Features.csproj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot; /&gt;</code></pre></div></details><details><summary>Platform/Platform.csproj</summary><div class="codebox"><div class="codebar"><b>Platform/Platform.csproj</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,%3CProject%20Sdk%3D%22Microsoft.NET.Sdk%22%20%2F%3E%0A" download="Platform.csproj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot; /&gt;</code></pre></div></details><details><summary>Tests/Tests.csproj</summary><div class="codebox"><div class="codebar"><b>Tests/Tests.csproj</b><span>Click to select all <kbd>Ctrl</kbd> + <kbd>C</kbd></span><a href="data:text/plain;charset=utf-8,%3CProject%20Sdk%3D%22Microsoft.NET.Sdk%22%3E%0A%20%20%3CPropertyGroup%3E%0A%20%20%20%20%3COutputType%3EExe%3C%2FOutputType%3E%0A%20%20%3C%2FPropertyGroup%3E%0A%20%20%3CItemGroup%3E%0A%20%20%20%20%3CProjectReference%20Include%3D%22..%2FFeatures%2FFeatures.csproj%22%20%2F%3E%0A%20%20%20%20%3CProjectReference%20Include%3D%22..%2FPlatform%2FPlatform.csproj%22%20%2F%3E%0A%20%20%3C%2FItemGroup%3E%0A%3C%2FProject%3E%0A" download="Tests.csproj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save file</a></div><pre tabindex="0"><code>&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;ProjectReference Include=&quot;../Features/Features.csproj&quot; /&gt;
+    &lt;ProjectReference Include=&quot;../Platform/Platform.csproj&quot; /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre></div></details><footer><a href="#probe">← Previous</a><a class="next" href="#overview">How It Knows<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer></section></main></div></body></html>

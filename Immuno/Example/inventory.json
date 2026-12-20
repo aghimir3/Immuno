@@ -1,0 +1,59 @@
+{
+  "candidates": [
+    {
+      "project": "Features/Features.csproj",
+      "type": "Features.Documents",
+      "method": "Compare",
+      "inputs": 2,
+      "file": "Features/Documents.cs",
+      "line": 9,
+      "jsonArray": false,
+      "action": "Features/Features.csproj::Features.Documents.Compare"
+    },
+    {
+      "project": "Features/Features.csproj",
+      "type": "Features.Documents",
+      "method": "Preview",
+      "inputs": 1,
+      "file": "Features/Documents.cs",
+      "line": 6,
+      "jsonArray": false,
+      "action": "Features/Features.csproj::Features.Documents.Preview"
+    },
+    {
+      "project": "Features/Features.csproj",
+      "type": "Features.Documents",
+      "method": "WordCount",
+      "inputs": 1,
+      "file": "Features/Documents.cs",
+      "line": 12,
+      "jsonArray": false,
+      "action": "Features/Features.csproj::Features.Documents.WordCount"
+    }
+  ],
+  "projects": [
+    "Demo/Demo.csproj",
+    "Features/Features.csproj",
+    "Platform/Platform.csproj",
+    "Tests/Tests.csproj"
+  ],
+  "languages": {
+    "C#": 11
+  },
+  "notes": [],
+  "cSharpDigests": {
+    "Demo/Program.cs": "3AC1B24D01526B3EB06F73D088924E487B8EAD109E137E74CEF7BD21027AF8F5",
+    "Demo/SampleWorkspace.cs": "638D92EED047F92CC615D2AA29C6C8AB1782ED21F0C28B02B9EA66F3C042CF14",
+    "Demo/Scenarios.cs": "5924EF6D40E2AACC607FB4043DBBE645AD49274A5BC762D6AB8C822DB5E12C98",
+    "Features/Documents.cs": "D702BB481CAC09582E9CEDE3CEED89DF5BFA21790B1A22F44E220500257F11A4",
+    "Platform/DocumentStore.cs": "C3B28C63BBC47533237769E4430AEDB11DC9F4D4AD8518DC47A3919F7246F88D",
+    "Platform/FeatureCatalog.cs": "F1811C2C55CF26121DEFD0C45A310A4955B88736D1A31A238D32F94ED129329C",
+    "Platform/Immuno.cs": "8C75500DD03624FEC246A3469CC5468014C6DB922B057AE03A7DAB2236E0BBE6",
+    "Platform/Job.cs": "E3A5587AA8FE6B0E5BAF359DB6378140D3EF8F43B79FC0DE7747DABEB124BC7B",
+    "Platform/Observation.cs": "98B632D4813AE7FFCB2969C7CC83B715C94D150384E03A6F79E9ED97CCEBD32A",
+    "Tests/Probe.cs": "20713497A596882090E9BDA1154C23DA81CE2AB7979E57CFB82201B1731F2B7E",
+    "Tests/Program.cs": "AA1C8D45AF3A847A3FBCBB0C2AA6C092E0E7946948EA5D5BDE8C06B685B58080"
+  },
+  "skippedLinks": 0,
+  "unsupported": 0
+}

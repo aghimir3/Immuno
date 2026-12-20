@@ -1,0 +1,56 @@
+name: Immuno
+description: Preview, install or verify Immuno checks in C#, TypeScript and Python projects.
+inputs:
+  command:
+    description: "verify (read-only), plan (read-only), or protect (install and verify)"
+    default: verify
+  path:
+    description: "Application directory relative to the checked-out repository"
+    default: "."
+runs:
+  using: composite
+  steps:
+    - name: Run Immuno
+      shell: pwsh
+      env:
+        IMMUNO_COMMAND: ${{ inputs.command }}
+        IMMUNO_PATH: ${{ inputs.path }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $command = $env:IMMUNO_COMMAND
+        if ($command -cnotin 'plan', 'protect', 'verify') {
+          throw 'Choose plan, protect or verify.'
+        }
+        $path = $env:IMMUNO_PATH
+        if ([string]::IsNullOrWhiteSpace($path) -or [IO.Path]::IsPathRooted($path)) {
+          throw 'Provide a relative path inside the checkout.'
+        }
+        $root = $env:GITHUB_WORKSPACE
+        $target = [IO.Path]::GetFullPath($path, $root)
+        $relative = [IO.Path]::GetRelativePath($root, $target)
+        if ($relative -match '^\.\.([/\\]|$)' -or [IO.Path]::IsPathRooted($relative) -or
+            !(Test-Path -LiteralPath $target -PathType Container)) {
+          throw 'The application directory must exist inside the checkout.'
+        }
+
+        # Build from the action's source and lockfile, outside the consuming app.
+        Set-Location -LiteralPath (Join-Path $env:GITHUB_ACTION_PATH 'Immuno')
+        npm ci --prefix Adapters --ignore-scripts --no-audit --no-fund
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        dotnet build Immuno.csproj -c Release --nologo
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+        # Repository filenames and diagnostics are plain text, never runner commands.
+        $token = [guid]::NewGuid().ToString('N')
+        Write-Output "::stop-commands::$token"
+        try {
+          $cli = 'bin/Release/net8.0/Immuno.dll'
+          dotnet $cli $command $target
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($command -eq 'protect') {
+            dotnet $cli verify $target
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+        } finally {
+          Write-Output "::$($token)::"
+        }

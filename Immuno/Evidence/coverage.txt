@@ -1,0 +1,7 @@
+PROTECTED Program.cs:39 TicketDesk.Open | selector | key checks 1 | file guards 0 | rechecks 1 | cancellation False
+PROTECTED Program.cs:45 TicketDesk.TryFallback | selector | key checks 1 | file guards 0 | rechecks 0 | cancellation False
+PROTECTED Program.cs:51 TicketDesk.ReplaceDuringWork | selector | key checks 2 | file guards 0 | rechecks 1 | cancellation False
+PROTECTED Program.cs:58 TicketDesk.Render | selector | key checks 1 | file guards 0 | rechecks 1 | cancellation True
+PROTECTED Program.cs:68 Labels.FileTitle | text | key checks 0 | file guards 1 | rechecks 0 | cancellation False
+PROTECTED Program.cs:71 Labels.Redact | snapshot | key checks 0 | file guards 0 | rechecks 0 | cancellation False
+PROTECTED Program.cs:77 Labels.Normalize | text | key checks 0 | file guards 0 | rechecks 0 | cancellation False

@@ -1,0 +1,87 @@
+name: Immuno Cross-Platform Checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Immuno on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Immuno
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Restore the Locked Compiler Without Dependency Scripts
+        run: npm ci --prefix Adapters --ignore-scripts --no-audit --no-fund
+      - name: Exercise Automatic Integration, Actual Builds and Rollback
+        run: dotnet run -c Release --project Checks
+      - name: Test the Standalone Host
+        run: dotnet run -c Release --project Example -- --self-test
+      - name: Check Generated Hosts Against a Clean Git Checkout
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet run -c Release -- check ../Research/Runtime --out Example
+          dotnet run -c Release -- check ../Research/Seedling --out Seedling.Immuno
+      - name: Prepare a Separate Application for the Public Action
+        run: |
+          Copy-Item -LiteralPath Examples -Destination '../Sample app' -Recurse
+          Copy-Item -LiteralPath AutoDemo -Destination '../Sample app/CSharp' -Recurse
+          Copy-Item -LiteralPath global.json -Destination '../Sample app'
+      - name: Protect All Three Languages Through the Public Action
+        uses: ./
+        with:
+          command: protect
+          path: Sample app
+      - name: Check the Application After Integration
+        working-directory: Sample app
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $python = if ($IsWindows) { 'python' } else { 'python3' }
+          $cs = dotnet run --project CSharp -c Release
+          $py = & $python -I -B Python/tickets.py
+          Push-Location TypeScript
+          $ts = node --experimental-strip-types tickets.ts
+          Pop-Location
+          foreach ($result in @($cs, $py, $ts)) {
+            if ('Changed delivery | IMMUNO101' -notin $result -or 'Other job | Leo' -notin $result) {
+              throw 'The application did not enforce the expected ticket selection.'
+            }
+          }
+      - name: Publish the Platform-Independent Tool
+        run: dotnet publish Immuno.csproj -c Release -p:PortableCompiler=true -p:UseAppHost=false --self-contained false -o ../release
+      - name: Smoke Test Published Installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet ../release/Immuno.dll protect Examples
+          dotnet ../release/Immuno.dll verify Examples
+          dotnet ../release/Immuno.dll unprotect Examples
+          git diff --exit-code -- Examples
+      - name: Check the Original Experiments
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet run -c Release --project ../Research/Runtime/Tests
+          dotnet run -c Release --project ../Research/Seedling/Checks

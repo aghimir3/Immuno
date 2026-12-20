@@ -1,0 +1,5 @@
+{"ok":true,"state":"saved"}
+{"ok":true,"state":"granted"}
+{"ok":true,"state":"ready","job":1}
+{"ok":true,"state":"staged","job":1,"attempt":2}
+{"ok":true,"state":"released","job":1,"attempt":2,"output":"[null,\u0022ARI\u0022,\u0022TERRACE\u0022]"}

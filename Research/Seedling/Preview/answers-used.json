@@ -1,0 +1,14 @@
+[
+  {
+    "input": [
+      null,
+      "Mira Reed",
+      "Main Studio"
+    ],
+    "output": [
+      "MIRA",
+      null,
+      "MIRA \u00B7 MAIN STUDIO"
+    ]
+  }
+]

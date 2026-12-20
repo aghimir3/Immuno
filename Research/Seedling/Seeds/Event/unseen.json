@@ -1,0 +1,10 @@
+[
+  { "input": ["Ari Park", "Sol Costa", "Terrace"], "output": ["SOL", "ARI", "SOL · TERRACE"] },
+  { "input": ["Ari Park", null, "Terrace"], "output": [null, "ARI", "TERRACE"] },
+  { "input": [null, "Sol Costa", "Terrace"], "output": ["SOL", null, "SOL · TERRACE"] },
+  { "input": ["Ari Park", "Sol Costa", null], "output": ["SOL", "ARI", null] },
+  { "input": [null, null, "Terrace"], "output": [null, null, "TERRACE"] },
+  { "input": ["Ari Park", null, null], "output": [null, "ARI", null] },
+  { "input": [null, "Sol Costa", null], "output": ["SOL", null, null] },
+  { "input": [null, null, null], "output": [null, null, null] }
+]

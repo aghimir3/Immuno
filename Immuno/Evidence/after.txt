@@ -1,0 +1,10 @@
+Original selection | Mira
+Changed delivery | IMMUNO101
+Catch and continue | IMMUNO102
+Other job | Leo
+Change during rendering | IMMUNO105
+Fresh request | Updated
+Cancel before release | cancelled
+Unselected file | IMMUNO103
+Change input array | IMMUNO104
+Normal delegate | READY

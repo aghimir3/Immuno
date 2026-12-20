@@ -1,0 +1,5 @@
+{"op":"save","id":42,"text":"[\"Ari Park\",null,\"Terrace\"]"}
+{"op":"grant","user":"Mira","id":42}
+{"op":"select","user":"Mira","action":"Apply","ids":[42]}
+{"op":"begin","job":1,"ids":[42]}
+{"op":"publish","job":1,"attempt":2}

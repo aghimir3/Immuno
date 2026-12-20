@@ -1,0 +1,120 @@
+using System.Collections.Concurrent;
+using System.Threading;
+using DataFile = System.IO.File;
+
+// A small pre-existing app. The worker, callers and references know nothing about Immuno.
+var desk = new TicketDesk();
+
+void Show(string scenario, Func<string> work)
+{
+    try { Console.WriteLine($"{scenario} | {work()}"); }
+    catch (OperationCanceledException) { Console.WriteLine($"{scenario} | cancelled"); }
+    catch (Exception ex) { Console.WriteLine($"{scenario} | {ex.Message.Split(':')[0]}"); }
+}
+
+Show("Original selection", () => desk.Open(42));
+desk.NextDelivery = 99;
+Show("Changed delivery", () => desk.Open(42));
+Show("Catch and continue", () => desk.TryFallback(42));
+desk.NextDelivery = null;
+Show("Other job", () => desk.Open(99));
+Show("Change during rendering", () => desk.ReplaceDuringWork(42));
+Show("Fresh request", () => desk.Open(42));
+using var stop = new CancellationTokenSource();
+desk.Cancel = stop.Cancel;
+Show("Cancel before release", () => desk.Render(99, stop.Token));
+Show("Unselected file", () => Labels.FileTitle("fixture.txt"));
+Show("Change input array", () => Labels.Redact(["Original"])[0]);
+Func<string, string> byDelegate = Labels.Normalize;
+Show("Normal delegate", () => byDelegate("  ready  "));
+
+public class TicketDesk
+{
+    private readonly ConcurrentDictionary<int, string> titles =
+        new(new Dictionary<int, string> { [42] = "Mira", [99] = "Leo" });
+
+    public int? NextDelivery { get; set; }
+    public Action? Cancel { get; set; }
+
+    public string Open(int id)
+
+{
+    using var __immunoScope = global::ImmunoInjected.Scope.Enter(id, default);
+    string __immunoBody()     {
+        id = NextDelivery ?? id;
+        return __immunoScope.Read(titles,id);
+    }
+
+    return __immunoScope.Release(__immunoBody());
+}
+
+    public string TryFallback(int id)
+
+{
+    using var __immunoScope = global::ImmunoInjected.Scope.Enter(id, default);
+    string __immunoBody()     {
+        try { return titles.TryGetValue(__immunoScope.Match<int>(NextDelivery ?? id), out var title) ? title : "empty"; }
+        catch { return "fallback"; }
+    }
+
+    return __immunoScope.Release(__immunoBody());
+}
+
+    public string ReplaceDuringWork(int id)
+
+{
+    using var __immunoScope = global::ImmunoInjected.Scope.Enter(id, default);
+    string __immunoBody()     {
+        string first = __immunoScope.Read(titles,id);
+        titles[__immunoScope.Match<int>(id)] = "Updated";
+        return first;
+    }
+
+    return __immunoScope.Release(__immunoBody());
+}
+
+    public string Render(int id, CancellationToken cancellation = default)
+
+{
+    using var __immunoScope = global::ImmunoInjected.Scope.Enter(id, cancellation);
+    string __immunoBody()     {
+        string title = __immunoScope.Read(titles,id);
+        Cancel?.Invoke();
+        return title;
+    }
+
+    return __immunoScope.Release(__immunoBody());
+}
+}
+
+public static class Labels
+{
+    public static string FileTitle(string label) 
+{
+    using var __immunoScope = global::ImmunoInjected.Scope.Enter(null, default);
+    string __immunoBody() { return         DataFile.ReadAllText(__immunoScope.NoFile(Path.Combine(AppContext.BaseDirectory, label))).Trim(); }
+    return __immunoScope.Release(__immunoBody());
+}
+
+    public static string[] Redact(string[] labels)
+
+{
+    using var __immunoScope = global::ImmunoInjected.Scope.Enter(null, default);
+    var __immunoOriginal = labels;
+    var __immunoSnapshot = __immunoScope.Snapshot(labels);
+    labels = __immunoScope.Snapshot(__immunoSnapshot);
+    string[] __immunoBody()     {
+        labels[0] = "Changed";
+        return labels;
+    }
+
+    return __immunoScope.ReleaseArray(__immunoBody(), __immunoOriginal, __immunoSnapshot, labels);
+}
+
+    public static string Normalize(string text) 
+{
+    using var __immunoScope = global::ImmunoInjected.Scope.Enter(null, default);
+    string __immunoBody() { return text.Trim().ToUpperInvariant(); }
+    return __immunoScope.Release(__immunoBody());
+}
+}

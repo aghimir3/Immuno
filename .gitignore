@@ -1,0 +1,26 @@
+# Build outputs and local dependencies
+**/bin/
+**/obj/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/dist/
+**/.venv/
+**/venv/
+**/.vs/
+*.py[cod]
+*.user
+*.suo
+*.exe
+/Immuno/*.dll
+/Immuno/Immuno.runtimeconfig.json
+/Immuno/Immuno.deps.json
+/LinkedIn-draft.txt
+/release/
+*.zip
+*.tar.gz
+.DS_Store
+.env
+.env.*
+!.env.example
+# Keep .immuno/ and .immuno-sources.json with any integrated application.

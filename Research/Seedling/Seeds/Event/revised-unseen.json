@@ -1,0 +1,10 @@
+[
+  { "input": ["Jin Park", "Bea Costa", "Gallery"], "output": ["BEA", "JIN", "BEA · GALLERY"] },
+  { "input": ["Jin Park", null, "Gallery"], "output": [null, "JIN", "GALLERY"] },
+  { "input": [null, "Bea Costa", "Gallery"], "output": ["BEA", null, "BEA · GALLERY"] },
+  { "input": ["Jin Park", "Bea Costa", null], "output": ["BEA", "JIN", null] },
+  { "input": [null, null, "Gallery"], "output": [null, null, null] },
+  { "input": ["Jin Park", null, null], "output": [null, "JIN", null] },
+  { "input": [null, "Bea Costa", null], "output": ["BEA", null, null] },
+  { "input": [null, null, null], "output": [null, null, null] }
+]

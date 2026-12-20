@@ -1,0 +1,14 @@
+flowchart TB
+    A("Both names give MIRA"):::wait --> B("Remove registration")
+    B --> C("Badge still says MIRA"):::solved
+    B --> D("Staff roster goes blank"):::source
+    C --> E("Read the public profile"):::solved
+    D --> F("Read registration"):::source
+    E --> G("Lobby badge"):::dark
+    E --> H("Room sign"):::dark
+    I("Read the room") --> H
+    F --> J("Staff roster"):::dark
+    classDef source fill:#f0f4fb,stroke:#7c9dcf,color:#203d62,stroke-width:1.4px
+    classDef solved fill:#e0f4e7,stroke:#269169,color:#0e593f,stroke-width:1.4px
+    classDef wait fill:#fff3d5,stroke:#c89331,color:#774909,stroke-width:1.4px
+    classDef dark fill:#104d43,stroke:#104d43,color:#ffffff,stroke-width:1.4px

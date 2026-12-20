@@ -1,0 +1,10 @@
+Original selection | Mira
+Changed delivery | Leo
+Catch and continue | Leo
+Other job | Leo
+Change during rendering | Mira
+Fresh request | Updated
+Cancel before release | Leo
+Unselected file | Synthetic file content
+Change input array | Changed
+Normal delegate | READY

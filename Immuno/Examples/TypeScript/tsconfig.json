@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "types": [],
+    "strict": true,
+    "noEmitOnError": true,
+    "outDir": "dist"
+  },
+  "include": ["tickets.ts", "node-fs.d.ts"]
+}

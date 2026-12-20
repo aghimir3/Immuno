@@ -1,0 +1,8 @@
+{
+  "inputs": ["Shelf", "Parcel"],
+  "outputs": ["Locator", "Sticker"],
+  "examples": [
+    { "input": ["Aisle North", "Box Q7a"],  "output": ["north / Q7a", "Box"] },
+    { "input": ["Zone West", "Crate K2b"], "output": ["west / K2b", "Crate"] }
+  ]
+}

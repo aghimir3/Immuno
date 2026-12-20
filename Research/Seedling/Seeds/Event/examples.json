@@ -1,0 +1,9 @@
+{
+  "inputs": ["Registration", "Public profile", "Room"],
+  "outputs": ["Lobby badge", "Staff roster", "Room sign"],
+  "examples": [
+    { "input": ["Mira Chen", "Mira Reed", "Main Studio"],   "output": ["MIRA", "MIRA", "MIRA · MAIN STUDIO"] },
+    { "input": ["Leo White", "Leo Hill", "East Atrium"],   "output": ["LEO",  "LEO",  "LEO · EAST ATRIUM"] },
+    { "input": ["Nia Costa", "Nia Silva", "West Library"], "output": ["NIA",  "NIA",  "NIA · WEST LIBRARY"] }
+  ]
+}

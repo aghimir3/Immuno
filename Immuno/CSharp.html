@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none'">
+<title>Immuno · Automatic C# Integration</title>
+<style>
+:root{--ink:#122e36;--pine:#006956;--muted:#446269;--line:#d4e2dd;scroll-padding-top:26px}
+*{box-sizing:border-box}body{margin:auto;padding:0 24px;width:min(1100px,100%);background:#f7faf7;color:var(--ink);font:17px/1.62 "Segoe UI",system-ui,sans-serif}
+a{color:var(--pine);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+header,nav,.brand,footer,.step{display:flex;align-items:center;gap:22px}
+header,footer{justify-content:space-between;padding:21px 0;border-bottom:1px solid var(--line)}
+.brand{font:bold 27px Georgia;gap:9px}.brand svg{width:39px;height:39px}
+nav{font-size:15px;font-weight:600;flex-wrap:wrap}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+main{padding:58px 0 36px}.cap,.tag{font:600 13px/1.5 Consolas,monospace;letter-spacing:.11em;color:var(--pine)}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.12;margin:14px 0;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(44px,5.1vw,73px);max-width:17ch}em{color:var(--pine)}h2{font-size:clamp(32px,3.5vw,47px)}h3{font-size:26px}
+p{margin:12px 0;max-width:75ch}p,li{overflow-wrap:anywhere}.intro{color:var(--muted);font-size:19px}
+.hero,.two{display:grid;grid-template-columns:1.18fr 1fr;gap:34px;align-items:center}.two{grid-template-columns:1fr 1fr;align-items:start;gap:20px;margin-top:25px}
+.hero>*,.two>*{min-width:0}.soft,.card,details{border:1px solid var(--line);border-radius:15px;padding:23px;background:white}
+.soft{background:#e8f4ec;padding:25px}.step{gap:14px;padding:15px 0}.step+.step{border-top:1px solid #ccded7}
+.step b{width:33px;height:33px;display:grid;place-items:center;border-radius:50%;font:600 15px Consolas;background:#0f6b58;color:white;flex:none}
+.step strong{display:block}.step span{font-size:15px;color:var(--muted)}
+section{border-top:1px solid var(--line);padding:42px 0}section:last-of-type{padding-bottom:24px}.hero{padding-bottom:45px}
+pre{display:block;padding:20px;overflow:auto;color:#e9fffb;border-radius:10px;background:#102f37;font:15px/1.65 Consolas,monospace;user-select:all;cursor:copy;margin:16px 0}
+code{font: .92em Consolas,monospace;background:#e4efed;border-radius:4px;padding:1px 4px}pre code{background:transparent;padding:0}
+small,.small{font-size:15px;color:var(--muted)}.callout{margin-top:24px;border-left:3px solid #bc8025;background:#fff2d4;border-radius:0 10px 10px 0;padding:16px 20px}
+.link{font-weight:600;text-decoration:none}.link:hover{text-decoration:underline}
+summary{cursor:pointer;color:var(--pine);font-weight:600}details{margin-top:15px;padding:17px 22px}
+ul,ol{padding-left:24px}li{margin-bottom:8px}footer{font-size:14px;border-top:1px solid var(--line);border-bottom:0;color:var(--muted)}
+:focus-visible{outline:3px solid #2267cb;outline-offset:3px}
+@media(max-width:800px){.hero,.two{grid-template-columns:1fr;gap:19px}.hero{padding-bottom:30px}main{padding:34px 0 20px}section{padding:30px 0}header,nav{gap:13px}nav a:last-child{display:none}}
+@media(max-width:540px){body{padding:0 17px;font-size:16px}.intro{font-size:17px}.brand{font-size:22px}.brand svg{width:31px}.card,.soft,details{padding:16px}header{padding:13px 0}nav{font-size:14px}nav a:nth-child(2){display:none}pre{font-size:14px;padding:14px}h1{font-size:41px}}
+.compare{padding:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:white}
+.compare fieldset{margin:0;display:flex;padding:7px;gap:6px;border:0;background:#e4ede8}
+.compare label{flex:1;text-align:center;position:relative;cursor:pointer}
+.compare input{position:absolute;opacity:0;width:1px;height:1px}
+.compare label span{display:block;padding:10px;color:var(--muted);font-weight:600;border-radius:8px}
+.compare input:checked+span{background:var(--pine);color:white}.compare input:focus-visible+span{outline:3px solid #3c84d7}
+.compare:has(#old:checked) .new,.compare:has(#new:checked) .old{display:none}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;font-size:16px;padding:12px 19px}
+.row+.row{border-top:1px solid var(--line)}.row b{font:600 16px Consolas,monospace;color:var(--pine);text-align:right}.row b.fail{color:#ad4727}.row b.stop{color:#82500a}
+.footnote{padding:14px 19px;background:#ecf4ed;font-size:15px}
+.ledger{border-collapse:collapse;width:100%;font-size:16px;background:white}
+.ledger td,.ledger th{padding:14px 17px;text-align:left;border:1px solid var(--line);vertical-align:top}
+.ledger th{background:#e9f2ed}.ledger td:first-child{font-weight:600;width:26%}
+.start{display:inline-block;padding:10px 17px;background:var(--pine);border-radius:9px;color:white;text-decoration:none;font-weight:600;margin:8px 20px 5px 0}
+.start:hover{background:#124738}.muted{color:var(--muted)}.mono{font:600 14px Consolas,monospace}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}.steps .card{padding:18px}.steps h3{margin:9px 0;font-size:24px}.steps p{font-size:16px}
+.smallcode{font-size:14px}.hero{gap:38px}.hero h1{font-size:clamp(40px,5.2vw,65px)}
+details pre{max-height:420px}
+@media(max-width:780px){.steps{grid-template-columns:1fr}.hero{gap:20px}.ledger{font-size:14px}.ledger td,.ledger th{padding:10px;overflow-wrap:anywhere}.row{font-size:14px}.row b{font-size:14px}.hero h1{font-size:42px}nav a:nth-child(3){display:none}}
+@media(max-width:420px){.row{padding:11px 13px}.hero h1{font-size:39px}.compare label span{font-size:14px}.link{font-size:15px}.start{margin-right:12px}.brand{gap:6px}nav{font-size:13px;gap:8px}}
+</style></head><body id="top"><header><div class="brand"><svg viewBox="0 0 40 40" class="sign" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#006956"/><path d="M20 6 32 11v7c0 7-5 12-12 16C13 30 8 25 8 18v-7Z" fill="none" stroke="#c8ffe0" stroke-width="2.1" stroke-linejoin="round"/><circle cx="18" cy="19" r="4.8" fill="#cdffde"/><circle cx="24.5" cy="14" r="2.1" fill="#f6cf78"/><circle cx="24.5" cy="23" r="1.6" fill="#f6cf78"/></svg>Immuno</div><nav><a href="#install">Install</a><a href="#proof">See the Code</a><a href="#scope">Coverage</a><a href="StartHere.html">All Languages ↗</a></nav></header>
+<main><div class="hero"><div><div class="cap">Immuno &nbsp; / &nbsp; Automatic Integration</div>
+<h1>Same Source Code.<br><em>Protected Build.</em></h1>
+<p class="intro">Point Immuno at an existing C# repository. On the next build, it inserts checks inside eligible methods. Existing callers and delegates keep using the same signatures.</p>
+<p><a class="start" href="#install">Try It Locally ↓</a><a class="link" href="#proof">Inspect the Change</a></p></div>
+<div class="compare"><fieldset aria-label="Compare the two recorded builds"><label><input type="radio" id="old" name="build"><span>Original</span></label><label><input type="radio" id="new" name="build" checked><span>Protected</span></label></fieldset>
+<div aria-live="polite">
+<div class="row">Mira selects 42<b>Mira</b></div>
+<div class="row">Delivery changes to 99<b class="fail old">Leo</b><b class="new stop">Blocked</b></div>
+<div class="row">Other job selects 99<b>Leo</b></div>
+<div class="row">Title changes mid-call<b class="old fail">Mira</b><b class="new stop">Withheld</b></div>
+<div class="row">Fresh request<b>Updated</b></div>
+<div class="footnote old">The old program returns the wrong record even though the request started with 42.</div>
+<div class="footnote new">The first ID is pinned at entry. A later mismatch stops the operation before the lookup.</div></div></div></div>
+<section id="install"><div class="cap">01 &nbsp; / &nbsp; One-Time Installation</div><h2>Give It the Repository Folder.</h2>
+<p>Extract the ZIP. From the Immuno directory, run the command below with your actual repository path. On macOS or Windows, use <code>dotnet Immuno.dll</code> with .NET 8. The Windows x64 executable also works. Substitute your own path throughout. Start with a clean working copy.</p>
+<pre tabindex="0">dotnet Immuno.dll plan "../my-app"</pre><pre tabindex="0">dotnet Immuno.dll protect "../my-app"</pre>
+<p>Build or run the application normally with <code>dotnet build</code> or <code>dotnet run</code>. No changes to feature code, dependencies at runtime or model credentials are required. Installation only inspects files. Build repositories you trust.</p>
+<div class="steps"><div class="card"><div class="cap">Install</div><h3>One Import</h3><p>Immuno inserts one managed import in each selected <code>.csproj</code> and writes three source files in its <code>.immuno</code> directory.</p></div>
+<div class="card"><div class="cap">Build</div><h3>Real Compiler Input</h3><p>The hook uses the SDK’s C# compiler and project references. It rewrites build copies under <code>obj</code>. Include the import and support files in version control.</p></div>
+<div class="card"><div class="cap">Run</div><h3>Ordinary C# Checks</h3><p>The compiled methods contain their own guards. No background agent is needed. The build rescans new methods in hooked projects.</p></div></div>
+<details><summary>Preview Changes, Verify Installation or Remove It</summary>
+<p>Use <b>plan</b> for a read-only preview. The project’s build determines final coverage.</p>
+<pre tabindex="0">dotnet Immuno.dll plan "../my-app"</pre>
+<p><b>Verify</b> checks the managed imports and source templates. It cannot prove what a deployed binary contains. Inspect the most recent successful build report as well.</p>
+<pre tabindex="0">dotnet Immuno.dll verify "../my-app"</pre>
+<p><b>Unprotect</b> removes the managed imports and unchanged support files. Rebuild to produce an application without the inserted guards. Local changes to support files halt removal.</p>
+<pre tabindex="0">dotnet Immuno.dll unprotect "../my-app"</pre>
+<p>Exit codes are 0 on success, 2 on a conflict or error, 3 for a pending installation during verification and 4 when no eligible project is found.</p></details>
+<details><summary>Run From C# Source or Choose the Separate Host</summary>
+<pre tabindex="0">dotnet run --project Immuno.csproj -- protect "../my-app"</pre>
+<p>The explicit <b>protect</b> command enables automatic integration. Passing a folder alone keeps the earlier behavior and generates a separate host. The <a href="Sidecar.html">separate host guide</a> covers the language-neutral interface, explicit grants and retry logic.</p></details>
+<p class="callout"><b>What the tool assumes.</b> For keyed lookups, the ID at method entry is the expected selection. If the caller already supplied the wrong ID, this check cannot identify the mistake. The application still needs to authenticate the caller and authorize that selection.</p></section><section id="proof"><div class="cap">02 &nbsp; / &nbsp; Inspect the Real Build</div><h2>Where the Check Goes.</h2>
+<p>In the included ticket desk app, the delivery can replace the original ID before the dictionary lookup. Choose 42 and deliver 99. Both builds run the same caller and method. The compiler sees the extra checks in the second build.</p>
+<div class="two"><div class="card"><span class="tag">Original File</span><h3>The Application</h3>
+<pre class="smallcode" tabindex="0">public string Open(int id)
+{
+    id = NextDelivery ?? id;
+    return titles[id];
+}</pre>
+<p>After reassignment the original selection has been lost.</p><a href="AutoDemo/Program.cs">Read Program.cs ↗</a></div>
+<div class="card"><span class="tag">Build Copy · Names Shortened</span><h3>The Compiler’s Version</h3>
+<pre class="smallcode" tabindex="0">public string Open(int id)
+{
+    using var g = Scope.Enter(id, default);
+    string Body()
+    {
+        id = NextDelivery ?? id;
+        return g.Read(titles, id);
+    }
+    return g.Release(Body());
+}</pre>
+<p>The guard remembers the entry ID and checks the value again at release.</p><a href="Evidence/ProtectedSource.cs.txt">Read the Actual Build Copy ↗</a></div></div>
+<h3>Reproduce the Comparison</h3>
+<p>The two copies of <code>Program.cs</code> have identical bytes. The protected example already includes the generated <a href="AppliedDemo/TicketDesk.csproj">project import</a>. Run both from the extracted Immuno directory.</p>
+<pre tabindex="0">dotnet run --project AutoDemo -c Release
+dotnet run --project AppliedDemo -c Release</pre>
+<table class="ledger"><thead><tr><th>Scenario</th><th>Original</th><th>Protected</th></tr></thead><tbody><tr><td>Original selection</td><td>Mira</td><td>Mira</td></tr>
+<tr><td>Changed delivery</td><td>Leo</td><td>IMMUNO101</td></tr>
+<tr><td>Catch and continue</td><td>Leo</td><td>IMMUNO102</td></tr>
+<tr><td>Other job</td><td>Leo</td><td>Leo</td></tr>
+<tr><td>Change during rendering</td><td>Mira</td><td>IMMUNO105</td></tr>
+<tr><td>Fresh request</td><td>Updated</td><td>Updated</td></tr>
+<tr><td>Cancel before release</td><td>Leo</td><td>cancelled</td></tr>
+<tr><td>Unselected file</td><td>Synthetic file content</td><td>IMMUNO103</td></tr>
+<tr><td>Change input array</td><td>Changed</td><td>IMMUNO104</td></tr>
+<tr><td>Normal delegate</td><td>READY</td><td>READY</td></tr></tbody></table>
+<p class="small">The table and top controls use recorded results. Inspect the <a href="Evidence/before.txt">original run</a>, <a href="Evidence/after.txt">protected run</a> and <a href="Evidence/coverage.txt">coverage report</a>. Click code blocks to select them for copying.</p>
+<details><summary>Why a Caught Violation Still Stops the Operation</summary>
+<p>A failed check marks the current synchronous call and its enclosing protected scopes in the same assembly as stopped. If feature code catches the first exception and tries to return an alternative result, the release check rejects that result too. The next independent call starts with a clean scope.</p>
+<p>Violations raise <code>SecurityException</code> and cancellation raises <code>OperationCanceledException</code>. The sample’s existing exception handler displays a short code. An application without a suitable exception boundary can terminate or surface an error. Immuno cannot automatically decide the right HTTP response, retry or business fallback.</p></details></section>
+<section id="scope"><div class="cap">03 &nbsp; / &nbsp; Supported Boundaries</div><h2>What Gets Enforced.</h2>
+<p>The C# automatic mode targets SDK-style C# projects built with the .NET 8 SDK and <code>dotnet build</code>. The installer recognizes common .NET SDK types. Project files must be UTF-8. The rules below concern supported public synchronous methods on classes.</p>
+<table class="ledger"><tbody>
+<tr><td>Keyed read<br><span class="mono">IMMUNO101</span></td><td>A text-returning method with one int, long or Guid selector can use a matching text dictionary. Indexers, TryGetValue and ContainsKey check the key against the entry ID. Supported types are Dictionary, ConcurrentDictionary, IDictionary and IReadOnlyDictionary. The check can also apply to an indexer assignment.</td></tr>
+<tr><td>Stopped scope<br><span class="mono">IMMUNO102</span></td><td>Once an operation has been stopped, catching its exception cannot clear that flag inside the same protected synchronous scope.</td></tr>
+<tr><td>Text features<br><span class="mono">IMMUNO103</span></td><td>Public static methods taking one or two strings and returning a string receive a scope. A string does not grant permission to open a file. Direct System.IO.File calls named Read… or Open, OpenText and OpenRead with a recognized path parameter are blocked. Recognized string dictionary lookups with no approved selector are also denied.</td></tr>
+<tr><td>Array input<br><span class="mono">IMMUNO104</span></td><td>A compatible static string-array transformation works on a private copy. The guard checks the input and copy at the end, rejects a changed or missing record and copies the result. Reassigning or mutating an input can be legitimate in some apps. Review these contracts before rollout.</td></tr>
+<tr><td>Value changed<br><span class="mono">IMMUNO105</span></td><td>Direct indexer reads on concrete Dictionary and ConcurrentDictionary stores compare the text again before returning. The check observes only that instant. It cannot see a change that was reversed, provide atomic publication or undo a write. Interface reads and TryGetValue receive the key check only.</td></tr>
+<tr><td>Cancellation</td><td>An existing final CancellationToken parameter is checked on entry, at guarded reads and before release. The application must supply and cancel it.</td></tr>
+</tbody></table>
+<h3>Find the Coverage Report</h3>
+<p>For each protected project, open the following path after a successful build. Review every <b>SKIPPED</b> row and the check counts beside every <b>PROTECTED</b> row. A scope with zero recorded file or key checks does not mediate other operations.</p>
+<pre tabindex="0">obj/&lt;configuration&gt;/&lt;target-framework&gt;/Immuno/&lt;project&gt;/coverage.txt</pre>
+<p>The installer skips ambiguous project layouts, unrelated languages and files it cannot inspect. The report lists examined text and text-array methods. Async work, indirect calls, arbitrary storage APIs, reflection, source-generator output and other code paths can fall outside its reach. A project with no eligible compiled methods fails its hooked build. Run <b>protect</b> again when adding projects.</p>
+<p class="callout"><b>Security boundary.</b> This is a deterministic prototype for cooperating application code. It is not a sandbox or a complete authorization system. It cannot infer verified identity, access grants, original queue selections, revocation events or permitted side effects. Keep existing access checks and review the reported coverage.</p>
+</section><section id="tests"><div class="cap">04 &nbsp; / &nbsp; Files and Validation</div><h2>Inspect the Mechanics.</h2>
+<ul><li><a href="Generator/Installer.cs">Installer.cs</a> plans reversible project edits, checks for local changes and removes managed files.</li>
+<li><a href="Weaving/Immuno.targets">Immuno.targets</a> builds the local rewriter and swaps the relevant compiler inputs.</li>
+<li><a href="Weaving/Weave.source">Weave.source</a> uses C# compiler symbols to identify eligible methods, dictionaries and file calls.</li>
+<li><a href="Weaving/Guard.source">Guard.source</a> provides the runtime checks and the synchronous call scope.</li>
+<li><a href="Checks/Automatic.cs">Automatic.cs</a> exercises real builds, changed behavior, rollback and newly added code.</li></ul>
+<pre tabindex="0">npm ci --prefix Adapters --ignore-scripts --no-audit --no-fund
+dotnet run --project Checks -c Release</pre>
+<p><a href="Evidence/integration.txt">53 integration checks</a> &nbsp; · &nbsp; <a href="Evidence/runtime.txt">12 separate-host checks</a></p></section>
+</main><footer><span>Immuno · Automatic Integration · C#</span><a href="#top">Back to Top ↑</a></footer></body></html>

@@ -1,0 +1,5 @@
+[
+  { "input": ["Mira Chen", null, "Main Studio"], "output": [null, "MIRA", "MAIN STUDIO"] },
+  { "input": [null, "Mira Reed", "Main Studio"], "output": ["MIRA", null, "MIRA · MAIN STUDIO"] },
+  { "input": ["Mira Chen", "Mira Reed", null], "output": ["MIRA", "MIRA", null] }
+]

@@ -1,0 +1,15 @@
+Event, unseen outputs. First fit 14/24. Learned 24/24.
+Ordinary examples          32 programs,  0 value,  5 withheld, 19 pending.
+Remove Registration         4 programs, 10 value, 10 withheld,  4 pending.
+Remove Public profile       2 programs, 12 value, 10 withheld,  2 pending.
+Remove Room                 1 programs, 12 value, 12 withheld,  0 pending.
+Compiled preview and final C# matched on all 8 availability patterns where settled.
+Passed 6 anonymous input permutations.
+Dispatch recovered a different rule set. Passed 8/8 unseen outputs.
+Recovered 32/32 possible Event programs. First fit recovered 1/32.
+16 programs took 2 answers, 16 programs took 3 answers
+Earlier settled decisions compared with final expressions: 1184, changes: 0.
+The extra two-source condition was correctly caught by the independent audit.
+Warning confirmed in compiled revision. The sign reveals registration presence on masks 4 and 5.
+Compiled revision passed 24/24 fresh outputs and changed 1/24 decisions.
+All checks passed.

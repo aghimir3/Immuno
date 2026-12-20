@@ -1,0 +1,58 @@
+{
+  "candidates": [
+    {
+      "project": "Grown/Grown.csproj",
+      "type": "Behavior",
+      "method": "Apply",
+      "inputs": 1,
+      "file": "Grown/Behavior.cs",
+      "line": 7,
+      "jsonArray": true,
+      "action": "Grown/Grown.csproj::Behavior.Apply"
+    },
+    {
+      "project": "Revised/Revised.csproj",
+      "type": "Revised.Behavior",
+      "method": "Apply",
+      "inputs": 1,
+      "file": "Revised/Behavior.cs",
+      "line": 8,
+      "jsonArray": true,
+      "action": "Revised/Revised.csproj::Revised.Behavior.Apply"
+    }
+  ],
+  "projects": [
+    "Checks/Checks.csproj",
+    "Grown/Grown.csproj",
+    "Lab/Lab.csproj",
+    "Preview/Preview.csproj",
+    "Revised/Revised.csproj"
+  ],
+  "languages": {
+    "C#": 19
+  },
+  "notes": [],
+  "cSharpDigests": {
+    "Checks/Counterfactuals.cs": "6698959FA85D7D9B6F917592D2719793E120DAB5505CF1F95E588AA6E1B6FBC5",
+    "Checks/Program.cs": "FAF420803059F6A4E2FDCA83841C11FCD0D9CCE46AD21D3A738846A733C9C860",
+    "Checks/Replay.cs": "253FBFFF17957313B9DDA0958C0D8761C170803C84DCF5BE063263AF0497770D",
+    "Grown/Behavior.cs": "78501F2ADD2F70CB0D699320F7D9BA5E1CD80DF664E3BB38E8A7E19A3D74C46C",
+    "Grown/Program.cs": "669098050E96D71D490D89471A49EF5880043C058AD682D1124D0CEF9C14A40A",
+    "Lab/Audit.cs": "534F52DC97154345F0A577606AF32644F9AA45AF37DA316AA97A2952870B3AB1",
+    "Lab/Development.cs": "82AF298D014A8C3F09754E7ABA91857CB853273D106971868DAD985BD3791D61",
+    "Lab/Emitter.cs": "7A9D5EDC92A3A6AC41A94D3F2EE3E184BCED0D30EA5133C8AE04E174762D839F",
+    "Lab/Grammar.cs": "28802295CCAFF682CE300F4D00CACE9D50A28215FD077CCAA1ABC8B7BC36DDCA",
+    "Lab/Influence.cs": "72146E8EF877BE1B2434814AF6F971EE8F848B6BAA0E98F112EDD610E71B3985",
+    "Lab/Maturation.cs": "8334420FF48B821A7CCECBBA6AFA252D3B08635F7159D185EFB8B7A5C2C0C676",
+    "Lab/PreviewEmitter.cs": "BB95D7A7AE54DBD929F706A8C5E0C16CB5EF59A5893D2D2C161AE10E571EDF99",
+    "Lab/Program.cs": "D7C54B5CC8683B3B8346A2E801CB7E8F1E6817F7B35F0466AE0E262BF5BB09F5",
+    "Lab/Revision.cs": "FF01C60D0FA520226CA75142063A499CD6CE18687950AE8B284BC0856DF69ABD",
+    "Lab/Seed.cs": "9827779710894C33174ABD6CBCD031019416A633A23610036C1972764AACD9D7",
+    "Preview/PartialView.cs": "C2658F7A6090D5701AEE0C8CBC03353EDBEA3A58CBB65E714DDE4862321AC8CC",
+    "Preview/Program.cs": "2B519B52A932004A89FF39A2D0F8C55365E464D5B3ACF15D1A006FDACD63978A",
+    "Revised/Behavior.cs": "CFE45122116CA0F9076945E57B886C90477099DCBBEF23E72CA01D0199A6963D",
+    "Revised/Program.cs": "A3B6BFB30F40374422EBCCB3CC8B023135C537BA7A4DCA584D6126708FC785E6"
+  },
+  "skippedLinks": 0,
+  "unsupported": 15
+}

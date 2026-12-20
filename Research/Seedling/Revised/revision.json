@@ -1,0 +1,21 @@
+[
+  {
+    "output": "Room sign",
+    "requireAnyOf": [
+      "Registration",
+      "Public profile"
+    ],
+    "changedMasks": [
+      4
+    ],
+    "newInfluences": [
+      {
+        "input": "Registration",
+        "without": 4,
+        "with": 5,
+        "withoutResult": "withheld",
+        "withResult": "value"
+      }
+    ]
+  }
+]

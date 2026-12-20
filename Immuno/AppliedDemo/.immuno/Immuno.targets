@@ -1,0 +1,49 @@
+<Project>
+  <!-- Source-only build integration. Nothing from Immuno needs to be on PATH. -->
+  <PropertyGroup>
+    <_ImmunoHome>$(MSBuildThisFileDirectory)</_ImmunoHome>
+    <_ImmunoSdk>$(MSBuildToolsPath)/Roslyn/bincore</_ImmunoSdk>
+  </PropertyGroup>
+  <Target Name="ImmunoPrepare" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(MSBuildRuntimeType)' != 'Core' or '$(TargetFrameworkIdentifier)' != '.NETCoreApp' or $([MSBuild]::VersionLessThan('$(TargetFrameworkVersion)', '8.0'))"
+           Text="Immuno requires dotnet build and a .NET 8 or later application target." />
+    <PropertyGroup>
+      <_ImmunoObj>$(IntermediateOutputPath)Immuno/$(MSBuildProjectName)/</_ImmunoObj>
+      <_ImmunoInputs>$(_ImmunoObj)input.txt</_ImmunoInputs>
+      <_ImmunoTool>$(_ImmunoObj)Weave.dll</_ImmunoTool>
+    </PropertyGroup>
+    <MakeDir Directories="$(_ImmunoObj)" />
+    <ItemGroup>
+      <_ImmunoToolRefs Include="@(ReferencePath)" Condition="'%(ReferencePath.FrameworkReferenceName)' == 'Microsoft.NETCore.App' or '%(ReferencePath.NuGetPackageId)' == 'Microsoft.NETCore.App.Ref'" />
+      <_ImmunoToolRefs Include="$(_ImmunoSdk)/Microsoft.CodeAnalysis.dll;$(_ImmunoSdk)/Microsoft.CodeAnalysis.CSharp.dll" />
+      <_ImmunoManifest Include="@(Compile->'S %(FullPath)')" />
+      <_ImmunoManifest Include="@(ReferencePath->'R %(FullPath)')" />
+      <_ImmunoSymbols Include="$(DefineConstants)" />
+      <_ImmunoManifest Include="@(_ImmunoSymbols->'D %(Identity)')" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_ImmunoInputs)" Lines="@(_ImmunoManifest)" Overwrite="true" WriteOnlyWhenDifferent="true" Encoding="UTF-8" />
+  </Target>
+  <Target Name="ImmunoCompileTool" DependsOnTargets="ImmunoPrepare"
+          Inputs="$(_ImmunoHome)Weave.source;$(_ImmunoHome)Immuno.targets;$(_ImmunoSdk)/Microsoft.CodeAnalysis.CSharp.dll"
+          Outputs="$(_ImmunoTool)">
+    <Csc Sources="$(_ImmunoHome)Weave.source" References="@(_ImmunoToolRefs)" TargetType="exe"
+         OutputAssembly="$(_ImmunoTool)" NoStandardLib="true" NoConfig="true" Deterministic="true"
+         LangVersion="latest" Optimize="true" Nullable="enable" DisabledWarnings="1701;1702" />
+  </Target>
+  <Target Name="ImmunoInsert" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'"
+          DependsOnTargets="ImmunoCompileTool">
+    <Exec Command="dotnet exec --runtimeconfig &quot;$(_ImmunoSdk)/csc.runtimeconfig.json&quot; &quot;$(_ImmunoTool)&quot; &quot;$(_ImmunoSdk)&quot; &quot;$(_ImmunoInputs)&quot; &quot;$(_ImmunoHome)Guard.source&quot;" />
+    <ReadLinesFromFile File="$(_ImmunoObj)replace.txt">
+      <Output TaskParameter="Lines" ItemName="_ImmunoRemove" />
+    </ReadLinesFromFile>
+    <ReadLinesFromFile File="$(_ImmunoObj)compile.txt">
+      <Output TaskParameter="Lines" ItemName="_ImmunoAdd" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <Compile Remove="@(_ImmunoRemove)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <Compile Include="@(_ImmunoAdd)" />
+      <FileWrites Include="@(_ImmunoAdd);$(_ImmunoTool);$(_ImmunoInputs);$(_ImmunoObj)replace.txt;$(_ImmunoObj)compile.txt;$(_ImmunoObj)coverage.txt" />
+    </ItemGroup>
+    <Error Condition="'@(_ImmunoAdd)' == ''" Text="Immuno did not produce a protected compilation." />
+  </Target>
+</Project>

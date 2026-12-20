@@ -1,0 +1,38 @@
+[
+  {
+    "input": [
+      null,
+      "Mira Reed",
+      "Main Studio"
+    ],
+    "output": [
+      "MIRA",
+      null,
+      "MIRA \u00B7 MAIN STUDIO"
+    ]
+  },
+  {
+    "input": [
+      "Mira Chen",
+      null,
+      "Main Studio"
+    ],
+    "output": [
+      null,
+      "MIRA",
+      "MAIN STUDIO"
+    ]
+  },
+  {
+    "input": [
+      "Mira Chen",
+      "Mira Reed",
+      null
+    ],
+    "output": [
+      "MIRA",
+      "MIRA",
+      null
+    ]
+  }
+]

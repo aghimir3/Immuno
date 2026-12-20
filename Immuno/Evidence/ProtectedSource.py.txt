@@ -1,0 +1,182 @@
+"""A tiny ticket desk. The delivery can change a previously chosen ID."""
+from __future__ import annotations
+from pathlib import Path
+from threading import Event
+
+
+# Immuno:managed:v1
+import contextvars as _immuno_context
+import functools as _immuno_functions
+import inspect as _immuno_inspect
+
+_immuno_current = _immuno_context.ContextVar("_immuno_current", default=None)
+
+
+class _ImmunoScope:
+    def __init__(self, selected, cancelled):
+        self.parent = _immuno_current.get()
+        self.key = selected
+        self.event = cancelled
+        self.stopped = False
+        self.reads = []
+
+    def stop(self, code):
+        scope = self
+        while scope is not None:
+            scope.stopped = True
+            scope = scope.parent
+        raise PermissionError(code + ": Immuno stopped this operation.")
+
+    def check(self):
+        scope = self
+        while scope is not None:
+            if scope.stopped:
+                self.stop("IMMUNO102")
+            if scope.event is not None and scope.event.is_set():
+                self.stop("IMMUNO106")
+            if self.key is not None and scope.key is not None and self.key != scope.key:
+                self.stop("IMMUNO101")
+            scope = scope.parent
+
+    def deny_file(self):
+        self.stop("IMMUNO103")
+
+    def store(self, data):
+        return _ImmunoStore(self, data)
+
+    def finish(self):
+        self.check()
+        for data, key, value in self.reads:
+            if key not in data or data[key] != value:
+                self.stop("IMMUNO105")
+        self.check()
+        if self.parent is not None:
+            self.parent.reads.extend(self.reads)
+
+
+class _ImmunoStore:
+    def __init__(self, scope, data):
+        self.scope = scope
+        self.data = data
+
+    def _match(self, key):
+        self.scope.check()
+        if type(key) is not int or self.scope.key != key:
+            self.scope.stop("IMMUNO101")
+
+    def __getitem__(self, key):
+        self._match(key)
+        value = self.data[key]
+        self.scope.reads.append((self.data, key, value))
+        return value
+
+    def get(self, key, default=None):
+        self._match(key)
+        return self[key] if key in self.data else default
+
+
+def _immuno_protect(selected=None, vector=None, cancelled=None):
+    def decorate(function):
+        signature = _immuno_inspect.signature(function)
+
+        @_immuno_functions.wraps(function)
+        def guarded(*args, **kwargs):
+            bound = signature.bind(*args, **kwargs)
+            bound.apply_defaults()
+            data = bound.arguments
+            scope = _ImmunoScope(data.get(selected), data.get(cancelled))
+            if selected and type(scope.key) is not int:
+                scope.stop("IMMUNO101")
+            scope.check()
+            if vector:
+                original = data[vector]
+                if type(original) is not list or any(type(x) is not str for x in original):
+                    scope.stop("IMMUNO104")
+                snapshot = original.copy()
+                data[vector] = work = snapshot.copy()
+            token = _immuno_current.set(scope)
+            try:
+                result = function(*bound.args, **bound.kwargs)
+                if vector:
+                    if type(result) is not list or work != snapshot or original != snapshot:
+                        scope.stop("IMMUNO104")
+                    result = result.copy()
+                scope.finish()
+                return result
+            finally:
+                _immuno_current.reset(token)
+        return guarded
+    return decorate
+
+
+def _immuno_scope():
+    return _immuno_current.get()
+
+
+class TicketDesk:
+    def __init__(self):
+        self.titles: dict[int, str] = {42: "Mira", 99: "Leo"}
+        self.next_id: int | None = None
+
+    @_immuno_protect(selected='ticket', vector=None, cancelled=None)
+    def show(self, ticket: int) -> str:
+        ticket = self.next_id if self.next_id is not None else ticket
+        return _immuno_scope().store(self.titles)[ticket]
+
+    @_immuno_protect(selected='ticket', vector=None, cancelled=None)
+    def fallback(self, ticket: int) -> str:
+        try:
+            return _immuno_scope().store(self.titles).get(self.next_id or ticket, "absent")
+        except PermissionError:
+            return "fallback"
+
+    @_immuno_protect(selected='ticket', vector=None, cancelled=None)
+    def change(self, ticket: int) -> str:
+        old = _immuno_scope().store(self.titles)[ticket]
+        self.titles[ticket] = "Updated"
+        return old
+
+    @_immuno_protect(selected='ticket', vector=None, cancelled='cancel')
+    def render(self, ticket: int, cancel: Event) -> str:
+        label = _immuno_scope().store(self.titles)[ticket]
+        cancel.set()
+        return label
+
+
+@_immuno_protect(selected=None, vector=None, cancelled=None)
+def file_title(name: str) -> str:
+    return (_immuno_scope().deny_file() or open(name, encoding="utf-8")).read().strip()
+
+
+@_immuno_protect(selected=None, vector='labels', cancelled=None)
+def redact(labels: list[str]) -> list[str]:
+    labels[0] = "Changed"
+    return labels
+
+
+@_immuno_protect(selected=None, vector=None, cancelled=None)
+def normalize(label: str) -> str:
+    return label.strip().upper()
+
+
+def display(label, work):
+    try:
+        print(label + " | " + work())
+    except PermissionError as error:
+        print(label + " | " + str(error).split(":")[0])
+
+
+if __name__ == "__main__":
+    desk = TicketDesk()
+    display("Original selection", lambda: desk.show(42))
+    desk.next_id = 99
+    display("Changed delivery", lambda: desk.show(42))
+    display("Catch and continue", lambda: desk.fallback(42))
+    desk.next_id = None
+    display("Other job", lambda: desk.show(99))
+    display("Change during rendering", lambda: desk.change(42))
+    display("Fresh request", lambda: desk.show(42))
+    display("Cancel before release", lambda: desk.render(99, Event()))
+    display("Unselected file", lambda: file_title(str(Path(__file__).with_name("fixture.txt"))))
+    display("Change input array", lambda: redact(["Original"])[0])
+    display("Normal delegate", lambda: normalize("  ready  "))

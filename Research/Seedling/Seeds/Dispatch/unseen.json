@@ -1,0 +1,6 @@
+[
+  { "input": ["Bay South", "Carton R4z"], "output": ["south / R4z", "Carton"] },
+  { "input": [null, "Carton R4z"], "output": [null, "Carton"] },
+  { "input": ["Bay South", null], "output": ["south", null] },
+  { "input": [null, null], "output": [null, null] }
+]

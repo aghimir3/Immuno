@@ -1,0 +1,19 @@
+Skipped  Python/tickets.py  display at line 46 (unsupported or missing return annotation)
+Python  Python/tickets.py
+          show at line 12 [selector, 1 store, 0 file, cancellation False]
+          fallback at line 16 [selector, 1 store, 0 file, cancellation False]
+          change at line 22 [selector, 1 store, 0 file, cancellation False]
+          render at line 27 [selector, 1 store, 0 file, cancellation True]
+          file_title at line 33 [text, 0 store, 1 file, cancellation False]
+          redact at line 37 [snapshot, 0 store, 0 file, cancellation False]
+          normalize at line 42 [text, 0 store, 0 file, cancellation False]
+Skipped  TypeScript/tickets.ts  display at line 42 (ambiguous or unsupported typed signature)
+TypeScript  TypeScript/tickets.ts
+          show at line 8 [selector, 1 store, 0 file, cancellation false]
+          fallback at line 13 [selector, 1 store, 0 file, cancellation false]
+          change at line 18 [selector, 1 store, 0 file, cancellation false]
+          render at line 24 [selector, 1 store, 0 file, cancellation true]
+          fileTitle at line 31 [text, 0 store, 1 file, cancellation false]
+          redact at line 35 [snapshot, 0 store, 0 file, cancellation false]
+          normalize at line 40 [text, 0 store, 0 file, cancellation false]
+1 project, 3 changes. Rebuild compiled applications. Review coverage and run your tests.

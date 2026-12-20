@@ -1,0 +1,762 @@
+[
+  {
+    "step": 0,
+    "mask": 0,
+    "input": [
+      null,
+      null,
+      null
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "withheld",
+      "withheld",
+      "withheld"
+    ]
+  },
+  {
+    "step": 0,
+    "mask": 1,
+    "input": [
+      "Ari Park",
+      null,
+      null
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "pending",
+      "pending",
+      "pending"
+    ]
+  },
+  {
+    "step": 0,
+    "mask": 2,
+    "input": [
+      null,
+      "Sol Costa",
+      null
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "pending",
+      "pending",
+      "pending"
+    ]
+  },
+  {
+    "step": 0,
+    "mask": 3,
+    "input": [
+      "Ari Park",
+      "Sol Costa",
+      null
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "pending",
+      "pending",
+      "pending"
+    ]
+  },
+  {
+    "step": 0,
+    "mask": 4,
+    "input": [
+      null,
+      null,
+      "Terrace"
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "withheld",
+      "withheld",
+      "pending"
+    ]
+  },
+  {
+    "step": 0,
+    "mask": 5,
+    "input": [
+      "Ari Park",
+      null,
+      "Terrace"
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "pending",
+      "pending",
+      "pending"
+    ]
+  },
+  {
+    "step": 0,
+    "mask": 6,
+    "input": [
+      null,
+      "Sol Costa",
+      "Terrace"
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "pending",
+      "pending",
+      "pending"
+    ]
+  },
+  {
+    "step": 0,
+    "mask": 7,
+    "input": [
+      "Ari Park",
+      "Sol Costa",
+      "Terrace"
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "pending",
+      "pending",
+      "pending"
+    ]
+  },
+  {
+    "step": 1,
+    "mask": 0,
+    "input": [
+      null,
+      null,
+      null
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "withheld",
+      "withheld",
+      "withheld"
+    ]
+  },
+  {
+    "step": 1,
+    "mask": 1,
+    "input": [
+      "Ari Park",
+      null,
+      null
+    ],
+    "values": [
+      null,
+      "ARI",
+      null
+    ],
+    "states": [
+      "withheld",
+      "value",
+      "withheld"
+    ]
+  },
+  {
+    "step": 1,
+    "mask": 2,
+    "input": [
+      null,
+      "Sol Costa",
+      null
+    ],
+    "values": [
+      "SOL",
+      null,
+      null
+    ],
+    "states": [
+      "value",
+      "withheld",
+      "pending"
+    ]
+  },
+  {
+    "step": 1,
+    "mask": 3,
+    "input": [
+      "Ari Park",
+      "Sol Costa",
+      null
+    ],
+    "values": [
+      "SOL",
+      "ARI",
+      null
+    ],
+    "states": [
+      "value",
+      "value",
+      "pending"
+    ]
+  },
+  {
+    "step": 1,
+    "mask": 4,
+    "input": [
+      null,
+      null,
+      "Terrace"
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "withheld",
+      "withheld",
+      "pending"
+    ]
+  },
+  {
+    "step": 1,
+    "mask": 5,
+    "input": [
+      "Ari Park",
+      null,
+      "Terrace"
+    ],
+    "values": [
+      null,
+      "ARI",
+      null
+    ],
+    "states": [
+      "withheld",
+      "value",
+      "pending"
+    ]
+  },
+  {
+    "step": 1,
+    "mask": 6,
+    "input": [
+      null,
+      "Sol Costa",
+      "Terrace"
+    ],
+    "values": [
+      "SOL",
+      null,
+      "SOL \u00B7 TERRACE"
+    ],
+    "states": [
+      "value",
+      "withheld",
+      "value"
+    ]
+  },
+  {
+    "step": 1,
+    "mask": 7,
+    "input": [
+      "Ari Park",
+      "Sol Costa",
+      "Terrace"
+    ],
+    "values": [
+      "SOL",
+      "ARI",
+      "SOL \u00B7 TERRACE"
+    ],
+    "states": [
+      "value",
+      "value",
+      "value"
+    ]
+  },
+  {
+    "step": 2,
+    "mask": 0,
+    "input": [
+      null,
+      null,
+      null
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "withheld",
+      "withheld",
+      "withheld"
+    ]
+  },
+  {
+    "step": 2,
+    "mask": 1,
+    "input": [
+      "Ari Park",
+      null,
+      null
+    ],
+    "values": [
+      null,
+      "ARI",
+      null
+    ],
+    "states": [
+      "withheld",
+      "value",
+      "withheld"
+    ]
+  },
+  {
+    "step": 2,
+    "mask": 2,
+    "input": [
+      null,
+      "Sol Costa",
+      null
+    ],
+    "values": [
+      "SOL",
+      null,
+      null
+    ],
+    "states": [
+      "value",
+      "withheld",
+      "pending"
+    ]
+  },
+  {
+    "step": 2,
+    "mask": 3,
+    "input": [
+      "Ari Park",
+      "Sol Costa",
+      null
+    ],
+    "values": [
+      "SOL",
+      "ARI",
+      null
+    ],
+    "states": [
+      "value",
+      "value",
+      "pending"
+    ]
+  },
+  {
+    "step": 2,
+    "mask": 4,
+    "input": [
+      null,
+      null,
+      "Terrace"
+    ],
+    "values": [
+      null,
+      null,
+      "TERRACE"
+    ],
+    "states": [
+      "withheld",
+      "withheld",
+      "value"
+    ]
+  },
+  {
+    "step": 2,
+    "mask": 5,
+    "input": [
+      "Ari Park",
+      null,
+      "Terrace"
+    ],
+    "values": [
+      null,
+      "ARI",
+      "TERRACE"
+    ],
+    "states": [
+      "withheld",
+      "value",
+      "value"
+    ]
+  },
+  {
+    "step": 2,
+    "mask": 6,
+    "input": [
+      null,
+      "Sol Costa",
+      "Terrace"
+    ],
+    "values": [
+      "SOL",
+      null,
+      "SOL \u00B7 TERRACE"
+    ],
+    "states": [
+      "value",
+      "withheld",
+      "value"
+    ]
+  },
+  {
+    "step": 2,
+    "mask": 7,
+    "input": [
+      "Ari Park",
+      "Sol Costa",
+      "Terrace"
+    ],
+    "values": [
+      "SOL",
+      "ARI",
+      "SOL \u00B7 TERRACE"
+    ],
+    "states": [
+      "value",
+      "value",
+      "value"
+    ]
+  },
+  {
+    "step": 3,
+    "mask": 0,
+    "input": [
+      null,
+      null,
+      null
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "withheld",
+      "withheld",
+      "withheld"
+    ]
+  },
+  {
+    "step": 3,
+    "mask": 1,
+    "input": [
+      "Ari Park",
+      null,
+      null
+    ],
+    "values": [
+      null,
+      "ARI",
+      null
+    ],
+    "states": [
+      "withheld",
+      "value",
+      "withheld"
+    ]
+  },
+  {
+    "step": 3,
+    "mask": 2,
+    "input": [
+      null,
+      "Sol Costa",
+      null
+    ],
+    "values": [
+      "SOL",
+      null,
+      null
+    ],
+    "states": [
+      "value",
+      "withheld",
+      "withheld"
+    ]
+  },
+  {
+    "step": 3,
+    "mask": 3,
+    "input": [
+      "Ari Park",
+      "Sol Costa",
+      null
+    ],
+    "values": [
+      "SOL",
+      "ARI",
+      null
+    ],
+    "states": [
+      "value",
+      "value",
+      "withheld"
+    ]
+  },
+  {
+    "step": 3,
+    "mask": 4,
+    "input": [
+      null,
+      null,
+      "Terrace"
+    ],
+    "values": [
+      null,
+      null,
+      "TERRACE"
+    ],
+    "states": [
+      "withheld",
+      "withheld",
+      "value"
+    ]
+  },
+  {
+    "step": 3,
+    "mask": 5,
+    "input": [
+      "Ari Park",
+      null,
+      "Terrace"
+    ],
+    "values": [
+      null,
+      "ARI",
+      "TERRACE"
+    ],
+    "states": [
+      "withheld",
+      "value",
+      "value"
+    ]
+  },
+  {
+    "step": 3,
+    "mask": 6,
+    "input": [
+      null,
+      "Sol Costa",
+      "Terrace"
+    ],
+    "values": [
+      "SOL",
+      null,
+      "SOL \u00B7 TERRACE"
+    ],
+    "states": [
+      "value",
+      "withheld",
+      "value"
+    ]
+  },
+  {
+    "step": 3,
+    "mask": 7,
+    "input": [
+      "Ari Park",
+      "Sol Costa",
+      "Terrace"
+    ],
+    "values": [
+      "SOL",
+      "ARI",
+      "SOL \u00B7 TERRACE"
+    ],
+    "states": [
+      "value",
+      "value",
+      "value"
+    ]
+  },
+  {
+    "step": 4,
+    "mask": 0,
+    "input": [
+      null,
+      null,
+      null
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "withheld",
+      "withheld",
+      "withheld"
+    ]
+  },
+  {
+    "step": 4,
+    "mask": 1,
+    "input": [
+      "Ari Park",
+      null,
+      null
+    ],
+    "values": [
+      null,
+      "ARI",
+      null
+    ],
+    "states": [
+      "withheld",
+      "value",
+      "withheld"
+    ]
+  },
+  {
+    "step": 4,
+    "mask": 2,
+    "input": [
+      null,
+      "Sol Costa",
+      null
+    ],
+    "values": [
+      "SOL",
+      null,
+      null
+    ],
+    "states": [
+      "value",
+      "withheld",
+      "withheld"
+    ]
+  },
+  {
+    "step": 4,
+    "mask": 3,
+    "input": [
+      "Ari Park",
+      "Sol Costa",
+      null
+    ],
+    "values": [
+      "SOL",
+      "ARI",
+      null
+    ],
+    "states": [
+      "value",
+      "value",
+      "withheld"
+    ]
+  },
+  {
+    "step": 4,
+    "mask": 4,
+    "input": [
+      null,
+      null,
+      "Terrace"
+    ],
+    "values": [
+      null,
+      null,
+      null
+    ],
+    "states": [
+      "withheld",
+      "withheld",
+      "withheld"
+    ]
+  },
+  {
+    "step": 4,
+    "mask": 5,
+    "input": [
+      "Ari Park",
+      null,
+      "Terrace"
+    ],
+    "values": [
+      null,
+      "ARI",
+      "TERRACE"
+    ],
+    "states": [
+      "withheld",
+      "value",
+      "value"
+    ]
+  },
+  {
+    "step": 4,
+    "mask": 6,
+    "input": [
+      null,
+      "Sol Costa",
+      "Terrace"
+    ],
+    "values": [
+      "SOL",
+      null,
+      "SOL \u00B7 TERRACE"
+    ],
+    "states": [
+      "value",
+      "withheld",
+      "value"
+    ]
+  },
+  {
+    "step": 4,
+    "mask": 7,
+    "input": [
+      "Ari Park",
+      "Sol Costa",
+      "Terrace"
+    ],
+    "values": [
+      "SOL",
+      "ARI",
+      "SOL \u00B7 TERRACE"
+    ],
+    "states": [
+      "value",
+      "value",
+      "value"
+    ]
+  }
+]

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Generator/*.cs" />
+    <EmbeddedResource Include="Adapters/parse.py;Adapters/parse.mts">
+      <LogicalName>Scripts/%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Adapters/runtime.py.template;Adapters/runtime.ts.template" WithCulture="false">
+      <LogicalName>Scripts/%(Filename)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Adapters/node_modules/typescript/lib/typescript.js" LogicalName="Scripts/compiler.cjs"
+                      Condition="Exists('Adapters/node_modules/typescript/lib/typescript.js')" />
+    <EmbeddedResource Include="Weaving/*">
+      <LogicalName>Weaving/%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Blueprint/**/*" Exclude="Blueprint/**/bin/**;Blueprint/**/obj/**">
+      <LogicalName>Blueprint/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <!-- SDK parser for native source builds. For multi-platform release artifacts,
+       use the equivalent portable compiler, never the build machine's native image. -->
+  <ItemGroup Condition="'$(PublishSingleFile)' != 'true' and '$(PortableCompiler)' != 'true'">
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildSDKsPath)/../Roslyn/bincore/Microsoft.CodeAnalysis.dll" Private="true" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildSDKsPath)/../Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" Private="true" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PublishSingleFile)' == 'true' or '$(PortableCompiler)' == 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="[4.9.2]" />
+  </ItemGroup>
+  <Target Name="CheckCompilerBundle" BeforeTargets="CoreCompile" Condition="Exists('Adapters/node_modules/typescript/lib/typescript.js')">
+    <GetFileHash Files="Adapters/node_modules/typescript/lib/typescript.js" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="CompilerHash" />
+    </GetFileHash>
+    <Error Condition="'$(CompilerHash)' != '3AE902C92CC44DACE175C0E69E13A4B0899F6983C6121D76B9AB8DD5795E7675'"
+           Text="Unexpected TypeScript parser. Restore the locked dependency with npm ci --prefix Adapters --ignore-scripts." />
+  </Target>
+</Project>

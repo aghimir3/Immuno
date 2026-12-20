@@ -1,0 +1,4 @@
+[
+  { "input": [null, "Box Q7a"], "output": [null, "Box"] },
+  { "input": ["Aisle North", null], "output": ["north", null] }
+]

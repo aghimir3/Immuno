@@ -1,0 +1,57 @@
+[
+  {
+    "event": "Ordinary examples",
+    "possiblePrograms": 32,
+    "choices": [
+      2,
+      2,
+      8
+    ],
+    "groups": [
+      [
+        "Lobby badge",
+        "Staff roster"
+      ],
+      [
+        "Room sign"
+      ]
+    ],
+    "evidence": null,
+    "settled": 5,
+    "cells": 24
+  },
+  {
+    "event": "Remove Registration",
+    "possiblePrograms": 4,
+    "choices": [
+      1,
+      1,
+      4
+    ],
+    "groups": [
+      [
+        "Lobby badge"
+      ],
+      [
+        "Staff roster"
+      ],
+      [
+        "Room sign"
+      ]
+    ],
+    "evidence": {
+      "input": [
+        null,
+        "Mira Reed",
+        "Main Studio"
+      ],
+      "output": [
+        "MIRA",
+        null,
+        "MIRA \u00B7 MAIN STUDIO"
+      ]
+    },
+    "settled": 20,
+    "cells": 24
+  }
+]

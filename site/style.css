@@ -1,0 +1,203 @@
+/* Immuno is a static page. The examples switch between recorded cases using native controls. */
+:root {
+  --paper: #f8faf5;
+  --ink: #112f2b;
+  --quiet: #445f57;
+  --teal: #006957;
+  --line: #ceded4;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --serif: Georgia, "Times New Roman", serif;
+  scroll-padding-top: 12px;
+}
+* {box-sizing: border-box}
+body {margin: 0; color: var(--ink); background: var(--paper); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif}
+.wrap {max-width: 1190px; width: 89%; margin-inline: auto}
+header, footer, nav, .brand, .links, .button, .switch, .demo-head, .choices, .outcome strong {display: flex; align-items: center}
+header, footer, .demo-head, .outcome strong {justify-content: space-between}
+header {min-height: 87px; border-bottom: 1px solid var(--line)}
+nav {gap: 32px; font-size: 15px}
+.brand {color: var(--ink); gap: 11px; font: bold 29px var(--serif); letter-spacing: -.045em}
+a {color: var(--teal); font-weight: 600; text-underline-offset: 4px}
+a:hover {text-decoration-thickness: 2px}
+nav a, .links a, .brand, footer a {text-decoration: none}
+nav a {color: var(--ink)}
+nav a:hover, .links a:hover, footer a:hover {text-decoration: underline}
+.repo {border: 1px solid #a9c4b7; border-radius: 8px; padding: 7px 16px}
+.repo span {margin-left: 6px}
+.skip {position: absolute; left: 10px; top: -100px; padding: 12px; background: white; z-index: 2}
+.skip:focus {top: 8px}
+:focus-visible, label:has(input:focus-visible) {outline: 3px solid #408cfa; outline-offset: 4px}
+p, h1, h2, pre {margin: 0}
+p + p {margin-top: 15px}
+.hero, .columns {display: grid; align-items: center; padding-block: clamp(58px,6.3vw,98px)}
+.hero {grid-template-columns: 1.1fr 1fr; gap: 5.4%}
+.hero > *, .columns > *, fieldset {min-width: 0}
+h1, h2 {font-family: var(--serif); font-weight: 400; letter-spacing: -.054em; text-wrap: balance}
+h1 {font-size: clamp(44px,4.8vw,64px); line-height: 1.045; margin: 21px 0 27px}
+h2 {font-size: clamp(37px,3.65vw,53px); line-height: 1.09; margin: 18px 0 23px}
+em {color: var(--teal)}
+.label, .languages, caption {font: 600 12px/1.6 var(--mono); color: var(--teal); letter-spacing: .11em}
+.label i {display: inline-block; width: 8px; height: 8px; background: #00836a; border-radius: 50%; margin-right: 6px}
+.intro, .answer {max-width: 49ch; font-size: clamp(17px,1.44vw,20px); line-height: 1.52}
+.intro {color: var(--quiet)}
+.links {gap: 25px; font-size: 16px; margin-top: 27px; flex-wrap: wrap}
+.button {background: var(--teal); color: white; padding: 12px 21px; gap: 17px; border-radius: 9px}
+.button:hover {background: var(--ink)}
+.languages {font-size: 14px; margin-top: 24px; color: var(--quiet); letter-spacing: .01em}
+.languages span {padding-inline: 6px; color: #81a392}
+
+/* Request illustration */
+.demo {padding: 27px 29px 19px; border-radius: 23px; background: #0d2c2b; color: #f3fff6; box-shadow: 0 17px 33px -25px #00322873; --accent: #a5f3c7}
+.demo-head {border-bottom: 1px solid #36534e; padding-bottom: 17px; gap: 8px; font-size: 20px; letter-spacing: -.02em}
+fieldset, legend {border: 0; padding: 0; margin: 0}
+fieldset {margin-top: 21px}
+legend {color: #c2dcd4; font-size: 16px}
+label {position: relative; cursor: pointer; border-radius: 7px; user-select: none}
+label input {position: absolute; width: 1px; height: 1px; opacity: 0}
+.switch {gap: 10px; font-size: 14px; color: #c6e9df; font-weight: 550}
+.switch b {font-weight: inherit}
+.switch i {width: 40px; height: 23px; border-radius: 30px; padding: 4px; background: #66877e}
+.switch i::after {content: ""; display: block; width: 15px; height: 15px; background: #0d2c2b; border-radius: 50%}
+.switch input:checked ~ i {background: #a5f3c7}
+.switch input:checked ~ i::after {margin-left: auto}
+.choices {margin-top: 11px; gap: 6px; padding: 4px; background: #081f20; border: 1px solid #395650; border-radius: 11px}
+.choices label {flex: 1; text-align: center; color: #bcdbd2}
+.choices span {display: block; padding: 8px 6px; border-radius: 7px; font-weight: 600; font-size: 15px}
+.choices label:hover {background: #284540}
+.choices input:checked + span {color: #102e28; background: #d2f6df}
+.path {width: 100%; display: block; margin: 11px 0 14px; color: var(--accent)}
+.demo:has(#changed:checked) {--accent: #ffb89b}
+.demo:has(#changed:checked):has(#guard:checked) .flow,
+.demo:has(#changed:checked) :is(.same,.pass),
+.demo:has(#requested:checked) :is(.swap,.block),
+.demo:has(#guard:checked) :is(.off,.bypass),
+.demo:has(#guard:not(:checked)) :is(.on,.shield,.membrane) {display: none}
+.demo:has(#changed:checked):has(#guard:checked) .end {fill: #492f29}
+.outcome {min-height: 107px; border: 1px solid #385b51; background: #153a34; border-radius: 12px; padding: 14px 16px}
+.outcome strong {font-size: 17px; gap: 8px; line-height: 1.3; color: var(--accent)}
+.outcome code {font: 14px var(--mono); white-space: nowrap}
+.outcome p {margin-top: 6px; font-size: 15px; line-height: 1.45; color: #deece7}
+.caption {font: 12px/1.6 var(--mono); text-align: center; margin-top: 14px; color: #a9c8bf}
+.caption a {color: inherit; font-weight: normal}
+
+/* Project aspiration */
+.aspiration {background: #0d2c2b; color: #d6e9e1; text-align: center; padding-block: clamp(44px,5.5vw,82px)}
+.aspiration .label, .aspiration em, .aspiration a {color: #a5f3c7}
+.aspiration h2 {margin: 0; letter-spacing: .11em}
+.aspiration .vision {margin: 20px auto 28px; max-width: 41ch; font: clamp(28px,3.6vw,52px)/1.14 var(--serif); letter-spacing: -.035em; text-wrap: balance; color: #f8faf5}
+.aspiration p {max-width: 65ch; margin: 8px auto 0; text-wrap: balance}
+.aspiration strong {color: #f8faf5}
+.aspiration a {display: inline-block; margin-top: 18px}
+
+/* Examples and setup */
+.band, .research {background: #eaf2e9; border-block: 1px solid var(--line)}
+.columns {grid-template-columns: .96fr 1.04fr; gap: 8%; color: var(--quiet)}
+.columns h2, li b, table {color: var(--ink)}
+.columns h2 {max-width: 19ch; text-wrap: pretty}
+ol {padding-left: 1.45em; margin: 23px 0 0}
+li::marker {color: var(--teal); font: bold 15px var(--mono)}
+li {padding-left: 7px; margin-top: 12px}
+.sample {background: var(--paper); padding: 25px; border: 1px solid var(--line); border-radius: 16px}
+.sample-head {display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px}
+.sample-head h3 {margin: 0}
+.sample fieldset {margin: 0}
+.picker {display: flex; border-bottom: 1px solid var(--line)}
+.picker label {flex: 1; text-align: center; font-size: 16px; font-weight: 600}
+.picker span {display: block; padding: 13px 2px 9px; border-bottom: 3px solid transparent}
+.picker label:hover {color: var(--teal); background: #edf4ef}
+.picker input:checked + span {color: var(--teal); border-color: currentColor}
+/* The language choice also controls the quickstart. The code version is independent. */
+main:has(#csharp:checked) :is(.ts, .py),
+main:has(#typescript:checked) :is(.cs, .py),
+main:has(#python:checked) :is(.cs, .ts),
+.sample:has(#original:checked) .after,
+.sample:has(#protected:checked) .before {display: none}
+#run > div:first-child > p {margin-top: 15px}
+.sample .choices {background: #e5eee5; border-color: transparent}
+.sample .choices label {color: var(--quiet)}
+.sample .choices label:hover {background: #d8e4d9}
+.sample .choices input:checked + span {background: var(--teal); color: white}
+pre {white-space: pre-wrap; overflow-wrap: anywhere; padding: 21px; border-radius: 10px; background: #102e2c; color: #edfff4; font: 14px/1.7 var(--mono); cursor: copy; -webkit-user-select: all; user-select: all; tab-size: 2}
+.sample pre {margin: 15px 0; min-height: 11lh; box-sizing: content-box}
+.sample .py pre {min-height: 13lh}
+.sample p, .hint {font-size: 14px}
+.sample p a {display: inline-block}
+mark {background: none; color: #96f3be}
+.hint {margin-top: 9px}
+table {width: 100%; border-collapse: collapse; font-size: 15px; text-align: left}
+caption {text-align: left; padding: 24px 0 6px}
+th, td {padding: 10px 4px; border-bottom: 1px solid var(--line); font-weight: normal}
+thead th {font-weight: 600}
+td b {font: bold 14px var(--mono); color: #9e3d23}
+.research {background: #e3f1e8}
+.research h2 {margin-bottom: 0; max-width: 20ch}
+footer {padding: 26px 0; color: var(--quiet); font-size: 14px; gap: 16px}
+footer a {white-space: nowrap}
+@media (max-width: 1100px) {
+  .demo {padding: 22px}
+  .outcome {min-height: 114px}
+  .outcome strong {font-size: 16px}
+  .outcome code {font-size: 13px}
+  .columns {gap: 5%}
+  .sample {padding: 18px}
+  .sample pre {font-size: 13px}
+}
+@media (max-width: 925px) {
+  .wrap {width: 90%}
+  .columns, .hero {grid-template-columns: 1fr; row-gap: 35px; padding-block: 46px; max-width: 670px}
+  .hero h1 {font-size: clamp(42px,8.7vw,70px)}
+  .intro, .answer {font-size: 19px; max-width: 56ch}
+  .demo {padding: 26px}
+  .outcome {min-height: 87px}
+  .path {max-height: 200px}
+  .outcome strong {font-size: 18px}
+  nav {gap: 18px}
+  .columns h2 {max-width: 25ch}
+  .sample pre {font-size: 14px}
+}
+@media (max-width: 670px) {
+  header {min-height: 69px}
+  .brand {font-size: 25px; gap: 7px}
+  .brand img {width: 32px; height: 32px}
+  nav a:first-child, nav a:nth-child(3) {display: none}
+  nav {font-size: 14px; gap: 15px}
+  .repo {padding: 5px 11px}
+  .hero, .columns {padding-block: 38px; row-gap: 27px}
+  .hero h1 {font-size: clamp(30px,9.65vw,60px); margin: 16px 0 20px}
+  .intro, .answer, .columns {font-size: 16px}
+  .label, .caption {font-size: 11px}
+  .links {font-size: 14px; margin-top: 20px; gap: 16px}
+  .button {padding: 11px 14px; gap: 8px}
+  .languages {font-size: 13px; margin-top: 17px}
+  .demo {padding: 18px 15px 14px; border-radius: 16px}
+  .demo-head {font-size: 17px; padding-bottom: 14px}
+  .switch {font-size: 13px; gap: 6px}
+  .choices span {font-size: 14px}
+  fieldset {margin-top: 14px}
+  legend {font-size: 14px; line-height: 1.45}
+  .path {margin: 7px 0; width: 100%}
+  .path .ids {font-size: 28px}
+  .path .nodes {font-size: 19px}
+  .outcome {padding: 12px 13px; min-height: 119px}
+  .outcome strong {font-size: 15px; flex-wrap: wrap}
+  .outcome p {font-size: 14px}
+  .outcome code {font-size: 12px}
+  .caption {margin-top: 9px}
+  .sample pre, pre {font-size: 13px; padding: 14px}
+  .sample {padding: 14px}
+  .picker label {font-size: 14px}
+  .sample-head {font-size: 13px}
+  table, td b {font-size: 13px}
+  footer {font-size: 13px}
+}
+@media (max-width: 365px) {
+  nav a:nth-child(2) {display: none}
+  .links {font-size: 13px; gap: 12px}
+  .button {padding-inline: 11px}
+  .outcome {min-height: 140px}
+}
+@supports not selector(:has(input)) {
+  .choices, .picker, .switch, .off, .same, .pass, .flow, .bypass, #run .sample-head a {display: none}
+  .sample pre::before, .terminal pre::before {content: attr(aria-label); display: block; color: #96f3be; margin-bottom: 10px}
+  .demo {--accent: #ffb89b}
+}

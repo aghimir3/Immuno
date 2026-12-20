@@ -1,0 +1,17 @@
+flowchart TB
+    A("Ordinary examples"):::source --> C("Keep every program that fits")
+    B("Allowed operations"):::source --> C
+    C --> D{"How many fit?"}
+    D -->|Several| E("Choose a question"):::wait
+    E -->|Owner replies| C
+    E -->|No reply| F("Optional partial app"):::wait
+    D -->|None| G("Stop and report conflict"):::wait
+    D -->|One| H("Independent cases"):::source
+    H -->|Match| I("Generate C#"):::solved
+    H -->|Mismatch| J("Stop export"):::wait
+    J -.->|Owner requests a revision| K("Compare all affected outputs")
+    K -->|Exact change| H
+    classDef source fill:#f0f4fb,stroke:#7c9dcf,color:#203d62,stroke-width:1.4px
+    classDef solved fill:#e0f4e7,stroke:#269169,color:#0e593f,stroke-width:1.4px
+    classDef wait fill:#fff3d5,stroke:#c89331,color:#774909,stroke-width:1.4px
+    classDef dark fill:#104d43,stroke:#104d43,color:#ffffff,stroke-width:1.4px

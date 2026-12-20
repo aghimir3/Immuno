@@ -1,0 +1,27 @@
+name: Verify Immuno
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      # Pin the action to a reviewed commit.
+      - uses: aghimir3/Immuno@40251a9502b2143a88b17013049ae589f25b8ad4
+        with:
+          command: verify
+          path: .

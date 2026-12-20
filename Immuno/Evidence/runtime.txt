@@ -1,0 +1,13 @@
+PASS  Substitution blocked before reading
+PASS  Independent job released
+PASS  Missing grant rejected
+PASS  Unknown feature rejected
+PASS  Reordering stopped
+PASS  Duplicate inputs rejected
+PASS  Output staged
+PASS  Re-grant cannot revive an old job
+PASS  Revision change stopped before reading
+PASS  Only the replacement released, exactly once
+PASS  Retry budget applied
+PASS  Feature failure contained
+12 runtime checks passed. These tests use synthetic methods.

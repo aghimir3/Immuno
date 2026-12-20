@@ -1,0 +1,10 @@
+{"ok":true,"state":"saved"}
+{"ok":true,"state":"saved"}
+{"ok":true,"state":"granted"}
+{"ok":true,"state":"granted"}
+{"ok":true,"state":"granted"}
+{"ok":true,"state":"ready","job":1}
+{"ok":false,"state":"stopped","job":1}
+{"ok":true,"state":"ready","job":2}
+{"ok":true,"state":"staged","job":2,"attempt":3}
+{"ok":true,"state":"released","job":2,"attempt":3,"output":"Team calendar"}

@@ -1,0 +1,246 @@
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Text;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+internal static class Program
+{
+    static int Main(string[] args)
+    {
+        AssemblyLoadContext.Default.Resolving += (_, name) =>
+            name.Name is "Microsoft.CodeAnalysis" or "Microsoft.CodeAnalysis.CSharp"
+                ? AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(args[0],name.Name + ".dll")))
+                : null;
+        try { return Weave(args[1], args[2]); }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("Immuno: " + ex.Message);
+            return 1;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static int Weave(string input, string guard)
+    {
+        string dir = Path.GetDirectoryName(input)!;
+        var lines = File.ReadAllLines(input);
+        string[] Entries(string k) => lines.Where(l=>l.StartsWith(k+" ", StringComparison.Ordinal))
+            .Select(l=>l[2..]).Distinct(StringComparer.Ordinal).ToArray();
+        var options = new CSharpParseOptions(LanguageVersion.Latest, preprocessorSymbols: Entries("D"));
+        var sources = Entries("S").OrderBy(p=>Path.GetRelativePath(Environment.CurrentDirectory,p).Replace('\\','/'), StringComparer.Ordinal);
+        var trees = sources.Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f),options, f)).ToArray();
+        var references = Entries("R").Select(path => MetadataReference.CreateFromFile(path));
+        var compilation = CSharpCompilation.Create("Inspection", trees, references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var report = new List<string>();
+        var removed = new List<string>();
+        var added = new List<string>();
+        string Save(string name, string body)
+        {
+            string file = Path.GetFullPath(Path.Combine(dir,name));
+            var normalized = body.ReplaceLineEndings("\n");
+            if (!File.Exists(file) || File.ReadAllText(file) != normalized)
+                File.WriteAllText(file, normalized, new UTF8Encoding(false));
+            return file;
+        }
+
+        foreach (var tree in trees)
+        {
+            var root = tree.GetRoot();
+            if (!root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any()) continue;
+            string name = Path.GetRelativePath(Environment.CurrentDirectory,tree.FilePath).Replace('\\','/');
+            var rules = new Protection(compilation.GetSemanticModel(tree),name,report);
+            var result = rules.Visit(root)!;
+            if (rules.Count == 0) continue;
+            removed.Add(tree.FilePath);
+            added.Add(Save($"Source{added.Count:D4}.immuno.cs", result.ToFullString()));
+        }
+
+        var count = report.Count(x=>x.StartsWith("PROTECTED ", StringComparison.Ordinal));
+        Save("coverage.txt", string.Join("\n",report)+"\n");
+        if (count == 0)
+            throw new InvalidOperationException("IMMUNO000: No eligible boundary in the compiled inputs. Inspect coverage.txt or uninstall.");
+        added.Add(Save("Guard.immuno.cs",File.ReadAllText(guard)));
+        Save("replace.txt",string.Join("\n",removed)+"\n");
+        Save("compile.txt",string.Join("\n",added)+"\n");
+        Console.WriteLine($"Immuno: protected {count} methods in {removed.Count} files. See {dir}/coverage.txt");
+        return 0;
+    }
+}
+
+internal sealed class Protection : CSharpSyntaxRewriter
+{
+    private readonly SemanticModel model;
+    private readonly string path;
+    private readonly List<string> report;
+    internal int Count { get; private set; }
+    internal Protection(SemanticModel model, string path, List<string> report)
+    {
+        this.model = model;
+        this.path = path;
+        this.report = report;
+    }
+
+    private static bool Text(ITypeSymbol type) => type.SpecialType == SpecialType.System_String;
+    private static bool ArrayOfText(ITypeSymbol type) =>
+        type is IArrayTypeSymbol a && a.Rank == 1 && Text(a.ElementType);
+    private static bool Selector(ITypeSymbol t) =>
+        t.SpecialType is SpecialType.System_Int32 or SpecialType.System_Int64 ||
+        t.ToDisplayString() == "System.Guid";
+
+    public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax method)
+    {
+        if (method.Parent is not ClassDeclarationSyntax || method.Body == null && method.ExpressionBody == null ||
+            model.GetDeclaredSymbol(method) is not IMethodSymbol symbol ||
+            symbol.DeclaredAccessibility != Accessibility.Public ||
+            !(Text(symbol.ReturnType) || ArrayOfText(symbol.ReturnType))) return method;
+
+        string site = $"{path}:{method.Identifier.GetLocation().GetLineSpan().StartLinePosition.Line+1} {symbol.ContainingType}.{symbol.Name}";
+        SyntaxNode Skip(string reason) { report.Add($"SKIPPED {site} | {reason}"); return method; }
+        if (symbol.IsGenericMethod || symbol.ContainingType.IsGenericType || symbol.IsAsync ||
+            symbol.ReturnsByRef || symbol.ReturnsByRefReadonly || symbol.IsExtensionMethod ||
+            symbol.Parameters.Any(p=>p.RefKind != RefKind.None || p.IsParams) ||
+            method.ContainsDirectives || method.Modifiers.Any(SyntaxKind.PartialKeyword))
+            return Skip("complex signature or directives");
+        var args = symbol.Parameters.ToArray();
+        bool hasToken = args.Length > 0 && args[^1].Type.ToDisplayString() == "System.Threading.CancellationToken";
+        var data = hasToken ? args[..^1] : args;
+        if (data.Any(p=>p.IsOptional)) return Skip("optional data parameter");
+        bool text = symbol.IsStatic && data.Length is 1 or 2 && Text(symbol.ReturnType) && data.All(p=>Text(p.Type));
+        bool array = symbol.IsStatic && data.Length == 1 && ArrayOfText(symbol.ReturnType) &&
+            ArrayOfText(data[0].Type) &&
+            SymbolEqualityComparer.IncludeNullability.Equals(symbol.ReturnType, data[0].Type);
+        bool keyed = data.Length == 1 && Text(symbol.ReturnType) && Selector(data[0].Type);
+        if (!text && !array && !keyed) return Skip("no unique supported input contract");
+        var syntax = method.ParameterList.Parameters;
+        var parameter = syntax[0].Identifier.Text;
+        string token = hasToken ? syntax.Last().Identifier.Text : "default";
+        string prefix = "__immuno";
+        string raw = method.ToFullString();
+        while (raw.Contains(prefix,StringComparison.Ordinal)) prefix += "_";
+        string scope = prefix + "Scope";
+        var inspector = new Reads(model, scope, keyed ? data[0].Type : null);
+        SyntaxNode original = (SyntaxNode?)method.Body ?? method.ExpressionBody!.Expression;
+        var inner = inspector.Visit(original)!;
+        if (inspector.Unsupported) return Skip("indirect or incompatible access in scope");
+        if (keyed && inspector.Keys == 0) return Skip("no matching dictionary read");
+        string body = inner.ToFullString();
+        if (method.ExpressionBody != null)
+            body = inner is ThrowExpressionSyntax ? "{ " + body + "; }" : "{ return " + body + "; }";
+        string result = method.ReturnType.WithoutTrivia().ToFullString();
+        string selection = keyed ? parameter : "null";
+        string prologue = $"using var {scope} = global::ImmunoInjected.Scope.Enter({selection}, {token});";
+        string release = $"return {scope}.Release({prefix}Body());";
+        if (array)
+        {
+            prologue += $"\n    var {prefix}Original = {parameter};" +
+                $"\n    var {prefix}Snapshot = {scope}.Snapshot({parameter});" +
+                $"\n    {parameter} = {scope}.Snapshot({prefix}Snapshot);";
+            release = $"return {scope}.ReleaseArray({prefix}Body(), {prefix}Original, {prefix}Snapshot, {parameter});";
+        }
+        string wrapper = "\n{\n    " + prologue + $"\n    {result} {prefix}Body() " + body + "\n    " + release + "\n}";
+        var replacement = (BlockSyntax)SyntaxFactory.ParseStatement(wrapper);
+        if (replacement.ContainsDiagnostics) throw new InvalidOperationException($"Cannot instrument {site}.");
+        Count++;
+        report.Add($"PROTECTED {site} | {(keyed ? "selector" : array ? "snapshot" : "text")} | key checks {inspector.Keys} | file guards {inspector.Files} | rechecks {inspector.Rechecks} | cancellation {hasToken}");
+        return method.WithExpressionBody(null).WithSemicolonToken(default).WithBody(replacement)
+            .WithTrailingTrivia(method.GetTrailingTrivia());
+    }
+}
+internal sealed class Reads : CSharpSyntaxRewriter
+{
+    private readonly SemanticModel model;
+    private readonly string scope;
+    private readonly ITypeSymbol? selector;
+    internal int Keys, Files, Rechecks;
+    internal bool Unsupported;
+
+    public Reads(SemanticModel model, string scope, ITypeSymbol? selector)
+    {
+        this.model = model;
+        this.scope = scope;
+        this.selector = selector;
+    }
+
+    private static bool Store(INamedTypeSymbol? t)
+    {
+        if (t == null || t.TypeArguments.Length != 2 || t.TypeArguments[1].SpecialType != SpecialType.System_String)
+            return false;
+        return t.OriginalDefinition.ToDisplayString() is
+            "System.Collections.Generic.Dictionary<TKey, TValue>" or
+            "System.Collections.Generic.IDictionary<TKey, TValue>" or
+            "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or
+            "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>";
+    }
+
+    private ExpressionSyntax Guard(ExpressionSyntax value, string method, ITypeSymbol? key)
+    {
+        if (key != null)
+        {
+            if (selector != null && !SymbolEqualityComparer.Default.Equals(selector,key))
+                Unsupported = true;
+            Keys++;
+        }
+        else Files++;
+        string call = scope + "." + method;
+        if (key != null) call += "<" + key.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ">";
+        return SyntaxFactory.InvocationExpression(SyntaxFactory.ParseExpression(call),
+            SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(
+                SyntaxFactory.Argument(value.WithoutTrivia())))).WithTriviaFrom(value);
+    }
+
+    public override SyntaxNode? VisitElementAccessExpression(ElementAccessExpressionSyntax node)
+    {
+        var result = (ElementAccessExpressionSyntax)base.VisitElementAccessExpression(node)!;
+        if (model.GetSymbolInfo(node).Symbol is IPropertySymbol p && p.IsIndexer &&
+            Store(p.ContainingType) && node.ArgumentList.Arguments.Count == 1)
+        {
+            var arg = result.ArgumentList.Arguments[0];
+            // Only plain reads from these concrete BCL stores are re-read.
+            bool writing = node.Parent is AssignmentExpressionSyntax assignment && assignment.Left == node;
+            if (!writing && selector != null && SymbolEqualityComparer.Default.Equals(selector,p.Parameters[0].Type)
+                && p.ContainingType.OriginalDefinition.ToDisplayString() is
+                    "System.Collections.Generic.Dictionary<TKey, TValue>" or
+                    "System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>")
+            {
+                Keys++;
+                Rechecks++;
+                return SyntaxFactory.InvocationExpression(SyntaxFactory.ParseExpression(scope + ".Read"),
+                    SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList(new[] {
+                        SyntaxFactory.Argument(result.Expression.WithoutTrivia()),
+                        SyntaxFactory.Argument(arg.Expression.WithoutTrivia())
+                    }))).WithTriviaFrom(result);
+            }
+            result = result.ReplaceNode(arg, arg.WithExpression(Guard(arg.Expression, "Match", p.Parameters[0].Type)));
+        }
+        return result;
+    }
+
+    public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node)
+    {
+        var result = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
+        if (model.GetSymbolInfo(node).Symbol is not IMethodSymbol m) return result;
+        bool file = m.ContainingType?.ToDisplayString() == "System.IO.File" &&
+            (m.Name.StartsWith("Read",StringComparison.Ordinal) || m.Name is "OpenText" or "OpenRead" or "Open");
+        bool dict = Store(m.ContainingType) && m.Name is "TryGetValue" or "ContainsKey";
+        if (!file && !dict) return result;
+        string target = file ? "path" : "key";
+        var args = result.ArgumentList.Arguments;
+        var arg = args.FirstOrDefault(a => a.NameColon?.Name.Identifier.ValueText == target);
+        if (arg == null && args.Count > 0 && args[0].NameColon == null) arg = args[0];
+        if (arg == null || m.Parameters.Length == 0 || m.Parameters[0].Name != target)
+        {
+            Unsupported = true;
+            return result;
+        }
+        return result.ReplaceNode(arg, arg.WithExpression(Guard(arg.Expression, file ? "NoFile" : "Match",
+            file ? null : m.Parameters[0].Type)));
+    }
+}

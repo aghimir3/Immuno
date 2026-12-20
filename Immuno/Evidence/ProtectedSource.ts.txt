@@ -1,0 +1,178 @@
+import { readFileSync as read } from "node:fs";
+// Immuno:managed:v1
+type _immuno8F037CCA5F3BState = {
+  parent: _immuno8F037CCA5F3BState | undefined;
+  selected: number | undefined;
+  signal: { readonly aborted: boolean } | undefined;
+  stopped: boolean;
+  reads: Array<() => boolean>;
+};
+let _immuno8F037CCA5F3BCurrent: _immuno8F037CCA5F3BState | undefined;
+
+function _immuno8F037CCA5F3BBegin(selected?: number, signal?: { readonly aborted: boolean }) {
+  const scope: _immuno8F037CCA5F3BState = { parent: _immuno8F037CCA5F3BCurrent, selected, signal, stopped: false, reads: [] };
+  function stop(code: string): never {
+    for (let frame: _immuno8F037CCA5F3BState | undefined = scope; frame; frame = frame.parent) frame.stopped = true;
+    throw new Error(code + ": Immuno stopped this operation.");
+  }
+  function check(): void {
+    for (let frame: _immuno8F037CCA5F3BState | undefined = scope; frame; frame = frame.parent) {
+      if (frame.stopped) stop("IMMUNO102");
+      if (frame.signal?.aborted) stop("IMMUNO106");
+      if (selected !== undefined && frame.selected !== undefined && selected !== frame.selected)
+        stop("IMMUNO101");
+    }
+  }
+  function match(key: number): void {
+    check();
+    if (typeof key !== "number" || selected !== key) stop("IMMUNO101");
+  }
+  check();
+  _immuno8F037CCA5F3BCurrent = scope;
+  return {
+    map(source: ReadonlyMap<number, string>) {
+      return {
+        get(key: number) {
+          match(key);
+          const value = source.get(key);
+          if (value !== undefined) scope.reads.push(() => source.get(key) === value);
+          return value;
+        },
+        has(key: number) {
+          match(key);
+          return source.has(key);
+        }
+      };
+    },
+    file(): void { stop("IMMUNO103"); },
+    copy(source: string[]) {
+      if (!Array.isArray(source) || source.some(value => typeof value !== "string")) stop("IMMUNO104");
+      const saved = source.slice();
+      const work = source.slice();
+      scope.reads.push(() => {
+        if ([source, work].some(values =>
+            values.length !== saved.length || saved.some((v, i) => values[i] !== v))) stop("IMMUNO104");
+        return true;
+      });
+      return work;
+    },
+    release<T>(value: T): T {
+      check();
+      for (const valid of scope.reads) if (!valid()) stop("IMMUNO105");
+      check();
+      return value;
+    },
+    close() {
+      _immuno8F037CCA5F3BCurrent = scope.parent;
+      if (scope.parent) scope.parent.reads.push(...scope.reads);
+    }
+  };
+}
+
+
+
+class TicketDesk {
+  private titles = new Map<number, string>([[42, "Mira"], [99, "Leo"]]);
+  nextId?: number;
+  cancel?: () => void;
+
+  show(ticket: number): string {
+  const _immuno8F037CCA5F3BGuard = _immuno8F037CCA5F3BBegin(ticket, undefined);
+  try {
+    const _immuno8F037CCA5F3BBody = (): string => {
+    ticket = this.nextId ?? ticket;
+    return _immuno8F037CCA5F3BGuard.map(this.titles).get(ticket)!;
+  };
+    return _immuno8F037CCA5F3BGuard.release(_immuno8F037CCA5F3BBody());
+  } finally { _immuno8F037CCA5F3BGuard.close(); }
+}
+
+  fallback(ticket: number): string {
+  const _immuno8F037CCA5F3BGuard = _immuno8F037CCA5F3BBegin(ticket, undefined);
+  try {
+    const _immuno8F037CCA5F3BBody = (): string => {
+    try { return _immuno8F037CCA5F3BGuard.map(this.titles).get(this.nextId ?? ticket) ?? "absent"; }
+    catch { return "fallback"; }
+  };
+    return _immuno8F037CCA5F3BGuard.release(_immuno8F037CCA5F3BBody());
+  } finally { _immuno8F037CCA5F3BGuard.close(); }
+}
+
+  change(ticket: number): string {
+  const _immuno8F037CCA5F3BGuard = _immuno8F037CCA5F3BBegin(ticket, undefined);
+  try {
+    const _immuno8F037CCA5F3BBody = (): string => {
+    const old = _immuno8F037CCA5F3BGuard.map(this.titles).get(ticket)!;
+    this.titles.set(ticket, "Updated");
+    return old;
+  };
+    return _immuno8F037CCA5F3BGuard.release(_immuno8F037CCA5F3BBody());
+  } finally { _immuno8F037CCA5F3BGuard.close(); }
+}
+
+  render(ticket: number, signal: AbortSignal): string {
+  const _immuno8F037CCA5F3BGuard = _immuno8F037CCA5F3BBegin(ticket, signal);
+  try {
+    const _immuno8F037CCA5F3BBody = (): string => {
+    const title = _immuno8F037CCA5F3BGuard.map(this.titles).get(ticket)!;
+    this.cancel?.();
+    return title;
+  };
+    return _immuno8F037CCA5F3BGuard.release(_immuno8F037CCA5F3BBody());
+  } finally { _immuno8F037CCA5F3BGuard.close(); }
+}
+}
+
+function fileTitle(name: string): string {
+  const _immuno8F037CCA5F3BGuard = _immuno8F037CCA5F3BBegin(undefined, undefined);
+  try {
+    const _immuno8F037CCA5F3BBody = (): string => {
+  return (_immuno8F037CCA5F3BGuard.file(), read(name, "utf8")).trim();
+};
+    return _immuno8F037CCA5F3BGuard.release(_immuno8F037CCA5F3BBody());
+  } finally { _immuno8F037CCA5F3BGuard.close(); }
+}
+
+function redact(labels: string[]): string[] {
+  const _immuno8F037CCA5F3BGuard = _immuno8F037CCA5F3BBegin(undefined, undefined);
+  try {
+    labels = _immuno8F037CCA5F3BGuard.copy(labels);
+    const _immuno8F037CCA5F3BBody = (): string[] => {
+  labels[0] = "Changed";
+  return labels;
+};
+    return _immuno8F037CCA5F3BGuard.release(_immuno8F037CCA5F3BBody().slice());
+  } finally { _immuno8F037CCA5F3BGuard.close(); }
+}
+
+const normalize = (label: string): string => {
+  const _immuno8F037CCA5F3BGuard = _immuno8F037CCA5F3BBegin(undefined, undefined);
+  try {
+    const _immuno8F037CCA5F3BBody = (): string => (label.trim().toUpperCase());
+    return _immuno8F037CCA5F3BGuard.release(_immuno8F037CCA5F3BBody());
+  } finally { _immuno8F037CCA5F3BGuard.close(); }
+};
+
+function display(label: string, work: () => string) {
+  try { console.log(label + " | " + work()); }
+  catch (error) {
+    if (!(error instanceof Error)) throw error;
+    console.log(label + " | " + error.message.split(":")[0]);
+  }
+}
+
+const desk = new TicketDesk();
+display("Original selection", () => desk.show(42));
+desk.nextId = 99;
+display("Changed delivery", () => desk.show(42));
+display("Catch and continue", () => desk.fallback(42));
+desk.nextId = undefined;
+display("Other job", () => desk.show(99));
+display("Change during rendering", () => desk.change(42));
+display("Fresh request", () => desk.show(42));
+const stop = new AbortController();
+desk.cancel = () => stop.abort();
+display("Cancel before release", () => desk.render(99, stop.signal));
+display("Unselected file", () => fileTitle("fixture.txt"));
+display("Change input array", () => redact(["Original"])[0]);
+display("Normal delegate", () => normalize("  ready  "));
