@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Immuno | Build-In Defenses for Your Code</title>
-  <meta name="description" content="An experiment in built-in software defenses. See how a function can catch the wrong record before it reads it.">
+  <meta name="description" content="Immuno adds checks to existing code. Try a ticket mix-up and a real merge, compare generated code and see where the checks fail.">
   <meta name="theme-color" content="#f8faf5">
   <link rel="canonical" href="https://aghimir3.github.io/Immuno/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Immuno | What If Code Had an Immune System?">
-  <meta property="og:description" content="Two valid tickets. One wrong request. Try the demo and compare the code before and after protection.">
+  <meta property="og:description" content="You picked ticket 42. The app opened 99. Was it a bug or a merge? Explore the evidence a function can use to tell the difference.">
   <meta property="og:url" content="https://aghimir3.github.io/Immuno/">
   <meta property="og:image" content="https://aghimir3.github.io/Immuno/site/share.png">
   <meta property="og:image:alt" content="Immuno stops a switch from ticket 42 to ticket 99 before the read.">
@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="site/immuno.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site/style.css?v=7">
+  <link rel="stylesheet" href="site/style.css?v=8">
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to Content</a>
@@ -26,7 +26,7 @@
   <nav aria-label="Main">
     <a href="#examples">Code Examples</a>
     <a href="#run">Quickstart</a>
-    <a href="#research">Research</a>
+    <a href="#research">Results</a>
     <a class="repo" href="https://github.com/aghimir3/Immuno" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a>
   </nav>
 </header>
@@ -35,24 +35,25 @@
     <div class="opening">
       <p class="label"><i></i> Application Security Experiment</p>
       <h1>What If Code Had<br><em>an Immune System?</em></h1>
-      <p class="intro">You choose ticket 42. A worker tries to fetch 99. You can open both, so the permission check passes. Who catches the switch?</p>
-      <p class="answer">Immuno adds a check before the function reads the wrong record.</p>
+      <p class="intro">You can open both tickets. You chose <b>42</b> and got <b>99</b>. Was that a bug, or did the tickets merge?</p>
+      <p class="answer">Immuno turns the ticket ID your app expects into a check that runs before the read.</p>
       <div class="links">
         <a class="button" href="https://github.com/aghimir3/Immuno" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub (opens in a new tab)">View on GitHub <span aria-hidden="true">↗</span></a>
         <a href="#run">Try It Locally <span aria-hidden="true">↓</span></a>
       </div>
-      <p class="run-note">Runs locally without a model or API key.</p>
+      <p class="run-note">Runs locally without custom rules or AI.</p>
     </div>
     <div class="demo" role="group" aria-label="Interactive ticket example">
       <div class="demo-head">
         <strong>Ticket Lookup</strong>
-        <label class="switch"><input type="checkbox" id="guard" checked><span>Immuno <b class="on">On</b><b class="off">Off</b></span><i></i></label>
+        <label class="switch"><input type="checkbox" id="guard" role="switch" aria-label="Immuno protection" checked><span>Immuno <b class="on">On</b><b class="off">Off</b></span><i></i></label>
       </div>
       <fieldset>
-        <legend>You picked 42. What should the worker read?</legend>
+        <legend>You picked 42. Choose what happens next.</legend>
         <div class="choices">
           <label><input type="radio" name="lookup" id="requested"><span>Read 42</span></label>
-          <label><input type="radio" name="lookup" id="changed" checked><span>Read 99</span></label>
+          <label><input type="radio" name="lookup" id="changed" checked><span>ID Mix-Up</span></label>
+          <label><input type="radio" name="lookup" id="merged"><span>Merge to 99</span></label>
         </div>
       </fieldset>
       <svg class="path" viewBox="0 0 460 173" aria-hidden="true">
@@ -98,18 +99,23 @@
         <g class="ids" font-size="24" font-family="Consolas, monospace" text-anchor="middle" fill="#edfff1">
           <text x="53" y="91">42</text>
           <text class="same" x="407" y="91">42</text>
-          <text class="swap" x="407" y="91">99</text>
+          <text class="other-id" x="407" y="91">99</text>
         </g>
         <g class="nodes" text-anchor="middle" fill="#b8d4c9" font-size="14" font-family="system-ui,sans-serif">
           <text x="53" y="139">Selected</text><text x="407" y="139">Lookup</text>
+          <text class="on unmerged" x="230" y="168">Expect 42</text>
+          <text class="on merged" x="230" y="168">Expect 99</text>
+          <text class="off" x="230" y="139">Unchecked</text>
         </g>
       </svg>
       <div class="outcome" aria-live="polite" aria-atomic="true">
-        <div class="same"><strong>Read Allowed <code>42 → 42</code></strong><p>The worker reads the ticket you selected.</p></div>
-        <div class="swap on"><strong>Stopped Before the Read <code>IMMUNO101</code></strong><p>The ID changed from 42 to 99. A separate request for 99 can still succeed.</p></div>
-        <div class="swap off"><strong>Wrong Ticket Returned <code>42 → 99</code></strong><p>Access to 99 was allowed. The worker lost the original selection.</p></div>
+        <div class="same"><strong>Read Allowed <code>42 → 42</code></strong><p>The worker reads the ticket you picked. Its ID stayed the same.</p></div>
+        <div class="swap on"><strong>Wrong Read Stopped <code>IMMUNO101</code></strong><p>The worker tried 99 instead of 42. Immuno stopped the read. A new request for 99 can still succeed.</p></div>
+        <div class="swap off"><strong>Wrong Ticket Returned <code>42 → 99</code></strong><p>The worker lost your selection. You have permission to open 99, so the read went through.</p></div>
+        <div class="merged on"><strong>Merge Accepted <code>42 → 99</code></strong><p>Ticket 42 now points to 99. The worker received exactly the ID the app looked up.</p></div>
+        <div class="merged off"><strong>Ticket 99 Returned <code>42 → 99</code></strong><p>The app followed the merge. It returned 99 without checking delivery against the link.</p></div>
       </div>
-      <p class="caption">Illustration based on <a href="Immuno/Evidence/after.txt">recorded test results</a>.</p>
+      <p class="caption">Illustrated from <a href="Immuno/Evidence/after.txt">lookup</a> and <a href="Immuno/Evidence/resolutions.txt">merge</a> test results.</p>
     </div>
   </section>
 
@@ -117,8 +123,9 @@
     <div class="wrap">
       <h2 class="label" id="aspiration-title">Our Aspiration</h2>
       <p class="vision">What if software could inherit an understanding of what it was created to do, <em>and recognize when its own execution begins to contradict that purpose?</em></p>
+      <p>The idea started with a cut on a finger. Nearby cells signal for help while the rest of the body carries on. Could one function stop a bad request and let the next one through?</p>
       <p><strong>We haven’t achieved this yet, and we’d love your help.</strong></p>
-      <p>Has an app ever done something you allowed but never asked for? We welcome examples, ideas, test cases and pull requests.</p>
+      <p>Has an app ever done something you were allowed to do but never asked for? Tell us what you chose and what happened instead.</p>
       <a href="https://github.com/aghimir3/Immuno/issues/new" target="_blank" rel="noopener noreferrer" aria-label="Share an Example on GitHub (opens in a new tab)">Share an Example on GitHub <span aria-hidden="true">↗</span></a>
     </div>
   </section>
@@ -127,14 +134,14 @@
     <div class="wrap columns">
       <div>
         <p class="label">01 &nbsp; / &nbsp; How It Works</p>
-        <h2>A Small Check in the Right Place.</h2>
-        <p>Immuno looks for patterns in existing code, such as a function that takes one ID and reads a dictionary or map. The function keeps its original signature.</p>
+        <h2>How Does It Know Which ID to Expect?</h2>
+        <p>Immuno looks for a familiar pattern in your code. A function takes one ID and uses it to read a record. The installer adds checks without changing how you call that function.</p>
         <ol>
-          <li><b>Remember the request.</b> Save the ID at function entry, before a worker can change it.</li>
-          <li><b>Check the ID.</b> Compare it before a supported handoff and again at the lookup.</li>
-          <li><b>Stop the request.</b> In the examples, the caller handles the mismatch and the next request can proceed.</li>
+          <li><b>Remember the choice.</b> Save the incoming ID before the worker can change it.</li>
+          <li><b>Check the handoff.</b> If the caller already looked up a destination for that ID, compare delivery with that result. A mismatch stops a supported call with <code>IMMUNO107</code>.</li>
+          <li><b>Check the read.</b> If the worker tries a different key, <code>IMMUNO101</code> stops the lookup. The examples handle the error so the next request can run.</li>
         </ol>
-        <div class="links"><a href="#handoffs">Try a Handoff <span aria-hidden="true">↓</span></a><a href="Immuno/StartHere.html">Explore the Test Cases <span aria-hidden="true">↗</span></a></div>
+        <div class="links"><a href="#handoffs">Try Eight Cases <span aria-hidden="true">↓</span></a><a href="Immuno/StartHere.html">Explore the Test Cases <span aria-hidden="true">↗</span></a></div>
       </div>
       <div class="sample" id="examples">
         <div class="sample-head">
@@ -285,6 +292,43 @@ def show(self, ticket: int) -&gt; str:
             <p>A mismatch returns an error before the lookup. Names and error construction are shortened here. <a href="Immuno/Evidence/ProtectedSource.rs.txt">See the Full File ↗</a></p>
           </div>
         </div>
+        <details class="merge-code">
+          <summary>See the Generated Merge Check</summary>
+          <p>The app already computes <code>target</code>. The added check compares the delivery with that value before the worker runs.</p>
+          <pre class="cs" tabindex="0" aria-label="C# merge check">var target = Links.GetValueOrDefault(
+    ticket, ticket);
+return Read(<mark>Scope.Handoff(
+    target,</mark> Delivery ?? target<mark>)</mark>);</pre>
+          <pre class="ts" tabindex="0" aria-label="TypeScript merge check">const target =
+  this.links.get(ticket) ?? ticket;
+return this.read(<mark>handoff(
+  target,</mark> this.delivery ?? target<mark>)</mark>);</pre>
+          <pre class="py" tabindex="0" aria-label="Python merge check">target = self.links.get(
+    ticket, ticket
+)
+return self.read(<mark>_immuno_handoff(
+    target,</mark>
+    self.delivery
+    if self.delivery is not None
+    else target
+<mark>)</mark>)</pre>
+          <pre class="jvm" tabindex="0" aria-label="Java merge check">int target = links.getOrDefault(
+    ticket, ticket);
+return read(<mark>handoff(
+    target,</mark> delivery == null
+        ? target : delivery<mark>)</mark>);</pre>
+          <pre class="rs" tabindex="0" aria-label="Rust merge check">let target = self.links.get(&amp;ticket)
+    .copied().unwrap_or(ticket);
+self.read(<mark>match</mark>
+    self.delivery.unwrap_or(target)
+<mark>{
+    id if id == target =&gt; id,
+    _ =&gt; return Err(
+        "IMMUNO107".into()
+    ),
+}</mark>)</pre>
+          <p>Green shows the added code. Helper names and error construction are shortened. Each request uses its own result, with no second lookup. <a href="https://github.com/aghimir3/Immuno/tree/main/Immuno/Resolutions" target="_blank" rel="noopener noreferrer">See the Merge Examples ↗</a></p>
+        </details>
       </div>
     </div>
   </section>
@@ -297,7 +341,7 @@ def show(self, ticket: int) -&gt; str:
       </div>
       <div class="cs">
         <h2>Run the C# Demo.</h2>
-        <p>Use Git and the .NET 8 SDK on Windows or macOS. Both projects run the same code. The second installs the build hook.</p>
+        <p>Use Git and the .NET 8 SDK on Windows or macOS. Both projects run the same application code. The second uses Immuno’s build hook.</p>
       </div>
       <div class="ts">
         <h2>Run the TypeScript Demo.</h2>
@@ -315,8 +359,8 @@ def show(self, ticket: int) -&gt; str:
         <h2>Run the Rust Demo.</h2>
         <p>Use Git, the .NET 8 SDK, Node 24 and stable Rust. Recompile after protection to compare results. Use PowerShell on Windows or Terminal on macOS.</p>
       </div>
-      <p>Start in an empty folder. For your own app, preview changes in a clean working copy first.</p>
-      <div class="links"><a href="https://github.com/aghimir3/Immuno/tree/main/Immuno/Integration">Add to Your Repository ↗</a><a href="https://github.com/aghimir3/Immuno/blob/main/Immuno/Integration/verify.yml">GitHub Actions ↗</a></div>
+      <p>Start in an empty folder. Compare the two runs. The middle request changes, and the next one still succeeds.</p>
+      <div class="links"><a href="#integrate">Use Your Own Repo ↓</a><a href="https://github.com/aghimir3/Immuno/blob/main/Immuno/Integration/verify.yml" target="_blank" rel="noopener noreferrer">GitHub Actions ↗</a></div>
     </div>
     <div class="terminal">
       <pre class="cs" tabindex="0" aria-label="C# demo commands">git clone https://github.com/aghimir3/Immuno.git
@@ -357,7 +401,7 @@ rustc --edition=2024 tickets.rs
 dotnet run --project ../.. -- unprotect .</pre>
       <p class="hint">Press and hold to copy on mobile. On desktop, click the block and press Ctrl+C or Command+C.</p>
       <table>
-        <caption>Expected Output</caption>
+        <caption>Three Requests to Compare</caption>
         <thead><tr><th>Request</th><th>Original</th><th>Protected</th></tr></thead>
         <tbody>
           <tr><th scope="row">Read 42</th><td>Mira</td><td>Mira</td></tr>
@@ -368,21 +412,56 @@ dotnet run --project ../.. -- unprotect .</pre>
     </div>
   </section>
 
+  <section class="wrap install" id="integrate" aria-labelledby="install-title">
+    <div class="columns">
+      <div>
+        <p class="label">03 &nbsp; / &nbsp; Integration</p>
+        <h2 id="install-title">Preview Checks in Your Repository</h2>
+        <p>Start in the root of your app on a clean branch. Use Git, the .NET 8 SDK and Node 24. These commands build Immuno in a sibling folder and show what it would change. Your app stays untouched.</p>
+        <p>Look for <code>resolved via</code> in the preview. It names the field Immuno would trust. Review skipped methods and confirm your app checks access to the destination.</p>
+        <div class="links">
+          <a class="button" href="https://github.com/aghimir3/Immuno/blob/main/Immuno/Integration/README.md" target="_blank" rel="noopener noreferrer">Integration Guide ↗</a>
+          <a href="https://github.com/aghimir3/Immuno/blob/main/Immuno/BUILD.md#what-the-checks-cover" target="_blank" rel="noopener noreferrer">Coverage and Limits ↗</a>
+        </div>
+      </div>
+      <div class="terminal">
+        <h3>Build the CLI Once</h3>
+        <p class="hint">Skip the first line if Immuno is already next to your app.</p>
+        <pre tabindex="0" aria-label="Build Immuno alongside your app">git clone https://github.com/aghimir3/Immuno.git ../Immuno
+npm ci --prefix ../Immuno/Immuno/Adapters <span>--ignore-scripts</span> <span>--no-audit</span> <span>--no-fund</span>
+dotnet publish ../Immuno/Immuno/Immuno.csproj -c Release <span>--self-contained</span> false -o ../Immuno/release</pre>
+        <h3>Preview Without Writing</h3>
+        <pre tabindex="0" aria-label="Preview Immuno checks">dotnet "../Immuno/release/Immuno.dll" plan .</pre>
+        <details>
+          <summary>Apply, Verify and Remove</summary>
+          <p>After reviewing the preview, apply the checks. Review the diff, rebuild and run your tests. Verification confirms installation only.</p>
+          <pre tabindex="0" aria-label="Apply and verify Immuno">dotnet "../Immuno/release/Immuno.dll" protect .
+dotnet "../Immuno/release/Immuno.dll" verify .
+git status --short</pre>
+          <p>Keep the generated files with your changes. To remove protection or before editing guarded source, use the same CLI and directory. Rebuild after removal.</p>
+          <pre tabindex="0" aria-label="Remove Immuno">dotnet "../Immuno/release/Immuno.dll" unprotect .</pre>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <section class="research" id="research">
     <div class="wrap columns">
-      <div>
-        <p class="label">03 &nbsp; / &nbsp; The Research</p>
-        <h2>I Can Forget About a Cut on My Finger.<br><em>My Body Doesn’t.</em></h2>
-        <p>Cells near a wound signal for help while the rest of the body carries on. That inspired a smaller software question. Can one function stop a bad request while the next one succeeds?</p>
-        <p>Imagine ticket 42 merges into 99. Yesterday, sending 99 was a mistake. Today, sending 42 is the mistake. How could the same check catch both?</p>
-        <p>Sometimes the app already looks up where 42 belongs. Immuno can reuse that answer to check what reaches the worker. Each request gets its own answer. No developer has to write a rule for the merge.</p>
-        <p>The check depends on that record being right. Try <b>Bad Record</b> to see why authorization still matters.</p>
-        <div class="links"><a href="Research/software-immune-system.html">Read the Research ↗</a><a href="https://github.com/aghimir3/Immuno/issues">Share Feedback ↗</a></div>
+      <div class="findings">
+        <p class="label">04 &nbsp; / &nbsp; Redirect Experiment</p>
+        <h2>Which Wrong Reads Still Got Through?</h2>
+        <p>We ran the same 16 scenarios in five implementations. The previous installer skipped the caller that looked up a merge. The update caught <strong>40 more wrong deliveries</strong> before the worker ran. All 25 intended reads still succeeded.</p>
+        <a class="chart" href="site/redirect-results.svg" target="_blank" rel="noopener noreferrer" title="Enlarge the Chart in a New Tab">
+          <img src="site/redirect-results.svg" width="840" height="456" alt="Wrong reads in 80 runs per version. Unprotected 55, previous installer 45, updated installer 5.">
+        </a>
+        <p><strong>All five misses had the same cause.</strong> We put the wrong destination in the map. Delivery matched the bad record. Try <b>Bad Record</b> to see why the check accepted it.</p>
+        <p class="scope">These results cover one controlled pattern. Immuno trusts the first ID and the recognized map. It can miss indirect calls or block a valid redirect. Keep your authorization checks.</p>
+        <div class="links"><a href="https://github.com/aghimir3/Immuno/blob/main/Research/Redirect-Evidence.md#reproduce-it" target="_blank" rel="noopener noreferrer">Reproduce the Experiment ↗</a><a href="Research/software-immune-system.html">Research Notes ↗</a></div>
       </div>
       <div class="handoffs" id="handoffs">
-        <p class="label">Recorded Experiment</p>
+        <p class="label">Recorded Cases</p>
         <h3>When Is 99 Right?</h3>
-        <p>You picked ticket 42. Compare the same request before and after a merge.</p>
+        <p>You chose 42. Compare <strong>No Evidence</strong> with <strong>Recorded Merge</strong>. Only one caller looked up the destination.</p>
         <fieldset class="choices" aria-label="Handoff scenario">
           <label><input type="radio" name="scenario" id="dispatch" checked><span>At Handoff</span></label>
           <label><input type="radio" name="scenario" id="lookup"><span>At Lookup</span></label>
@@ -427,7 +506,7 @@ dotnet run --project ../.. -- unprotect .</pre>
           <div class="revoked">
             <code>42 → Expected 42 → Sent 99</code>
             <strong>Old Destination Stopped</strong>
-            <p>The merge was removed. The next lookup fell back to 42. No exception carried over from the last request, so 99 was blocked.</p>
+            <p>The merge was removed. The next lookup fell back to 42. Sending 99 stopped before the worker ran.</p>
           </div>
           <div class="corrupt">
             <code>42 → Expected 77 → Sent 77</code>
