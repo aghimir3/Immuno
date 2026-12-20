@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.13'
       # Pin the action to a reviewed commit.
-      - uses: aghimir3/Immuno@db959192ec551ec1c3acb02fd1afcb7fdb187a2d
+      - uses: aghimir3/Immuno@44554a8d5129145b49cd45d158708e6a98377562
         with:
           command: verify
           path: .

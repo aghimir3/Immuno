@@ -213,13 +213,19 @@ def show(self, ticket: int) -&gt; str:
 <tr><td>Change input array</td><td>Changed</td><td>IMMUNO104</td></tr>
 <tr><td>Normal delegate</td><td>READY</td><td>READY</td></tr>
 </tbody></table>
+<details><summary>What If the ID Changes Before the Worker Runs?</summary>
+<p>A worker handed 99 might faithfully read 99. Immuno now recognizes a caller that chooses between its incoming ID and a replacement before a direct call to a supported lookup. A switch from 42 to 99 stops before the worker body with <code>IMMUNO107</code> or an empty option.</p>
+<p>A legitimate merge can look identical. If the first observed ID is already wrong, the checks can also miss it. Compare the <a href="Evidence/handoffs-78c1b10.txt">previous results</a> with the <a href="Evidence/handoffs.txt">new results and worker counts</a>.</p>
+<p>With the <a href="Integration/README.md">test prerequisites</a> installed, run the experiment in this folder. It uses temporary copies of the sample applications.</p>
+<pre tabindex="0">npm ci --prefix Adapters --ignore-scripts --no-audit --no-fund
+dotnet run -c Release --project Checks -- --handoffs</pre></details>
 <p><a href="Evidence/integration.txt">Integration Checks</a> &nbsp; · &nbsp; <a href="Evidence/runtime.txt">12 standalone host checks</a></p>
 <details><summary>View the Raw Output and Coverage</summary><ul><li>Python &nbsp; <a href="Evidence/python-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/python-after.txt">Protected</a></li><li>TypeScript &nbsp; <a href="Evidence/typescript-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/typescript-after.txt">Protected</a></li><li>C# &nbsp; <a href="Evidence/before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/after.txt">Protected</a></li><li>Java &nbsp; <a href="Evidence/java-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/java-after.txt">Protected</a></li><li>Rust &nbsp; <a href="Evidence/rust-before.txt">Before</a> &nbsp; / &nbsp; <a href="Evidence/rust-after.txt">Protected</a></li></ul>
 <p><a href="Evidence/scripts-coverage.txt">Source Edit Coverage</a> &nbsp; · &nbsp; <a href="Evidence/coverage.txt">Build Hook Coverage</a></p></details></section>
 <section id="scope"><div class="cap">04 &nbsp; / &nbsp; Limits</div><h2>What Has to Be True?</h2>
-<p><b>The first ID has to be trustworthy.</b> If the caller sends 99 to begin with, the check has no way to infer 42. Keep authentication and authorization in the application.</p>
+<p><b>The first ID has to be trustworthy.</b> If the first observed function receives 99, the check has no way to infer 42. Keep authentication and authorization in the application.</p>
 <p><b>The parser has to recognize the code.</b> This prototype handles selected synchronous patterns. Untyped methods, aliases, callbacks, database queries and indirect calls can escape coverage. A legitimate change of key can also trigger a stop.</p>
-<p><b>The caller needs to handle failure.</b> A check can throw an exception or return early. They cannot contain arbitrary malicious code, undo writes or guarantee an atomic read. A new request can try again with fresh data.</p>
+<p><b>The caller needs to handle failure.</b> A check can throw an exception or return early. It cannot contain arbitrary malicious code, undo writes or guarantee an atomic read. A new request can try again with fresh data.</p>
 <details><summary>Protect a Repository and Undo the Changes</summary>
 <p>Follow the <a href="Integration/README.md">integration guide</a> to run Immuno from your own checkout or use the <a href="Integration/verify.yml">GitHub Actions workflow</a> in a pull request.</p>
 <p>From the extracted release, replace the example path with a clean working copy. Use the same root for every command. Run the first command separately and read its report before applying changes.</p>

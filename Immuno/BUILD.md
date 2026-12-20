@@ -56,7 +56,7 @@ Each demo should print `Changed delivery | IMMUNO101` while protected and `Chang
 ## Before Using Your Own Application
 
 1. Work in a clean branch. Use the same directory for every command. Review skips from `plan` before `protect`. The installer parses source without running target builds.
-2. C# integration adds a project import and a `.immuno` folder. Rebuild and check `obj/<configuration>/<target-framework>/Immuno/<project>/coverage.txt`. New methods in installed projects are scanned on each build. For a previous version of the tool, remove its hook using that version first.
+2. C# integration adds a project import and a `.immuno` folder. Rebuild and check `obj/<configuration>/<target-framework>/Immuno/<project>/coverage.txt`. New methods in installed projects are scanned on each build. For older hooks, check the [upgrade instructions](Integration/README.md#2-apply-and-check).
 3. Source-based integration edits eligible files. Keep the root `.immuno-sources.json` with the guarded sources. It stores hashes and insertion positions. Rebuild or restart the app.
 4. Review changes and test behavior in a trusted environment. `verify` compares the installation to expected changes. It cannot prove that the guarded build is deployed.
 5. Run `unprotect` before editing guarded source files. If removal stops because of edits, save those edits separately and restore the exact guarded version first. Rebuild compiled apps after removal. Run protection again for new code.
@@ -72,7 +72,19 @@ The two map adapters check the key against one integer parameter captured on ent
 - **Java** recognizes class methods returning `String`, with an `int`, `Integer`, `long` or `Long` selector. It checks `get` and `getOrDefault` on a matching `Map`, `HashMap`, `TreeMap` or `LinkedHashMap` field or parameter with string values. A changed key throws `SecurityException("IMMUNO101")`. Returning a fallback after catching it triggers `IMMUNO102`.
 - **Rust** recognizes direct `get(&key)` calls on `HashMap` or `BTreeMap` parameters and same-module `self` fields with integer keys and `String` values. The function must return `Result<T, String>` or `Option<T>` where `T` is `String`, `&String` or `&str`. A mismatch returns an error containing `IMMUNO101` or returns `None` before the lookup. The latter looks like a missing record to the caller.
 
-These adapters cover key changes only. They skip ambiguous selectors and lookups inside closures. They do not check file access, cancellation, array changes or changes to a value under the same key.
+These adapters check key changes at the lookup and on supported handoffs. They skip ambiguous selectors and lookups inside closures. They do not check file access, cancellation, array changes or changes to a value under the same key.
+
+### Caller to Worker Handoffs
+
+Immuno can check one synchronous call on the same object within one class or implementation block. Both methods must have a single matching ID parameter with the same name and type. The worker must already qualify for a direct keyed lookup. A separate analysis pass finds callers even when the worker is declared later.
+
+The caller must return the worker call directly. It can choose between a field and the incoming ID in the argument, or assign that choice to the ID immediately before returning the call. The examples use `??`, a conditional expression or `unwrap_or` as appropriate. The generated comparison evaluates the choice once. A mismatch stops before the worker body with `IMMUNO107` or `None` for an option. Existing lookup checks still apply inside the worker.
+
+The prototype skips calls through other objects, chains of inferred handoffs, arithmetic redirects and ambiguous overloads. Matching names alone cannot establish user intent. Dynamic dispatch, custom types and code outside the observed methods remain assumptions. Intentional merges that use the same fallback pattern can be blocked. Run the [focused experiment](../Research/Operation-Handoffs.md) with the full test toolchain from this directory.
+
+```sh
+dotnet run -c Release --project Checks -- --handoffs
+```
 
 ### Limits
 

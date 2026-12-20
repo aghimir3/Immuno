@@ -14,7 +14,7 @@ Mira can open tickets **42** and **99**. She picks **42**. A worker accidentally
 
 Both tickets pass the permission check. **How do you catch the switch?**
 
-Immuno automatically adds a local check to supported functions. Each function remembers the ID it received and compares it with the key just before the lookup. In the demo, only the mismatched request stops. No model, API key or background service is needed.
+Immuno automatically checks the key before a supported lookup. It can also catch a change one step earlier, when a caller passes the wrong ID to a worker. No handwritten rules, model, API key or background service are needed.
 
 **Supported Languages** · [C#](Immuno/AutoDemo/Program.cs) · [TypeScript](Immuno/Examples/TypeScript/tickets.ts) · [Python](Immuno/Examples/Python/tickets.py) · [Java](Immuno/Examples/Java/TicketDesk.java) · [Rust](Immuno/Examples/Rust/tickets.rs)
 
@@ -36,7 +36,13 @@ dotnet run --project AppliedDemo
 
 Both builds use the same [application code](Immuno/AutoDemo/Program.cs). Compare it with [the generated code](Immuno/Evidence/ProtectedSource.cs.txt) or [choose another example](https://aghimir3.github.io/Immuno/#examples).
 
-What if the worker receives the wrong ID from the start? [Immuno and the Wrong-Record Problem](Research/Paper/) explores that limit in the original prototype. The accompanying data and script let you repeat the experiments.
+## What If the Worker Already Received the Wrong ID?
+
+Our [first study](Research/Paper/) found a blind spot. A worker that receives 99 and reads 99 sees nothing wrong. In a supported handoff, Immuno now checks the caller’s selection before the worker runs. If 42 becomes 99, the operation stops with **IMMUNO107**.
+
+[Rattle](https://github.com/anthropics/rattle) asks whether software can be mathematically proven to behave according to its specification. **Immuno asks whether software can recognize when its own execution contradicts the purpose of a particular operation.** To reduce developer work, Immuno infers a narrow rule from existing code and checks it at runtime. That inference can be wrong. A legitimate ticket merge can look exactly like an accidental switch.
+
+[Try the Four Cases](https://aghimir3.github.io/Immuno/#handoffs) · [Read the Experiment and Reproduce It](Research/Operation-Handoffs.md)
 
 ## Add Immuno to Your Repository
 
