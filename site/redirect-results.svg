@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="456" viewBox="0 0 560 304" role="img" aria-labelledby="title desc">
+  <title id="title">Wrong Reads in the Redirect Experiment</title>
+  <desc id="desc">Of 80 runs per version, 55 returned the wrong record without checks, 45 with the previous installer and 5 with the updated installer. Each segment represents five runs.</desc>
+  <defs>
+    <pattern id="ticks" x="24" width="32" height="20" patternUnits="userSpaceOnUse">
+      <rect x="29" width="3" height="20" fill="#0d2c2b"/>
+    </pattern>
+    <g id="track" fill="#31534d">
+      <rect x="24" width="512" height="18" rx="3"/>
+    </g>
+  </defs>
+  <rect width="560" height="304" rx="16" fill="#0d2c2b"/>
+  <g font-family="system-ui, sans-serif" fill="#f6fff8">
+    <text x="24" y="42" font-size="27" font-weight="650">Wrong Reads</text>
+    <text x="536" y="41" text-anchor="end" fill="#b8d8ce" font-size="21">80 runs each</text>
+    <path d="M24 62H536" stroke="#46665f"/>
+    <g font-size="23">
+      <text x="24" y="99">Unprotected</text>
+      <text x="24" y="173">Previous Installer</text>
+      <text x="24" y="247" font-weight="600">Updated Installer</text>
+    </g>
+    <g font-size="26" font-weight="650" text-anchor="end" fill="#ffbc9e">
+      <text x="536" y="99">55</text>
+      <text x="536" y="173">45</text>
+      <text x="536" y="247">5</text>
+    </g>
+  </g>
+  <!-- 512 units for 80 runs. Each 32-unit segment represents five runs. -->
+  <g fill="#ffbc9e">
+    <use href="#track" y="112"/>
+    <rect x="24" y="112" width="352" height="18" rx="3"/>
+    <use href="#track" y="186"/>
+    <rect x="24" y="186" width="288" height="18" rx="3"/>
+    <use href="#track" y="260"/>
+    <rect x="24" y="260" width="32" height="18" rx="3"/>
+  </g>
+  <path d="M24 112h512v18H24z M24 186h512v18H24z M24 260h512v18H24z" fill="url(#ticks)"/>
+</svg>
