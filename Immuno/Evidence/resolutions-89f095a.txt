@@ -1,0 +1,16 @@
+unchanged | Mira | 1
+unrelated source | Leo | 1
+wrong key | Leo | 1
+wrong default | Leo | 1
+recorded merge | Leo | 1
+other operation | IMMUNO107 | 0
+stale original | Mira | 1
+wrong target | Ari | 1
+second hop | Ari | 1
+one hop | Leo | 1
+worker switch | IMMUNO101 | 1
+new request | Ari | 1
+revoked | Leo | 1
+outdated delivery | Leo | 1
+bad record | Ari | 1
+fresh | Mira | 1

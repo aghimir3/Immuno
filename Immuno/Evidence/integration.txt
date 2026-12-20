@@ -78,4 +78,20 @@ PASS  Java guarded handoffs match all 13 outcomes and worker counts
 PASS  Rust guarded handoffs match all 13 outcomes and worker counts
 PASS  Build confirms both handoffs and leaves an arithmetic redirect alone
 PASS  All handoff sources and project files restored byte for byte
-80 integration checks passed.
+PASS  C# original resolutions match all 16 outcomes and worker counts
+PASS  Python original resolutions match all 16 outcomes and worker counts
+PASS  TypeScript original resolutions match all 16 outcomes and worker counts
+PASS  Java original resolutions match all 16 outcomes and worker counts
+PASS  Rust original resolutions match all 16 outcomes and worker counts
+PASS  Preview explains twenty possible handoffs and warns about redirects without writing
+PASS  Only one lookup per language can change the expected ID
+PASS  Handoff checks verify and reinstall without drift
+PASS  C# guarded resolutions match all 16 outcomes and worker counts
+PASS  Python guarded resolutions match all 16 outcomes and worker counts
+PASS  TypeScript guarded resolutions match all 16 outcomes and worker counts
+PASS  Java guarded resolutions match all 16 outcomes and worker counts
+PASS  Rust guarded resolutions match all 16 outcomes and worker counts
+PASS  Build confirms the ID map and keeps both mismatched lookups strict
+PASS  No adapter emits a second ID lookup
+PASS  All handoff sources and project files restored byte for byte
+96 integration checks passed.

@@ -43,7 +43,7 @@ TypeScript  desk.ts
           read at line 20 [selector, 1 store, 0 file, cancellation false]
           open at line 7 [handoff ticket -> read(ticket), IMMUNO107]
           forward at line 11 [handoff ticket -> read(ticket), IMMUNO107]
-Review   Handoffs assume the caller and worker must use the same ID.
+Review   Handoffs expect the original ID unless a listed lookup resolves it. Check that map's authority.
          A legitimate merge or redirect can also stop. Check the listed methods and test both paths.
 2 selected projects, 9 pending file changes. No writes.
 PASS  Preview explains ten possible handoffs and warns about redirects without writing

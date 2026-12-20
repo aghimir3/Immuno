@@ -42,9 +42,9 @@ string Dotnet(int expected, string? input, params string[] parts)
     return stdout.Result;
 }
 
-if (args is ["--handoffs"])
+if (args is ["--handoffs"] or ["--resolutions"])
 {
-    HandoffChecks.Run(run, generator, Dotnet, Require, printResults: true);
+    HandoffChecks.Run(run, generator, Dotnet, Require, printResults: true, resolutions: args[0] == "--resolutions");
     return;
 }
 
@@ -183,4 +183,5 @@ Require(Read("Actions.g.cs") == "local changes", "User edits preserved");
 Automatic.Run(run, generator, Dotnet, Require);
 ScriptChecks.Run(run, generator, Dotnet, Require);
 HandoffChecks.Run(run, generator, Dotnet, Require);
+HandoffChecks.Run(run, generator, Dotnet, Require, resolutions: true);
 Console.WriteLine($"{checks} integration checks passed.");

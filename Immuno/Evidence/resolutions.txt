@@ -1,0 +1,85 @@
+PASS  C# original resolutions match all 16 outcomes and worker counts
+Scenario | Result | Worker calls
+unchanged | Mira | 1
+unrelated source | Leo | 1
+wrong key | Leo | 1
+wrong default | Leo | 1
+recorded merge | Leo | 1
+other operation | Leo | 1
+stale original | Mira | 1
+wrong target | Ari | 1
+second hop | Ari | 1
+one hop | Leo | 1
+worker switch | Ari | 1
+new request | Ari | 1
+revoked | Leo | 1
+outdated delivery | Leo | 1
+bad record | Ari | 1
+fresh | Mira | 1
+PASS  Python original resolutions match all 16 outcomes and worker counts
+PASS  TypeScript original resolutions match all 16 outcomes and worker counts
+PASS  Java original resolutions match all 16 outcomes and worker counts
+PASS  Rust original resolutions match all 16 outcomes and worker counts
+Eligible Desk.csproj
+         Program.cs:43  Desk.Open  [possible handoff ticket -> Read(ticket), IMMUNO107, resolved via Links, confirm in build coverage]
+         Program.cs:49  Desk.Direct  [possible handoff ticket -> Read(ticket), IMMUNO107, confirm in build coverage]
+         Program.cs:51  Desk.Other  [possible handoff ticket -> Read(ticket), IMMUNO107, strict original, confirm in build coverage]
+         Program.cs:57  Desk.DefaultToOther  [possible handoff ticket -> Read(ticket), IMMUNO107, strict original, confirm in build coverage]
+         Program.cs:63  Desk.Read  [possible keyed lookup]
+Java  Desk.java
+          read at line 30 [selector, 1 map lookup(s)]
+          open at line 11 [handoff ticket -> read(ticket), IMMUNO107, resolved via links]
+          direct at line 16 [handoff ticket -> read(ticket), IMMUNO107]
+          other at line 20 [handoff ticket -> read(ticket), IMMUNO107, strict original]
+          defaultToOther at line 25 [handoff ticket -> read(ticket), IMMUNO107, strict original]
+Skipped  desk.py  run at line 31 (unsupported or missing return annotation)
+Python  desk.py
+          read at line 23 [selector, 1 store, 0 file, cancellation False]
+          open at line 8 [handoff ticket -> read(ticket), IMMUNO107, resolved via self.links]
+          direct at line 12 [handoff ticket -> read(ticket), IMMUNO107]
+          other at line 15 [handoff ticket -> read(ticket), IMMUNO107, strict original]
+          default_to_other at line 19 [handoff ticket -> read(ticket), IMMUNO107, strict original]
+Rust  desk.rs
+          read at line 31 [selector, 1 map lookup(s)]
+          open at line 12 [handoff ticket -> read(ticket), IMMUNO107, resolved via self.links]
+          direct at line 17 [handoff ticket -> read(ticket), IMMUNO107]
+          other at line 21 [handoff ticket -> read(ticket), IMMUNO107, strict original]
+          default_to_other at line 26 [handoff ticket -> read(ticket), IMMUNO107, strict original]
+Skipped  desk.ts  run at line 34 (async, decorated or complex signature)
+TypeScript  desk.ts
+          read at line 27 [selector, 1 store, 0 file, cancellation false]
+          open at line 8 [handoff ticket -> read(ticket), IMMUNO107, resolved via this.links]
+          direct at line 13 [handoff ticket -> read(ticket), IMMUNO107]
+          other at line 17 [handoff ticket -> read(ticket), IMMUNO107, strict original]
+          defaultToOther at line 22 [handoff ticket -> read(ticket), IMMUNO107, strict original]
+Review   Handoffs expect the original ID unless a listed lookup resolves it. Check that map's authority.
+         A legitimate merge or redirect can also stop. Check the listed methods and test both paths.
+2 selected projects, 9 pending file changes. No writes.
+PASS  Preview explains twenty possible handoffs and warns about redirects without writing
+PASS  Only one lookup per language can change the expected ID
+PASS  Handoff checks verify and reinstall without drift
+PASS  C# guarded resolutions match all 16 outcomes and worker counts
+Scenario | Result | Worker calls
+unchanged | Mira | 1
+unrelated source | IMMUNO107 | 0
+wrong key | IMMUNO107 | 0
+wrong default | IMMUNO107 | 0
+recorded merge | Leo | 1
+other operation | IMMUNO107 | 0
+stale original | IMMUNO107 | 0
+wrong target | IMMUNO107 | 0
+second hop | IMMUNO107 | 0
+one hop | Leo | 1
+worker switch | IMMUNO101 | 1
+new request | Ari | 1
+revoked | IMMUNO107 | 0
+outdated delivery | IMMUNO107 | 0
+bad record | Ari | 1
+fresh | Mira | 1
+PASS  Python guarded resolutions match all 16 outcomes and worker counts
+PASS  TypeScript guarded resolutions match all 16 outcomes and worker counts
+PASS  Java guarded resolutions match all 16 outcomes and worker counts
+PASS  Rust guarded resolutions match all 16 outcomes and worker counts
+PASS  Build confirms the ID map and keeps both mismatched lookups strict
+PASS  No adapter emits a second ID lookup
+PASS  All handoff sources and project files restored byte for byte
